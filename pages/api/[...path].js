@@ -1,0 +1,54 @@
+import { request as httpsRequest } from 'node:https'
+
+const backend = new URL('https://gimancio.duckdns.org')
+const requestHeaders = [
+  'accept', 'content-length', 'content-type', 'cookie', 'x-request-id', 'x-signature'
+]
+const responseHeaders = [
+  'content-type', 'content-length', 'content-encoding', 'cache-control',
+  'location', 'set-cookie', 'x-content-type-options'
+]
+
+export const config = { api: { bodyParser: false, responseLimit: false } }
+
+export default function proxy(req, res) {
+  const pathname = req.url.split('?')[0]
+  const isWebhook = pathname === '/api/subscriptions/webhook'
+
+  // The configured Google callback returns to the backend domain.
+  if (req.method === 'GET' && pathname === '/api/auth/google/status') {
+    res.setHeader('Cache-Control', 'no-store')
+    return res.status(200).json({ enabled: false })
+  }
+  const origin = req.headers.origin
+  const protocol = req.headers['x-forwarded-proto'] ?? 'http'
+
+  if (req.method === 'POST' && !isWebhook && origin && origin !== protocol + '://' + req.headers.host) {
+    return res.status(403).json({ error: 'Origen inválido.' })
+  }
+
+  const headers = Object.fromEntries(
+    requestHeaders.filter(name => req.headers[name] !== undefined).map(name => [name, req.headers[name]])
+  )
+  if (origin) headers.origin = backend.origin
+
+  return new Promise(resolve => {
+    res.once('close', resolve)
+    res.once('finish', resolve)
+    const upstream = httpsRequest(backend, { method: req.method, path: req.url, headers }, response => {
+      res.statusCode = response.statusCode
+      for (const name of responseHeaders) {
+        if (response.headers[name] !== undefined) res.setHeader(name, response.headers[name])
+      }
+      response.once('error', error => res.destroy(error))
+      response.pipe(res)
+    })
+    upstream.setTimeout(15000, () => upstream.destroy(new Error('API timeout')))
+    res.once('close', () => upstream.destroy())
+    upstream.once('error', error => {
+      if (res.headersSent) res.destroy(error)
+      else if (!res.destroyed) res.status(502).json({ error: 'No se pudo conectar con el servidor. Intentá de nuevo.' })
+    })
+    req.pipe(upstream)
+  })
+}
