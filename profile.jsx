@@ -1,0 +1,119 @@
+import { useLanguage } from './language.jsx'
+import { useEffect, useRef, useState } from 'react'
+
+export async function preparePhoto(file) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10_000_000) {
+    throw new Error('Elegí una imagen JPEG, PNG o WebP de hasta 10 MB.')
+  }
+  const image = await createImageBitmap(file).catch(() => { throw new Error('No se pudo abrir la imagen.') })
+  try {
+    const canvas = document.createElement('canvas')
+    const scale = Math.min(1, 384 / Math.max(image.width, image.height))
+    canvas.width = Math.max(1, Math.round(image.width * scale))
+    canvas.height = Math.max(1, Math.round(image.height * scale))
+    const context = canvas.getContext('2d')
+    context.fillStyle = '#fff'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+    return canvas
+  } finally {
+    image.close()
+  }
+}
+
+export default function Profile({ api }) {
+  const { t, changeLanguage } = useLanguage()
+  const [profile, setProfile] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const [photoVersion, setPhotoVersion] = useState(0)
+  const [failedPhotoVersion, setFailedPhotoVersion] = useState(null)
+  const [draftPhoto, setDraftPhoto] = useState(null)
+  const [preparingPhoto, setPreparingPhoto] = useState(false)
+  const photoInput = useRef(null)
+  useEffect(() => {
+    let mounted = true
+    api('profile').then(data => { if (mounted) setProfile(data) })
+      .catch(error => { if (mounted) setError(error.message) })
+    return () => { mounted = false }
+  }, [api])
+
+  async function choosePhoto(event) {
+    const file = event.currentTarget.files[0]
+    if (!file) return
+    event.currentTarget.value = ''
+    setError('')
+    setNotice('')
+    setPreparingPhoto(true)
+    try {
+      const canvas = await preparePhoto(file)
+      setDraftPhoto({ name: file.name, canvas })
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setPreparingPhoto(false)
+    }
+  }
+
+  async function save(event) {
+    event.preventDefault()
+    if (busy || preparingPhoto) return
+    const data = new FormData(event.currentTarget)
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const photo = draftPhoto?.canvas.toDataURL('image/jpeg', .82).split(',')[1]
+      const updated = await api('profile', { name: data.get('name'), phone: data.get('phone'), language: data.get('language'), photo })
+      setProfile(updated)
+      changeLanguage(updated.language)
+      if (photo) setPhotoVersion(Date.now())
+      setDraftPhoto(null)
+      setNotice("Perfil guardado.")
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <section>
+    <a className="nav-link customer-back" href="/panel">{t("← Volver al panel")}</a>
+    <div className="heading"><h1>{t("Mi perfil")}</h1></div>
+    {error && <p role="alert">{t(error)}</p>}
+    {!profile && !error && <p role="status">{t("Cargando perfil…")}</p>}
+    {profile && <div className="card">
+      <form className="profile-form" onSubmit={save}>
+        <div className="profile-photo-picker">
+          <button type="button" className="member-avatar profile-photo" disabled={busy || preparingPhoto}
+            aria-label={t("Elegir foto de perfil")} title={t("Elegir foto de perfil")} onClick={() => photoInput.current.click()}>
+            {draftPhoto
+              ? <canvas className="profile-photo-preview" aria-hidden="true"
+                  width={draftPhoto.canvas.width} height={draftPhoto.canvas.height}
+                  ref={preview => { if (preview) preview.getContext('2d').drawImage(draftPhoto.canvas, 0, 0) }} />
+              : profile.hasPhoto && failedPhotoVersion !== photoVersion
+              ? <img src={'/api/profile/photo?v=' + photoVersion} alt="" onError={() => setFailedPhotoVersion(photoVersion)} />
+              : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" /><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2z" />
+                </svg>}
+          </button>
+          <input ref={photoInput} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
+          <small className="muted" role="status">{draftPhoto?.name || t("JPEG, PNG o WebP de hasta 10 MB.")}</small>
+        </div>
+        <div className="profile-fields">
+          <label>{t("Nombre")}<input name="name" autoComplete="name" value={profile.name} maxLength={120} required
+            onChange={event => setProfile({ ...profile, name: event.target.value })} /></label>
+          <label>{t("Teléfono")}<input name="phone" type="tel" autoComplete="tel" value={profile.phone} maxLength={40}
+            onChange={event => setProfile({ ...profile, phone: event.target.value })} /></label>
+          <label>{t("Idioma de la interfaz")}<select name="language" value={profile.language}
+            onChange={event => setProfile({ ...profile, language: event.target.value })}>
+            <option value="es" lang="es">Español</option>
+            <option value="en" lang="en">English</option>
+          </select></label>
+          <div className="actions"><button disabled={busy || preparingPhoto}>{busy ? t("Guardando…") : t("Guardar cambios")}</button></div>
+          {notice && <p role="status">{t(notice)}</p>}
+        </div>
+      </form>
+    </div>}
+  </section>
+}

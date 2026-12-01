@@ -1,0 +1,127 @@
+import { useLanguage } from './language.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { useToast } from './toast.jsx'
+import Workout from './workout.jsx'
+
+function DeleteTemplateDialog({ template, onCancel, onDelete }) {
+  const { t } = useLanguage()
+  const dialog = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => { dialog.current.showModal() }, [])
+
+  async function submit(event) {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await onDelete()
+    } catch (error) {
+      setError(error.message)
+      setBusy(false)
+    }
+  }
+
+  return <dialog ref={dialog} aria-labelledby="delete-template-title" onCancel={event => {
+    event.preventDefault()
+    if (!busy) onCancel()
+  }}>
+    <h2 id="delete-template-title">{t("Borrar plantilla")}</h2>
+    <p><strong>{template.name}</strong></p>
+    <p>{t("Las rutinas ya asignadas a socios se conservan.")}</p>
+    {error && <p role="alert">{t(error)}</p>}
+    <form onSubmit={submit}>
+      <div className="actions">
+        <button type="button" className="secondary" disabled={busy} onClick={onCancel} autoFocus>{t("Cancelar")}</button>
+        <button disabled={busy}>{busy ? t("Borrando…") : t("Borrar plantilla")}</button>
+      </div>
+    </form>
+  </dialog>
+}
+
+export default function WorkoutTemplates({ gym, api }) {
+  const { t } = useLanguage()
+  const showToast = useToast()
+  const [templates, setTemplates] = useState(null)
+  const [selected, setSelected] = useState(null)
+  const [pendingDelete, setPendingDelete] = useState(null)
+  const [error, setError] = useState('')
+  const gymId = gym._id
+  useEffect(() => {
+    if (selected) return
+    let active = true
+    api('workout-templates/' + gymId).then(data => { if (active) setTemplates(data.templates) })
+      .catch(error => { if (active) setError(error.message) })
+    return () => { active = false }
+  }, [api, gymId, selected])
+
+  async function deleteTemplate() {
+    const templateId = pendingDelete._id
+    await api('workout-templates/delete', { gymId, templateId })
+    setTemplates(items => items.filter(item => item._id !== templateId))
+    setPendingDelete(null)
+    showToast("Plantilla borrada.")
+  }
+
+  return <section>
+    {selected
+      ? <button type="button" className="secondary customer-back" onClick={() => setSelected(null)}>{t("← Volver a plantillas")}</button>
+      : <a className="nav-link customer-back" href={'/gimnasios/' + gymId}>{t("← Volver al panel")}</a>}
+    <div className="heading"><div><p className="muted">{gym.name}</p><h1>{t("Plantillas de rutinas")}</h1></div></div>
+    {selected ? <Workout key={selected._id} gymId={gymId} template={selected} staff api={api} /> :
+      <div className="workout-template-library">
+        <div className="actions">
+          <a className="plan-contact-link" href={'/gimnasios/' + gymId + '/plantillas/nueva'}>{t("Crear plantilla")}</a>
+        </div>
+        {error && <p role="alert">{t(error)}</p>}
+        {templates?.length ? <ul className="clients">
+          {templates.map(item => <li className="card client-row" key={item._id}>
+            <div><strong>{item.name}</strong><p className="muted">{item.weeks} {item.weeks === 1 ? t('semana') : t('semanas')}
+              {!item.ready && t(" · Sin ejercicios")}</p></div>
+            <div className="actions">
+              <button type="button" className="secondary" onClick={() => setSelected(item)}
+                aria-label={t("Editar plantilla ") + item.name}>{t("Editar")}</button>
+              <button type="button" className="secondary" onClick={() => setPendingDelete(item)}
+                aria-label={t("Borrar plantilla") + ': ' + item.name}>{t("Borrar")}</button>
+            </div>
+          </li>)}
+        </ul> : <p className="muted">{templates ? t("Todavía no hay plantillas.") : t("Cargando plantillas…")}</p>}
+      </div>}
+    {pendingDelete && <DeleteTemplateDialog template={pendingDelete} onCancel={() => setPendingDelete(null)} onDelete={deleteTemplate} />}
+  </section>
+}
+
+export function NewWorkoutTemplate({ gym, api }) {
+  const { t } = useLanguage()
+  const [template, setTemplate] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const gymId = gym._id
+
+  async function create(event) {
+    event.preventDefault()
+    const name = new FormData(event.currentTarget).get('name')
+    setBusy(true)
+    setError('')
+    try {
+      setTemplate(await api('workout-templates', { gymId, name }))
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <section>
+    <a className="nav-link customer-back" href={'/gimnasios/' + gymId + '/plantillas'}>{t("← Volver a plantillas")}</a>
+    <div className="heading"><div><p className="muted">{gym.name}</p><h1>{t("Crear plantilla")}</h1></div></div>
+    {template
+      ? <Workout gymId={gymId} template={template} staff api={api} />
+      : <form className="card workout-template-form" onSubmit={create}>
+        <label>{t("Nombre de la plantilla")}<input name="name" required maxLength={120} /></label>
+        {error && <p role="alert">{t(error)}</p>}
+        <button disabled={busy}>{busy ? t("Creando…") : t("Continuar")}</button>
+      </form>}
+  </section>
+}
