@@ -1,3 +1,5 @@
+import { PageTitle } from './brand-mark.jsx'
+import { showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useLanguage } from './language.jsx'
 import { useEffect, useRef, useState } from 'react'
 
@@ -21,7 +23,7 @@ export async function preparePhoto(file) {
   }
 }
 
-export default function Profile({ api }) {
+export default function Profile({ api, onPhotoSaved, showActivity }) {
   const { t, changeLanguage } = useLanguage()
   const [profile, setProfile] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -31,6 +33,24 @@ export default function Profile({ api }) {
   const [failedPhotoVersion, setFailedPhotoVersion] = useState(null)
   const [draftPhoto, setDraftPhoto] = useState(null)
   const [preparingPhoto, setPreparingPhoto] = useState(false)
+  const [sendingVerification, setSendingVerification] = useState(false)
+  const [verificationNotice, setVerificationNotice] = useState('')
+
+  async function resendVerification() {
+    setSendingVerification(true)
+    setVerificationNotice('')
+    try {
+      const { emailDelivery } = await api('email/resend', {})
+      setVerificationNotice(emailDelivery === 'sent' ? 'Revisá tu correo para verificar tu cuenta.'
+        : emailDelivery === 'skipped' ? 'Si solicitaste un correo hace poco, esperá un minuto e intentá de nuevo.'
+        : 'No se pudo enviar el correo de verificación.')
+    } catch {
+      setVerificationNotice('No se pudo enviar el correo de verificación.')
+    } finally {
+      setSendingVerification(false)
+    }
+  }
+
   const photoInput = useRef(null)
   useEffect(() => {
     let mounted = true
@@ -40,6 +60,7 @@ export default function Profile({ api }) {
   }, [api])
 
   async function choosePhoto(event) {
+    const form = event.currentTarget.form
     const file = event.currentTarget.files[0]
     if (!file) return
     event.currentTarget.value = ''
@@ -50,7 +71,7 @@ export default function Profile({ api }) {
       const canvas = await preparePhoto(file)
       setDraftPhoto({ name: file.name, canvas })
     } catch (error) {
-      setError(error.message)
+      if (!showFieldError(form, error, t, 'photo')) setError(error.message)
     } finally {
       setPreparingPhoto(false)
     }
@@ -58,6 +79,7 @@ export default function Profile({ api }) {
 
   async function save(event) {
     event.preventDefault()
+    const form = event.currentTarget
     if (busy || preparingPhoto) return
     const data = new FormData(event.currentTarget)
     setBusy(true)
@@ -68,23 +90,36 @@ export default function Profile({ api }) {
       const updated = await api('profile', { name: data.get('name'), phone: data.get('phone'), language: data.get('language'), photo })
       setProfile(updated)
       changeLanguage(updated.language)
-      if (photo) setPhotoVersion(Date.now())
+      if (photo) {
+        const version = Date.now()
+        setPhotoVersion(version)
+        onPhotoSaved(version)
+      }
       setDraftPhoto(null)
       setNotice("Perfil guardado.")
     } catch (error) {
-      setError(error.message)
+      if (!showFieldError(form, error, t)) setError(error.message)
     } finally {
       setBusy(false)
     }
   }
   return <section>
     <a className="nav-link customer-back" href="/panel">{t("← Volver al panel")}</a>
-    <div className="heading"><h1>{t("Mi perfil")}</h1></div>
+    <div className="heading">
+      <PageTitle>{t("Mi perfil")}</PageTitle>
+      {showActivity && <a className="nav-link" href="/actividad">{t("Actividad")}</a>}
+    </div>
     {error && <p role="alert">{t(error)}</p>}
     {!profile && !error && <p role="status">{t("Cargando perfil…")}</p>}
+    {profile?.emailVerified !== undefined && <div className="actions email-verification">
+      <span>{t(profile.emailVerified ? "Correo verificado" : "Correo pendiente de verificación")}</span>
+      {!profile.emailVerified && <button type="button" className="secondary" disabled={sendingVerification}
+        onClick={resendVerification}>{t("Reenviar correo de verificación")}</button>}
+      {verificationNotice && <span role="status">{t(verificationNotice)}</span>}
+    </div>}
     {profile && <div className="card">
-      <form className="profile-form" onSubmit={save}>
-        <div className="profile-photo-picker">
+      <ValidatedForm className="profile-form" onSubmit={save}>
+        <div className="profile-photo-picker" data-error-group>
           <button type="button" className="member-avatar profile-photo" disabled={busy || preparingPhoto}
             aria-label={t("Elegir foto de perfil")} title={t("Elegir foto de perfil")} onClick={() => photoInput.current.click()}>
             {draftPhoto
@@ -97,7 +132,7 @@ export default function Profile({ api }) {
                   <circle cx="12" cy="8" r="4" /><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2z" />
                 </svg>}
           </button>
-          <input ref={photoInput} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
+          <input ref={photoInput} hidden name="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
           <small className="muted" role="status">{draftPhoto?.name || t("JPEG, PNG o WebP de hasta 10 MB.")}</small>
         </div>
         <div className="profile-fields">
@@ -113,7 +148,7 @@ export default function Profile({ api }) {
           <div className="actions"><button disabled={busy || preparingPhoto}>{busy ? t("Guardando…") : t("Guardar cambios")}</button></div>
           {notice && <p role="status">{t(notice)}</p>}
         </div>
-      </form>
+      </ValidatedForm>
     </div>}
   </section>
 }

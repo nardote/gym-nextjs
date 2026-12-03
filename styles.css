@@ -39,9 +39,10 @@ body { margin: 0; }
 .toast-viewport .toast-dismiss:focus-visible { outline-color: #fff; }
 header { border-bottom: 1px solid var(--line-soft); }
 .bar, main {
+  --page-inline-padding: clamp(1rem, 5vw, 3rem);
   max-width: 1120px;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 5vw, 3rem);
+  padding-inline: var(--page-inline-padding);
 }
 .bar, .heading, .actions, .client-head {
   display: flex;
@@ -53,6 +54,8 @@ header { border-bottom: 1px solid var(--line-soft); }
 .bar { min-height: 76px; padding-block: .75rem; }
 .header-actions { display: flex; align-items: center; gap: .375rem; }
 .header-icon-link { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: inherit; }
+.header-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: #eef0f2; }
+.header-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .header-icon-link svg { width: 22px; height: 22px; }
 .header-actions .header-icon-button { padding: 0; background: transparent; color: inherit; }
 .header-icon-link:hover, .header-icon-link[aria-current="page"] { background: var(--soft); color: var(--accent-dark); }
@@ -72,20 +75,27 @@ header { border-bottom: 1px solid var(--line-soft); }
 .gym-logo { flex: none; width: 56px; height: 56px; object-fit: contain; border-radius: 8px; background: #fff; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1rem; font-weight: 650; }
 a.brand { color: inherit; text-decoration: none; }
-.brand .gym-logo { width: 40px; height: 40px; }
-.brand.brand-with-gym-logo::before { content: none; }
-.brand::before {
-  content: "";
-  background: var(--accent);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 32px;
+  height: 32px;
+  background: #dcfa70;
+  border-radius: 8px;
 }
+.brand-mark i { width: 3px; height: 10px; background: #101315; transform: skew(-15deg); }
+.brand-mark i:nth-child(2) { height: 16px; }
 main { padding-block: clamp(1.5rem, 5vw, 3rem) 4rem; }
 main > [role="status"]:empty { display: none; }
 .heading { margin-bottom: 1.5rem; }
 .heading .muted { font-size: .875rem; margin-bottom: .25rem; }
 h1 { font-size: clamp(1.45rem, 4vw, 1.75rem); line-height: 1.2; letter-spacing: -.025em; font-weight: 650; margin: 0; }
+.page-title { display: flex; align-items: center; gap: .625rem; min-width: 0; }
+.page-title > .gym-logo { width: 36px; height: 36px; flex: none; }
+.page-title-with-eyebrow > .gym-logo { width: 48px; height: 48px; }
+.page-title-text { min-width: 0; overflow-wrap: anywhere; }
 h2, p { margin: 0 0 .5rem; }
 .muted { color: var(--muted); }
 .card, dialog {
@@ -100,12 +110,37 @@ h2, p { margin: 0 0 .5rem; }
   padding: clamp(1.25rem, 5vw, 2rem);
   box-shadow: var(--shadow);
 }
+.login-layout {
+  --entry-image: url('/home/acceso-gimancio.webp');
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: clamp(1rem, 7vw, 4rem);
+  padding-block: 1rem;
+  background: var(--entry-image) left center / clamp(34rem, 59%, 42rem) auto no-repeat;
+}
+.gym-signup-layout { --entry-image: url('/home/alta-gimnasio.webp'); }
+.client-signup-layout { --entry-image: url('/home/alta-socio.webp'); }
+.login-layout .login {
+  width: min(100%, 25rem);
+  margin: 0;
+  background-color: rgb(255 255 255 / 94%);
+}
+@media (max-width: 640px) {
+  .login-layout {
+    justify-content: center;
+    margin-inline: calc(-1 * var(--page-inline-padding));
+    padding: 1.25rem var(--page-inline-padding);
+    background-position: center;
+    background-size: cover;
+  }
+}
 .login h1, dialog h2 { margin-bottom: 1.5rem; }
 form { display: grid; gap: 1rem; }
 .login button { margin-top: .5rem; }
 label { display: grid; min-width: 0; gap: .35rem; font-size: .875rem; font-weight: 600; }
-button, input, select { font: inherit; border-radius: 8px; min-height: 44px; padding: .625rem .875rem; }
-input, select { width: 100%; min-width: 0; border: 1px solid #a6a6a6; background: #fff; color: #222; font-size: 1rem; font-weight: 400; }
+button, input, select, .coverage-editor textarea { font: inherit; border-radius: 8px; min-height: 44px; padding: .625rem .875rem; }
+input, select, .coverage-editor textarea { width: 100%; min-width: 0; border: 1px solid #a6a6a6; background: #fff; color: #222; font-size: 1rem; font-weight: 400; }
 input::placeholder { color: var(--muted); }
 button {
   cursor: pointer;
@@ -130,9 +165,10 @@ button:disabled { opacity: .65; cursor: wait; }
   box-shadow: var(--shadow);
   margin-bottom: 1.5rem;
 }
-.filters label { padding: .375rem 1rem; gap: 0; border-radius: 9999px; }
-.filters label + label { border-left: 1px solid var(--line-soft); }
-.filters label:focus-within { background: var(--soft); }
+.filters label { padding: .375rem 1rem; gap: 0; border-radius: 9999px 0 0 9999px; }
+.filters label + label { border-left: 1px solid var(--line-soft); border-radius: 0 9999px 9999px 0; }
+.filters:focus-within { outline: 2px solid var(--accent-dark); outline-offset: 3px; }
+.filters :is(input, select):focus-visible { outline: none; }
 .filters input, .filters select { border: 0; background: transparent; min-height: 32px; padding: .125rem .25rem; }
 .filters input { padding-left: 0; }
 .clients { display: grid; gap: 1rem; }
@@ -162,14 +198,11 @@ dialog .actions { justify-content: flex-end; }
 .error { color: #a71135; }
 @media (max-width: 520px) {
   .filters { grid-template-columns: 1fr; border-radius: 20px; }
-  .filters label { border-radius: 14px; }
+  .filters label, .filters label + label { border-radius: 14px; }
   .filters label + label { border-left: 0; border-top: 1px solid var(--line-soft); }
 }
 .google-login {
-  display: grid;
-  place-items: center;
   min-height: 44px;
-  margin-top: 1rem;
   padding: .625rem .875rem;
   border: 1px solid #a6a6a6;
   border-radius: 8px;
@@ -178,8 +211,39 @@ dialog .actions { justify-content: flex-end; }
   font-weight: 600;
   text-decoration: none;
 }
+.google-login { display: flex; align-items: center; justify-content: center; gap: .625rem; margin-top: 1rem; }
+.google-login svg { flex: none; }
 .google-login:hover { background: var(--soft); border-color: #222; }
-.signup-actions { display: grid; gap: .5rem; margin-top: 1rem; }
+.signup-divider {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin: 1rem 0;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+.signup-divider::before, .signup-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid currentColor;
+}
+.signup-actions { display: grid; justify-items: start; gap: .5rem; }
+.signup-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .75rem;
+  border-radius: 8px;
+  color: var(--accent-dark);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: .18em;
+}
+.signup-link:hover {
+  background: var(--soft);
+  color: var(--accent-active);
+  text-decoration: underline;
+}
 .account-code { margin-block: .75rem; font-size: .875rem; }
 .account-code code { padding: .2rem .4rem; background: var(--soft); overflow-wrap: anywhere; }
 .signup-panel { margin-bottom: 1.5rem; }
@@ -202,7 +266,7 @@ dialog .actions { justify-content: flex-end; }
   text-decoration: none;
 }
 .nav-link:hover { background: var(--soft); text-decoration: underline; }
-.settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 1rem; align-items: start; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
 .settings-card h2 { font-size: 1.125rem; margin: 0; }
 .settings-card form { margin-top: 1.25rem; }
 .settings-card form button { justify-self: start; }
@@ -211,7 +275,8 @@ dialog .actions { justify-content: flex-end; }
 @media (max-width: 740px) {
   .settings-grid { grid-template-columns: 1fr; }
 }
-.operator-settings { margin-top: 1rem; }
+.settings-grid > .member-capacity { margin-bottom: 0; }
+.payment-settings, .operator-settings { margin-top: 1rem; }
 .operator-settings > p { margin: .75rem 0 0; }
 .settings-card .operator-row { justify-content: flex-start; gap: .25rem 1rem; overflow-wrap: anywhere; }
 .workout-dialog { width: min(92vw, 720px); max-height: 90dvh; }
@@ -252,9 +317,22 @@ dialog .actions { justify-content: flex-end; }
 .customer-gym-link { margin-top: auto; padding-top: .75rem; color: var(--accent-dark); font-weight: 650; }
 .customer-back { margin: 0 0 .75rem -.75rem; }
 .customer-payment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
-.customer-payments > p, .customer-empty > p { margin: .65rem 0 0; }
+.customer-payments > p, .customer-empty p { margin: .65rem 0 0; }
 .customer-payments .coverage-list { margin-bottom: 0; }
-.customer-empty button { margin-top: 1rem; }
+.customer-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.customer-empty > div { flex: 1 1 17rem; min-width: 0; overflow-wrap: anywhere; }
+.customer-empty > img {
+  display: block;
+  width: min(100%, 24rem);
+  height: auto;
+  margin-inline: auto;
+}
 .workout-page { max-width: 820px; margin-inline: auto; }
 .workout-page .workout-fields { padding: clamp(.875rem, 2.5vw, 1.25rem); }
 .workout-page form > .actions:last-child { justify-content: flex-end; border-top: 1px solid var(--line-soft); padding-top: 1rem; }
@@ -267,6 +345,21 @@ dialog .actions { justify-content: flex-end; }
 .catalog-pagination p { margin: 0; }
 .catalog-pagination { font-size: .875rem; }
 .current-exercise { list-style: none; padding-inline-start: 0; }
+.guided-workout { padding-bottom: calc(69px + env(safe-area-inset-bottom)); }
+.guided-workout-footer {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  padding: .75rem clamp(1rem, 4vw, 2rem) calc(.75rem + env(safe-area-inset-bottom));
+}
+.guided-workout-footer > div {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 720px;
+  margin-inline: auto;
+}
 .guided-workout .workout-summary { border-top: 1px solid var(--line-soft); }
 .workout-celebration { padding: 1rem 0 1.5rem; text-align: center; }
 .workout-celebration h3 { margin: .75rem 0 0; font-size: clamp(1.25rem, 5vw, 1.75rem); }
@@ -382,6 +475,43 @@ button.workout-activity-cell:hover { box-shadow: inset 0 0 0 1px #163e2c; }
 .gym-statistics { display: grid; gap: 1rem; }
 .stats-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: .85rem 0; }
 .stats-weekday { max-width: 12rem; margin: .75rem 0; }
+.stats-chart-container { container-type: inline-size; min-width: 0; }
+.stats-bar-chart { display: flex; padding: .25rem 0; }
+.stats-bar-chart .stats-bar {
+  display: grid;
+  flex: 1 1 0;
+  position: relative;
+  justify-items: center;
+  grid-template-rows: 1.25rem 8rem 1rem;
+  min-width: 0;
+  gap: .25rem;
+  align-items: center;
+  padding: .25rem 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+button.stats-bar:hover, button.stats-bar[aria-pressed="true"] { background: var(--soft); }
+.stats-bar svg { display: block; width: 100%; height: 100%; border-bottom: 1px solid var(--line); }
+.stats-bar rect { fill: var(--accent-dark); }
+.stats-bar[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--line); }
+.stats-bar-date { position: absolute; bottom: .25rem; color: var(--muted); font-size: .65rem; white-space: nowrap; }
+.stats-bar-count { font-size: .75rem; }
+.stats-bar-chart[data-dense="true"] .stats-bar-count,
+.stats-bar[data-label-wide="false"] .stats-bar-date { visibility: hidden; }
+@container (max-width: 640px) {
+  .stats-bar[data-label-wide] .stats-bar-date { visibility: hidden; }
+  .stats-bar[data-label-medium="true"] .stats-bar-date { visibility: visible; }
+  .stats-bar-count { font-size: .625rem; }
+}
+@container (max-width: 420px) {
+  .stats-bar[data-label-medium] .stats-bar-date { visibility: hidden; }
+  .stats-bar[data-label-small="true"] .stats-bar-date { visibility: visible; }
+  .stats-bar-count { visibility: hidden; }
+}
 .stats-scroll { overflow-x: auto; padding: .25rem 0; }
 .stats-heatmap { width: 100%; min-width: 760px; border-spacing: 3px; margin-block: .5rem; font-size: .75rem; text-align: center; }
 .stats-heatmap tbody th { text-align: left; }
@@ -406,3 +536,82 @@ dialog textarea { width: 100%; resize: vertical; font: inherit; padding: .55rem;
 .payment-renewal-notice p { margin: 0; }
 .payment-renewal-notice p + p { margin-top: .35rem; }
 .subscription-offer > button { margin-top: .5rem; }
+
+
+.class-schedule, .class-schedule fieldset { display: grid; gap: .75rem; }
+.class-schedule fieldset { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: .75rem; }
+.class-schedule legend { padding-inline: .25rem; font-weight: 600; }
+.class-days { display: flex; flex-wrap: wrap; gap: .375rem .75rem; }
+.class-times { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.class-schedule-summary { margin: 0; padding-left: 1.25rem; }
+
+.coverage-editor form { margin-top: 1.25rem; }
+.coverage-editor textarea { resize: vertical; }
+.coverage-editor h2 { margin: .5rem 0 0; }
+.coverage-editor .class-schedule button { justify-self: start; }
+
+.field-error { display: block; color: var(--accent-dark); font-size: .875rem; font-weight: 500; margin-top: .25rem; }
+[aria-invalid="true"]:not([type="checkbox"]) { border-color: var(--accent-dark); }
+
+.page-help-button { flex: none; }
+.driver-popover.gimancio-help-popover {
+  max-width: min(340px, calc(100vw - 24px));
+  border-radius: 12px;
+  font-family: inherit;
+}
+.gimancio-help-popover .driver-popover-navigation-btns button {
+  min-height: 36px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.gimancio-help-popover .driver-popover-navigation-btns .driver-popover-next-btn {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #fff;
+  text-shadow: none;
+}
+.gimancio-help-popover .driver-popover-close-btn { min-height: 0; }
+
+.class-agenda-periods > ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+}
+
+.class-agenda-periods > ul + ul {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.class-agenda-list .class-agenda-slot {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: .35rem;
+  justify-items: start;
+  width: 100%;
+  height: 100%;
+  min-height: 12rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+}
+.class-agenda-slot:not(:disabled):hover { border-color: var(--accent-dark); background: var(--soft); }
+.class-agenda-slot:disabled { opacity: 1; cursor: default; }
+
+.class-agenda-reserve, .class-agenda-status {
+  align-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: .4rem;
+}
+.class-agenda-status { font-weight: 650; }
+.class-agenda-reserve {
+  padding: .5rem .875rem;
+  border-radius: 8px;
+  background: var(--accent-dark);
+  color: #fff;
+}
+.class-agenda-slot:hover .class-agenda-reserve { background: var(--accent-active); }
+.email-verification { margin-bottom: 1rem; flex-wrap: wrap; }

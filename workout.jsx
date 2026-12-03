@@ -1,3 +1,5 @@
+import { PageTitle } from './brand-mark.jsx'
+import { showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useToast } from './toast.jsx'
 import { useLanguage } from './language.jsx'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -65,15 +67,15 @@ function ExercisePreview({ name, imageUrl }) {
     loading="lazy" referrerPolicy="no-referrer" onError={() => setUnavailable(true)} />
 }
 
-function WorkoutDayPicker({ label, days, onChange, disabled, children }) {
+function WorkoutDayPicker({ label, days, onChange, disabled, children, name }) {
   const { t } = useLanguage()
   return <fieldset className="workout-days" disabled={disabled}>
     <legend>{label}</legend>
-    <div className="workout-day-options">
+    <div className="workout-day-options" data-error-group>
       {workoutDays.map((name, index) => {
         const day = index + 1
         return <label key={day} className="checkbox-field">
-          <input type="checkbox" checked={days.includes(day)}
+          <input type="checkbox" name={name} checked={days.includes(day)}
             onChange={event => onChange(event.target.checked ? [...days, day] : days.filter(value => value !== day))} />
           {t(name)}
         </label>
@@ -87,9 +89,9 @@ function WorkoutDayPicker({ label, days, onChange, disabled, children }) {
 function ExerciseFields({ exercise, index, onChange, onRemove }) {
   const { t } = useLanguage()
   const values = instructionTexts(exercise)
-  const languages = [...new Set([...Object.keys(languageNames), ...Object.keys(values)])]
-  const [language, setLanguage] = useState(() => defaultLanguage(Object.keys(values)))
+  const language = defaultLanguage(Object.keys(values))
   const field = name => ({
+    name: `exercise-${index}-${name}`,
     value: exercise[name] ?? '',
     onChange: event => onChange(name, event.target.value)
   })
@@ -97,7 +99,7 @@ function ExerciseFields({ exercise, index, onChange, onRemove }) {
     <legend>{t("Ejercicio") + ' '} {index + 1}</legend>
     <ExercisePreview key={exercise.imageUrl} name={exercise.name} imageUrl={exercise.imageUrl} />
     <label>{t("Nombre")}<input {...field('name')} maxLength={120} required /></label>
-    <WorkoutDayPicker label={t("Días de entrenamiento")} days={exerciseDays(exercise)} onChange={days => onChange('days', days)} />
+    <WorkoutDayPicker name={`exercise-${index}-days`} label={t("Días de entrenamiento")} days={exerciseDays(exercise)} onChange={days => onChange('days', days)} />
     <div className="workout-numbers">
       <label>{t("Series")}<input {...field('sets')} type="number" min="1" max="100" required /></label>
       <div className="workout-repetitions">
@@ -113,8 +115,7 @@ function ExerciseFields({ exercise, index, onChange, onRemove }) {
       <label>{t("Tiempo (segundos)")}<input {...field('durationSeconds')} type="number" min="1" max={Number.MAX_SAFE_INTEGER} /></label>
     </div>
     <div className="exercise-instructions">
-      <InstructionLanguage languages={languages} value={language} onChange={setLanguage} />
-      <label>{t("Indicaciones")}<textarea value={values[language] ?? ''} lang={language}
+      <label>{t("Indicaciones")}<textarea name={`exercise-${index}-instructions`} value={values[language] ?? ''} lang={language}
         onChange={event => onChange('instructions', { ...exercise.instructions, [language]: event.target.value })}
         maxLength={300} rows={3} /></label>
     </div>
@@ -166,13 +167,17 @@ function GuidedWorkout({ exercises, onFinish }) {
       <ExerciseSummary key={exercise.rowId} exercise={exercise} />
     </ul>
     {finishError && <p className="error" role="alert">{t(finishError)}</p>}
-    <div className="actions"><button disabled={finishing} onClick={advance}>
-      {step + 1 === exercises.length ? t("Finalizar rutina") : t("Continuar")}
-    </button></div>
+    <footer className="guided-workout-footer">
+      <div>
+        <button type="button" disabled={finishing} onClick={advance}>
+          {step + 1 === exercises.length ? t("Finalizar rutina") : t("Continuar")}
+        </button>
+      </div>
+    </footer>
   </div>
 }
 
-export default function Workout({ gymId, client, template, staff, guided = false, api, onClose }) {
+export default function Workout({ gymId, gym, client, template, staff, guided = false, api, onClose }) {
   const { t, locale } = useLanguage()
   const showToast = useToast()
   const clientId = client?._id
@@ -283,6 +288,7 @@ export default function Workout({ gymId, client, template, staff, guided = false
 
   async function save(event) {
     event.preventDefault()
+    const form = event.currentTarget
     setSaving(true)
     setError('')
     try {
@@ -293,7 +299,7 @@ export default function Workout({ gymId, client, template, staff, guided = false
       updatePlan(plan, weekId)
       showToast("Semana guardada.")
     } catch (error) {
-      setError(error.message)
+      if (!showFieldError(form, error, t)) setError(error.message)
     } finally {
       setSaving(false)
     }
@@ -345,7 +351,7 @@ export default function Workout({ gymId, client, template, staff, guided = false
   return <Container ref={dialog} className={guided ? 'guided-workout-page' : staff ? 'workout-page' : 'workout-dialog'} aria-labelledby="workout-title"
     onCancel={Container === 'dialog' ? event => { event.preventDefault(); onClose() } : undefined}>
     {staff ? <h2 id="workout-title">{template?.name ?? t("Editar plan de entrenamiento")}</h2>
-      : guided ? <h1 id="workout-title">{t("Rutina del día")}</h1> : <h2 id="workout-title">{t("Mi plan de entrenamiento")}</h2>}
+      : guided ? <PageTitle id="workout-title" gym={gym}>{t("Rutina del día")}</PageTitle> : <h2 id="workout-title">{t("Mi plan de entrenamiento")}</h2>}
     {loading && <p role="status">{t("Cargando plan…")}</p>}
     {error && <p className="error" role="alert">{t(error)}</p>}
     {guided && scheduledDate && <p className="workout-schedule-alert" role="alert">
@@ -402,7 +408,7 @@ export default function Workout({ gymId, client, template, staff, guided = false
           : <ol className="workout-list">{exercises.map(exercise => <ExerciseSummary key={exercise.rowId} exercise={exercise} />)}</ol>)
       : <p>{guided ? (scheduled ? t("Hoy no tenés ejercicios programados.") : t("No hay ejercicios asignados para esta semana."))
         : weekId ? t("Esta semana todavía no tiene ejercicios.") : t("Todavía no tenés un plan en este gimnasio.")}</p>)}
-    {staff ? loaded && weekId && <form onSubmit={save}>
+    {staff ? loaded && weekId && <ValidatedForm onSubmit={save}>
       <div className="card">
         <WorkoutDayPicker label={t("Días para todos los ejercicios")} days={sharedDays}
           onChange={setSharedDays} disabled={saving}>
@@ -466,6 +472,6 @@ export default function Workout({ gymId, client, template, staff, guided = false
         {dirty && <button className="secondary" type="button" disabled={saving} onClick={() => selectWeek(weekId)}>{t("Descartar cambios")}</button>}
         <button disabled={saving || !dirty}>{t("Guardar semana")}</button>
       </div>
-    </form> : !guided && <div className="actions"><button className="secondary" onClick={onClose}>{t("Cerrar")}</button></div>}
+    </ValidatedForm> : !guided && <div className="actions"><button className="secondary" onClick={onClose}>{t("Cerrar")}</button></div>}
   </Container>
 }

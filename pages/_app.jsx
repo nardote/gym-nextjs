@@ -1,3 +1,4 @@
+import 'driver.js/dist/driver.css'
 import '../styles.css'
 import '../home.css'
 

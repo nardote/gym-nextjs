@@ -1,3 +1,5 @@
+import { PageTitle } from './brand-mark.jsx'
+import { showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useLanguage } from './language.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useToast } from './toast.jsx'
@@ -31,12 +33,12 @@ function DeleteTemplateDialog({ template, onCancel, onDelete }) {
     <p><strong>{template.name}</strong></p>
     <p>{t("Las rutinas ya asignadas a socios se conservan.")}</p>
     {error && <p role="alert">{t(error)}</p>}
-    <form onSubmit={submit}>
+    <ValidatedForm onSubmit={submit}>
       <div className="actions">
         <button type="button" className="secondary" disabled={busy} onClick={onCancel} autoFocus>{t("Cancelar")}</button>
         <button disabled={busy}>{busy ? t("Borrando…") : t("Borrar plantilla")}</button>
       </div>
-    </form>
+    </ValidatedForm>
   </dialog>
 }
 
@@ -68,7 +70,7 @@ export default function WorkoutTemplates({ gym, api }) {
     {selected
       ? <button type="button" className="secondary customer-back" onClick={() => setSelected(null)}>{t("← Volver a plantillas")}</button>
       : <a className="nav-link customer-back" href={'/gimnasios/' + gymId}>{t("← Volver al panel")}</a>}
-    <div className="heading"><div><p className="muted">{gym.name}</p><h1>{t("Plantillas de rutinas")}</h1></div></div>
+    <div className="heading"><PageTitle gym={gym} eyebrow={gym.name}>{t("Plantillas de rutinas")}</PageTitle></div>
     {selected ? <Workout key={selected._id} gymId={gymId} template={selected} staff api={api} /> :
       <div className="workout-template-library">
         <div className="actions">
@@ -101,13 +103,14 @@ export function NewWorkoutTemplate({ gym, api }) {
 
   async function create(event) {
     event.preventDefault()
+    const form = event.currentTarget
     const name = new FormData(event.currentTarget).get('name')
     setBusy(true)
     setError('')
     try {
       setTemplate(await api('workout-templates', { gymId, name }))
     } catch (error) {
-      setError(error.message)
+      if (!showFieldError(form, error, t)) setError(error.message)
     } finally {
       setBusy(false)
     }
@@ -115,13 +118,13 @@ export function NewWorkoutTemplate({ gym, api }) {
 
   return <section>
     <a className="nav-link customer-back" href={'/gimnasios/' + gymId + '/plantillas'}>{t("← Volver a plantillas")}</a>
-    <div className="heading"><div><p className="muted">{gym.name}</p><h1>{t("Crear plantilla")}</h1></div></div>
+    <div className="heading"><PageTitle gym={gym} eyebrow={gym.name}>{t("Crear plantilla")}</PageTitle></div>
     {template
       ? <Workout gymId={gymId} template={template} staff api={api} />
-      : <form className="card workout-template-form" onSubmit={create}>
+      : <ValidatedForm className="card workout-template-form" onSubmit={create}>
         <label>{t("Nombre de la plantilla")}<input name="name" required maxLength={120} /></label>
         {error && <p role="alert">{t(error)}</p>}
         <button disabled={busy}>{busy ? t("Creando…") : t("Continuar")}</button>
-      </form>}
+      </ValidatedForm>}
   </section>
 }
