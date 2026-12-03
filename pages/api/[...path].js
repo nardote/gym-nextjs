@@ -1,6 +1,6 @@
 import { request as httpsRequest } from 'node:https'
 
-const backend = new URL('https://gimancio.duckdns.org')
+const backend = new URL('https://gimancio-backend-362226034021.southamerica-east1.run.app')
 const requestHeaders = [
   'accept', 'content-length', 'content-type', 'cookie', 'x-request-id', 'x-signature'
 ]
