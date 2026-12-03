@@ -15,11 +15,6 @@ export default function proxy(req, res) {
   const pathname = req.url.split('?')[0]
   const isWebhook = pathname === '/api/subscriptions/webhook'
 
-  // The configured Google callback returns to the backend domain.
-  if (req.method === 'GET' && pathname === '/api/auth/google/status') {
-    res.setHeader('Cache-Control', 'no-store')
-    return res.status(200).json({ enabled: false })
-  }
   const origin = req.headers.origin
   const protocol = req.headers['x-forwarded-proto'] ?? 'http'
 
