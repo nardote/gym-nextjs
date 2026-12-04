@@ -1138,7 +1138,6 @@ function SubscriptionOffer({ gymId, offer, memberCount, managementRestricted, on
             else checkout(plan.memberLimit)
           }}
           disabled={busy !== null || !offer.checkoutEnabled || current || (insufficient && !downgrade) ||
-            Boolean(offer.pendingLimit && offer.pendingLimit !== plan.memberLimit) ||
             Boolean(offer.upgradePendingLimit && offer.upgradePendingLimit !== plan.memberLimit) ||
             Boolean(offer.changingTo && offer.changingTo !== plan.memberLimit)}>
           {busy === plan.memberLimit ? t("Procesando…") : current ? t("Plan vigente") :
