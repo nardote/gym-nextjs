@@ -1072,11 +1072,28 @@ function readRoute() {
     activityId: section === 'reservar' ? rawClientId : undefined }
 }
 
-function SubscriptionOffer({ gymId, offer, memberCount, managementRestricted, onUpdated }) {
+function SubscriptionOffer({ gymId, offer, memberCount, managementRestricted, onUpdated, onCheckoutReturn }) {
   const { t, locale } = useLanguage()
   const [busy, setBusy] = useState(null)
   const [error, setError] = useState('')
   const [quote, setQuote] = useState(null)
+  const leftForCheckout = useRef(false)
+  useEffect(() => {
+    async function restoreCheckout(event) {
+      if (!event.persisted || !leftForCheckout.current) return
+      leftForCheckout.current = false
+      setQuote(null)
+      try {
+        await onCheckoutReturn()
+      } catch (error) {
+        setError(error.message)
+      } finally {
+        setBusy(null)
+      }
+    }
+    window.addEventListener('pageshow', restoreCheckout)
+    return () => window.removeEventListener('pageshow', restoreCheckout)
+  }, [onCheckoutReturn])
   const price = currencyFormat(offer.currency, locale)
   const number = new Intl.NumberFormat(locale)
   async function checkout(memberLimit, dueToday) {
@@ -1084,15 +1101,17 @@ function SubscriptionOffer({ gymId, offer, memberCount, managementRestricted, on
     setError('')
     try {
       const { checkoutUrl, updated } = await api('subscriptions/checkout', { gymId, memberLimit, dueToday })
-      if (checkoutUrl) window.location.assign(checkoutUrl)
-      if (updated) {
-        await onUpdated()
-        setBusy(null)
+      if (checkoutUrl) {
+        leftForCheckout.current = true
+        window.location.assign(checkoutUrl)
+        return
       }
+      if (updated) await onUpdated()
     } catch (error) {
+      leftForCheckout.current = false
       setError(error.message)
-      setBusy(null)
     }
+    setBusy(null)
   }
   return <div className="subscription-offer">
     {offer.currentLimit !== null && <p className="muted">{t("Tu plan vigente admite") + ' '} {number.format(offer.currentLimit)} {' ' + t("socios.")}
@@ -1611,7 +1630,8 @@ export default function App({ section: initialSection = '' }) {
             ? (planContactPage
               ? <SubscriptionContact key={gym._id} gymId={gym._id} />
               : <SubscriptionOffer key={gym._id} gymId={gym._id} offer={dashboard.subscriptionOffer}
-                  memberCount={dashboard.memberCount} managementRestricted={dashboard.managementRestricted} onUpdated={async () => {
+                  memberCount={dashboard.memberCount} managementRestricted={dashboard.managementRestricted}
+                  onCheckoutReturn={() => refresh(gym._id)} onUpdated={async () => {
                     await refresh(gym._id)
                     setNotice(t("Plan actualizado."))
                   }} />)
