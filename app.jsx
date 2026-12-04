@@ -8,6 +8,7 @@ import Head from 'next/head'
 import Workout from './workout.jsx'
 import WorkoutActivity from './workout-activity.jsx'
 import GymStatistics from './gym-statistics.jsx'
+import GymLocation from './gym-location.jsx'
 import Profile, { preparePhoto } from './profile.jsx'
 import WorkoutTemplates, { NewWorkoutTemplate } from './workout-templates.jsx'
 
@@ -957,7 +958,9 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
     event.preventDefault()
     const form = event.currentTarget
     if (busy || preparingLogo) return
-    const { logoFile, ...fields } = formValues(event)
+    const { logoFile, latitude, longitude, ...fields } = formValues(event)
+    fields.latitude = latitude === '' ? null : Number(latitude)
+    fields.longitude = longitude === '' ? null : Number(longitude)
     setLogoError('')
     setPreparingLogo(true)
     try {
@@ -1007,11 +1010,12 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
     <div className="settings-grid">
       <section className="card settings-card">
         <h2>{t("Datos del gimnasio")}</h2>
-        <ValidatedForm key={[gym.name, gym.currency, gym.logoVersion].join(':')} onSubmit={saveDetails}>
+        <ValidatedForm key={JSON.stringify([gym._id, gym.name, gym.currency, gym.logoVersion, gym.address, gym.latitude, gym.longitude])} onSubmit={saveDetails}>
           <label>{t("Nombre del gimnasio")}<input name="name" defaultValue={gym.name} maxLength={120} required /></label>
           <label>{t("Moneda")}<select name="currency" defaultValue={gym.currency} required>
             {currencies.map(code => <option key={code} value={code}>{code} · {currencyNames.of(code)}</option>)}
           </select></label>
+          <GymLocation gym={gym} busy={busy || preparingLogo} />
           <GymLogo gym={gym} />
           <label>{t("Logo del gimnasio")}<input name="logoFile" type="file" accept="image/jpeg,image/png,image/webp" />
             <small className="muted">{t("JPEG, PNG o WebP de hasta 10 MB.")}</small>

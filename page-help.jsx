@@ -42,7 +42,7 @@ const tours = {
   ],
   configuracion: [
     ['main a[href$="/configuracion/actividad"]', 'Actividad', 'Abrí el registro de eventos del gimnasio.', 'Activity', 'Open the gym event log.'],
-    ['.settings-grid .settings-card', 'Datos del gimnasio', 'Cambiá el nombre, la moneda y el logo del gimnasio.', 'Gym details', 'Change the name, currency and gym logo.'],
+    ['.settings-grid .settings-card', 'Datos del gimnasio', 'Cambiá el nombre, la moneda, la dirección y el logo del gimnasio.', 'Gym details', 'Change the gym name, currency, address and logo.'],
     ['.settings-grid .member-capacity', 'Cantidad de socios', 'Consultá cuántos socios están vinculados y el límite de tu plan.', 'Member count', 'See how many members are linked and what your plan allows.'],
     ['#opciones-de-pago', 'Opciones de pago', 'Administrá membresías, actividades y sus agendas. Las opciones desactivadas aparecen en Archivados.', 'Payment options', 'Manage memberships, activities and schedules. Disabled options are listed under Archived.'],
     ['.operator-settings', 'Operadores', 'Revisá quiénes tienen acceso como operadores y agregá nuevos.', 'Operators', 'See who has operator access and add new operators.']

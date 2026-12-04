@@ -635,3 +635,42 @@ dialog textarea { width: 100%; resize: vertical; font: inherit; padding: .55rem;
 }
 .class-agenda-slot:hover .class-agenda-reserve { background: var(--accent-active); }
 .email-verification { margin-bottom: 1rem; flex-wrap: wrap; }
+
+.gym-location { display: grid; gap: .5rem; }
+.gym-location > button { justify-self: start; }
+.gym-map {
+  position: relative;
+  height: 16rem;
+  overflow: hidden;
+  border-radius: .6rem;
+  background: #e7efeb;
+  isolation: isolate;
+}
+.gym-map > img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; user-select: none; }
+.gym-map .gym-map-marker {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  transform: translate(-50%, -115%) rotate(-45deg);
+  border: 2px solid white;
+  border-radius: 50% 50% 50% 0;
+  background: #17483e;
+  box-shadow: 0 1px 4px #0006;
+  cursor: grab;
+  touch-action: none;
+}
+.gym-map-marker:active { cursor: grabbing; }
+.gym-map-marker::after {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+  background: white;
+}
+.gym-map-zoom { position: absolute; top: .5rem; left: .5rem; display: grid; gap: .25rem; }
+.gym-map-zoom button { width: 2rem; min-height: 2rem; padding: 0; background: white; }
+.gym-map-attribution { position: absolute; right: 0; bottom: 0; padding: .1rem .3rem; background: white; color: #17483e; font-size: .7rem; }
