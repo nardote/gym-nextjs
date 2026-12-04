@@ -645,7 +645,10 @@ dialog textarea { width: 100%; resize: vertical; font: inherit; padding: .55rem;
   border-radius: .6rem;
   background: #e7efeb;
   isolation: isolate;
+  touch-action: none;
+  cursor: grab;
 }
+.gym-map.gym-map-panning { cursor: grabbing; }
 .gym-map > img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; user-select: none; }
 .gym-map .gym-map-marker {
   position: absolute;

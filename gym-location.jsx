@@ -20,9 +20,11 @@ function unproject(x, y, world) {
   }
 }
 
-function LocationMap({ center, point, zoom, onZoom, onMove }) {
+function LocationMap({ center, point, zoom, onCenter, onZoom, onMove }) {
   const { t } = useLanguage()
   const viewport = useRef(null)
+  const pan = useRef(null)
+  const [panning, setPanning] = useState(false)
   const [size, setSize] = useState({ width: 0, height: 0 })
   useEffect(() => {
     if (typeof ResizeObserver === 'undefined') return
@@ -68,10 +70,41 @@ function LocationMap({ center, point, zoom, onZoom, onMove }) {
     onMove(unproject(marker.x + offset[0], marker.y + offset[1], world))
   }
 
-  return <div className="gym-map" role="group" aria-label={t("Mapa del gimnasio")} ref={viewport}
-    onClick={event => {
-      if (event.target === event.currentTarget) moveFromPointer(event)
-    }}>
+  function startPan(event) {
+    if (event.target !== event.currentTarget || event.button !== 0 || pan.current) return
+    pan.current = { id: event.pointerId, x: event.clientX, y: event.clientY, origin, moved: false }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function movePan(event) {
+    const drag = pan.current
+    if (drag?.id !== event.pointerId) return
+    const dx = event.clientX - drag.x
+    const dy = event.clientY - drag.y
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return
+    drag.moved = true
+    setPanning(true)
+    onCenter(unproject(drag.origin.x - dx, drag.origin.y - dy, world))
+  }
+
+  function finishPan(event) {
+    const drag = pan.current
+    if (drag?.id !== event.pointerId) return
+    pan.current = null
+    setPanning(false)
+    if (event.type === 'pointerup') {
+      if (drag.moved) {
+        onCenter(unproject(drag.origin.x + drag.x - event.clientX, drag.origin.y + drag.y - event.clientY, world))
+      } else {
+        moveFromPointer(event)
+      }
+    }
+  }
+
+  return <div className={panning ? "gym-map gym-map-panning" : "gym-map"}
+    role="group" aria-label={t("Mapa del gimnasio")} ref={viewport}
+    onPointerDown={startPan} onPointerMove={movePan} onPointerUp={finishPan}
+    onPointerCancel={finishPan} onLostPointerCapture={finishPan}>
     {tiles}
     {marker && <button type="button" className="gym-map-marker" aria-label={t("Mover marcador del gimnasio")}
       style={{ left: (marker.x - origin.x + world * 1.5) % world - world / 2 + size.width / 2, top: marker.y - top }}
@@ -162,10 +195,7 @@ export default function GymLocation({ gym, busy }) {
       {t(searching ? "Buscando dirección…" : "Buscar en el mapa")}
     </button>
     <LocationMap center={center} point={point} zoom={zoom}
-      onZoom={value => {
-        if (point) setCenter(point)
-        setZoom(value)
-      }}
+      onCenter={setCenter} onZoom={setZoom}
       onMove={address.trim() && !busy ? value => {
         request.current?.abort()
         request.current = null
@@ -174,7 +204,7 @@ export default function GymLocation({ gym, busy }) {
         setPoint(value)
         setMessage('')
       } : null} />
-    <small className="muted">{t("Podés arrastrar el marcador o tocar el mapa para ajustar la ubicación.")}</small>
+    <small className="muted">{t("Arrastrá el mapa para recorrerlo. Mové el marcador o tocá el mapa para ajustar la ubicación.")}</small>
     {message && <small role="status">{t(message)}</small>}
     <input type="hidden" name="latitude" value={point?.latitude ?? ''} />
     <input type="hidden" name="longitude" value={point?.longitude ?? ''} />

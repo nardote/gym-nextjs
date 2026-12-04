@@ -204,7 +204,7 @@ export default {
   "Alejar mapa": "Zoom out",
   "Buscar en el mapa": "Find on map",
   "Buscando dirección…": "Searching for address…",
-  "Podés arrastrar el marcador o tocar el mapa para ajustar la ubicación.": "Drag the marker or tap the map to adjust the location.",
+  "Arrastrá el mapa para recorrerlo. Mové el marcador o tocá el mapa para ajustar la ubicación.": "Drag the map to explore. Move the marker or tap the map to adjust the location.",
   "No encontramos esa dirección. Agregá la ciudad o marcá la ubicación en el mapa.": "We couldn't find that address. Add the city or mark the location on the map.",
   "No se pudo buscar la dirección. Volvé a intentar o marcá la ubicación en el mapa.": "Address search failed. Try again or mark the location on the map.",
   "Ingresá una dirección de hasta 300 caracteres.": "Enter an address of up to 300 characters.",
