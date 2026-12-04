@@ -1,3 +1,4 @@
+import LoadingStatus from './loading-status.jsx'
 import PageHelp from './page-help.jsx'
 import { clearFieldError, showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useToast } from './toast.jsx'
@@ -106,7 +107,9 @@ async function api(path, data) {
   const result = await response.json().catch(() => null)
   if (!response.ok || result === null) {
     const message = result?.error ?? 'El servidor no devolvió una respuesta válida. Volvé a intentarlo.'
-    throw Object.assign(new Error(message), { status: response.status, field: result?.field })
+    throw Object.assign(new Error(message), {
+      status: response.status, field: result?.field, termsVersion: result?.termsVersion, language: result?.language
+    })
   }
   if (data !== undefined && window.location.origin === 'https://www.gimancio.com') {
     if (path === 'users' && data.role === 'cliente') trackUsage('member_added')
@@ -188,7 +191,7 @@ function ClientRow({ client, gymId }) {
     <div className="client-check-in">
       <button type="button" className="secondary" disabled={checkingIn} onClick={checkIn}
         aria-label={t("Registrar ingreso de ") + client.name}>
-        {checkingIn ? t("Registrando…") : t("Registrar ingreso")}
+        {checkingIn ? <LoadingStatus inline>{t("Registrando…")}</LoadingStatus> : t("Registrar ingreso")}
       </button>
       {feedback && <p role="status">{t(feedback)}</p>}
     </div>
@@ -279,7 +282,7 @@ function UnlinkClient({ client, gym }) {
       <ValidatedForm onSubmit={confirm}>
         <div className="actions">
           <button type="button" className="secondary" disabled={busy} onClick={() => dialog.current.close()}>{t("Cancelar")}</button>
-          <button disabled={busy}>{t("Desvincular")}</button>
+          <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Desvincular")}</button>
         </div>
       </ValidatedForm>
     </dialog>
@@ -306,7 +309,6 @@ function ClientDetails({ client }) {
         </span>
       </li>)}
     </ul>}
-    {client.inviteCode && <p className="account-code">{t("Código de invitación") + ' '} <code>{client.inviteCode}</code></p>}
   </article>
 }
 
@@ -456,7 +458,7 @@ function ClassAgenda({ gym, activityId }) {
       </PageTitle>
     </div>
     {error && <p role="alert">{t(error)}</p>}
-    {!data && !error && <p role="status">{t("Cargando agenda…")}</p>}
+    {!data && !error && <LoadingStatus>{t("Cargando agenda…")}</LoadingStatus>}
     {data && (activityId ? <>
       {data.activity.description && <p>{data.activity.description}</p>}
       {data.activity.classCount != null && <p className="muted">
@@ -495,7 +497,7 @@ function ClassAgenda({ gym, activityId }) {
       {reservationError && <p role="alert" className="error">{t(reservationError)}</p>}
       <div className="actions">
         <button type="button" className="secondary" disabled={reserving} onClick={() => popup.current.close()}>{t("Cancelar")}</button>
-        <button type="button" disabled={reserving} onClick={confirmReservation}>{t("Confirmar reserva")}</button>
+        <button type="button" disabled={reserving} onClick={confirmReservation}>{reserving ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Confirmar reserva")}</button>
       </div>
     </dialog>}
   </section>
@@ -522,7 +524,7 @@ function ActivityEntries({ endpoint, gym, kind = '' }) {
   const visibleEvents = kind ? events?.filter(event => event.kind === kind) : events
   return <div className="card activity-card">
       {error && <p className="error" role="alert">{t(error)}</p>}
-      {!events && !error && <p role="status">{t("Cargando actividad…")}</p>}
+      {!events && !error && <LoadingStatus>{t("Cargando actividad…")}</LoadingStatus>}
       {visibleEvents && (visibleEvents.length ? <ul className="activity-list">
         {visibleEvents.map(event => <li key={event.kind + ':' + event._id}>
           <div>
@@ -677,13 +679,13 @@ function PaymentPage({ client, gym, today, coverages, settingsUrl, onSave }) {
       <label>{t("Importe pagado (")}{gym.currency})<input name="amount" {...moneyFields(gym.currency, t)} value={amount}
         onChange={event => setAmount(event.target.value)} required /></label>
       <div className="actions">
-        <button disabled={busy}>{t("Guardar pago")}</button>
+        <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Guardar pago")}</button>
       </div>
     </ValidatedForm>}
   </section>
 }
 
-const signupKinds = { 'crear-cuenta-gimnasio': 'gimnasio', 'crear-cuenta-cliente': 'cliente' }
+const signupKinds = { 'crear-cuenta-gimnasio': 'gimnasio', 'crear-cuenta-socio': 'cliente' }
 
 function GoogleButton({ gymSignup = false, onClick }) {
   const { t } = useLanguage()
@@ -725,11 +727,11 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
 
   const form = <section className="card login">
     <a className={kind === 'gimnasio' ? "signup-link customer-back" : "nav-link customer-back"} href="/login">{t(kind === 'gimnasio' ? "Ya tengo una cuenta" : "Ingresar")}</a>
-    <PageTitle>{kind === 'gimnasio' ? t("Crear cuenta de tu gimnasio") : t("Crear cuenta de cliente")}</PageTitle>
+    <PageTitle>{kind === 'gimnasio' ? t("Crear cuenta de tu gimnasio") : t("Crear una cuenta de socio")}</PageTitle>
     {error && <p className="error" role="alert">{t(error)}</p>}
     {completeGoogleSignup ? <ValidatedForm onSubmit={submit}>
       <label>{t("Nombre del gimnasio")}<input name="name" maxLength={120} required /></label>
-      <button disabled={busy}>{t("Crear gimnasio")}</button>
+      <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Crear gimnasio")}</button>
     </ValidatedForm> : <>
       {googleEnabled && <>
         <GoogleButton gymSignup={kind === 'gimnasio'} onClick={() => sessionStorage.removeItem('googleLoginReturn')} />
@@ -747,7 +749,7 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
           }} /></label>
         <label>{t("Contraseña")}<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required /></label>
         {requiresInvitation && <label>{t("Código de invitación")}<input name="inviteCode" autoComplete="off" maxLength={22} required /></label>}
-        <button disabled={busy}>{t("Crear cuenta")}</button>
+        <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Crear cuenta")}</button>
       </ValidatedForm>
     </>}
   </section>
@@ -941,7 +943,7 @@ function Editor({ edit, currency, gym: titleGym, onClose, onSave, standalone = f
       </>}
       <div className="actions">
         <button type="button" className="secondary" onClick={onClose} disabled={busy}>{t("Cancelar")}</button>
-        <button disabled={busy}>{t("Guardar")}</button>
+        <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Guardar")}</button>
       </div>
     </ValidatedForm>
   </Container>
@@ -1008,13 +1010,22 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
       <a className="nav-link" href={gymUrl(gym._id) + '/configuracion/actividad'}>{t("Actividad")}</a>
     </div>
     <div className="settings-grid">
+      <section className="card settings-card member-capacity" aria-label={t("Capacidad del plan")}>
+        <div>
+          <h2>{t("Cantidad de socios")}</h2>
+          <p className="settings-member-count">{dashboard.memberCount}/{dashboard.memberLimit}</p>
+        </div>
+        {dashboard.subscriptionOffer && <a className="plan-upgrade-link" href={gymUrl(gym._id) + '/planes'}>{t("Mejorar plan")}</a>}
+      </section>
       <section className="card settings-card">
         <h2>{t("Datos del gimnasio")}</h2>
         <ValidatedForm key={JSON.stringify([gym._id, gym.name, gym.currency, gym.logoVersion, gym.address, gym.latitude, gym.longitude])} onSubmit={saveDetails}>
-          <label>{t("Nombre del gimnasio")}<input name="name" defaultValue={gym.name} maxLength={120} required /></label>
-          <label>{t("Moneda")}<select name="currency" defaultValue={gym.currency} required>
-            {currencies.map(code => <option key={code} value={code}>{code} · {currencyNames.of(code)}</option>)}
-          </select></label>
+          <div className="gym-details-fields">
+            <label>{t("Nombre del gimnasio")}<input name="name" defaultValue={gym.name} maxLength={120} required /></label>
+            <label>{t("Moneda")}<select name="currency" defaultValue={gym.currency} required>
+              {currencies.map(code => <option key={code} value={code}>{code} · {currencyNames.of(code)}</option>)}
+            </select></label>
+          </div>
           <GymLocation gym={gym} busy={busy || preparingLogo} />
           <GymLogo gym={gym} />
           <label>{t("Logo del gimnasio")}<input name="logoFile" type="file" accept="image/jpeg,image/png,image/webp" />
@@ -1023,12 +1034,6 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
           {logoError && <p role="alert">{t(logoError)}</p>}
           <button disabled={busy || preparingLogo}>{t("Guardar datos")}</button>
         </ValidatedForm>
-      </section>
-      <section className="card member-capacity" aria-label={t("Capacidad del plan")}>
-        <dl className="member-counts">
-          <div><dt>{t("Cantidad de socios")}</dt><dd>{dashboard.memberCount}/{dashboard.memberLimit}</dd></div>
-        </dl>
-        {dashboard.subscriptionOffer && <a className="plan-upgrade-link" href={gymUrl(gym._id) + '/planes'}>{t("Mejorar plan")}</a>}
       </section>
     </div>
     <section className="card settings-card payment-settings" id="opciones-de-pago">
@@ -1122,7 +1127,7 @@ function SubscriptionOffer({ gymId, offer, memberCount, managementRestricted, on
       {offer.renewalCancelled
         ? t(" La renovación está cancelada. Podés contratar una nueva suscripción con el precio mensual indicado.")
         : t(" Los aumentos de plan tienen un pago proporcional por lo que queda del ciclo.")}</p>}
-    {!offer.checkoutEnabled && <p role="status">{t("Falta configurar el checkout de prueba.")}</p>}
+    {!offer.checkoutEnabled && <p role="status">{t("Falta configurar el checkout de Mercado Pago.")}</p>}
     {offer.pendingLimit && <p role="status">{t("Tenés un checkout pendiente para") + ' '} {number.format(offer.pendingLimit)} {' ' + t("socios.")}</p>}
     {offer.upgradePendingLimit && <p role="status">{t("El pago proporcional para") + ' '} {number.format(offer.upgradePendingLimit)} {' ' + t("socios está pendiente.")}</p>}
     <ul className="subscription-plans">
@@ -1144,7 +1149,7 @@ function SubscriptionOffer({ gymId, offer, memberCount, managementRestricted, on
           disabled={busy !== null || !offer.checkoutEnabled || current || (insufficient && !downgrade) ||
             Boolean(offer.upgradePendingLimit && offer.upgradePendingLimit !== plan.memberLimit) ||
             Boolean(offer.changingTo && offer.changingTo !== plan.memberLimit)}>
-          {busy === plan.memberLimit ? t("Procesando…") : current ? t("Plan vigente") :
+          {busy === plan.memberLimit ? <LoadingStatus inline>{t("Procesando…")}</LoadingStatus> : current ? t("Plan vigente") :
             offer.pendingLimit === plan.memberLimit || offer.upgradePendingLimit === plan.memberLimit ? t("Continuar pago") : action}
         </button>
         {insufficient && <p className="muted">{downgrade
@@ -1159,7 +1164,7 @@ function SubscriptionOffer({ gymId, offer, memberCount, managementRestricted, on
     </ul>
     {offer.pendingLimit && !offer.plans.some(plan => plan.memberLimit === offer.pendingLimit) &&
       <button className="secondary" onClick={() => checkout()} disabled={busy !== null || !offer.checkoutEnabled}>
-        {busy === 'pending' ? t("Preparando checkout…") : t("Continuar pago pendiente")}
+        {busy === 'pending' ? <LoadingStatus inline>{t("Preparando checkout…")}</LoadingStatus> : t("Continuar pago pendiente")}
       </button>}
     {error && !quote && <p role="alert">{t(error)}</p>}
     {quote && <UpgradeConfirmation plan={quote} price={price} busy={busy !== null} error={error}
@@ -1183,7 +1188,7 @@ function UpgradeConfirmation({ plan, price, busy, error, onClose, onPay }) {
     {error && <p role="alert">{t(error)}</p>}
     <div className="actions">
       <button className="secondary" disabled={busy} onClick={onClose}>{t("Volver")}</button>
-      <button disabled={busy || plan.dueToday === null} onClick={onPay}>{busy ? t("Preparando pago…") : t("Ir a Mercado Pago")}</button>
+      <button disabled={busy || plan.dueToday === null} onClick={onPay}>{busy ? <LoadingStatus inline>{t("Preparando pago…")}</LoadingStatus> : t("Ir a Mercado Pago")}</button>
     </div>
   </dialog>
 }
@@ -1220,7 +1225,7 @@ function SubscriptionContact({ gymId }) {
         <textarea name="message" rows={4} maxLength={600} />
       </label>
       {error && <p role="alert">{t(error)}</p>}
-      <button disabled={busy}>{busy ? t("Enviando…") : t("Enviar consulta")}</button>
+      <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Enviando…")}</LoadingStatus> : t("Enviar consulta")}</button>
     </ValidatedForm>}
   </section>
 }
@@ -1246,6 +1251,7 @@ export default function App({ section: initialSection = '' }) {
   const activityPage = section === 'actividad'
   const clientActionPage = ['clientes', 'editar-plan', 'registrar-pago', 'historial-pagos'].includes(section)
   const [dashboard, setDashboard] = useState(null)
+  const [pendingTermsVersion, setPendingTermsVersion] = useState(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -1261,6 +1267,7 @@ export default function App({ section: initialSection = '' }) {
       const returningFromCheckout = params.has('preapproval_id') || params.get('upgrade') === '1' || /^1(?:\?|$)/.test(params.get('checkout') ?? '')
       const result = await api(gymId ? 'dashboard/' + gymId + (returningFromCheckout ? '?checkout=1' : '') : 'dashboard')
       changeLanguage(result.user.language)
+      setPendingTermsVersion(null)
       if (readRoute().section === 'crear-cuenta-gimnasio' && params.get('google') === 'complete') {
         const ownedGym = result.gyms.find(item => item.role === 'administrador')
         if (ownedGym) window.location.replace(gymUrl(ownedGym._id))
@@ -1291,13 +1298,22 @@ export default function App({ section: initialSection = '' }) {
         showToast(registrationNotice)
       }
     } catch (error) {
+      if (error.status === 428 && error.termsVersion) {
+        changeLanguage(error.language)
+        setDashboard(null)
+        setPendingTermsVersion(error.termsVersion)
+        setNotice('')
+        return
+      }
       if (error.status === 403 && gymId) {
         const fallback = await api('dashboard')
         changeLanguage(fallback.user.language)
+        setPendingTermsVersion(null)
         setDashboard({ ...fallback, gym: null })
         return
       }
       if (error.status !== 401) throw error
+      setPendingTermsVersion(null)
       setDashboard(null)
       const { pathname, search, hash } = window.location
       if (signupKinds[readRoute().section]) return
@@ -1330,6 +1346,22 @@ export default function App({ section: initialSection = '' }) {
       await refresh()
     } catch (error) {
       if (!showFieldError(form, error, t)) setNotice(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function confirmTerms(event) {
+    event.preventDefault()
+    if (busy || formValues(event).accepted !== 'on') return
+    setBusy(true)
+    setNotice('')
+    try {
+      await api('terms/accept', { accepted: true, version: pendingTermsVersion })
+      await refresh()
+    } catch (error) {
+      if (error.status === 401) await refresh().catch(error => setNotice(error.message))
+      else setNotice(error.message)
     } finally {
       setBusy(false)
     }
@@ -1395,14 +1427,14 @@ export default function App({ section: initialSection = '' }) {
       return
     }
     if (!newSchedule) setEdit(null)
-    if (!edit.client && edit.role !== 'coverage' && edit.role !== 'coverage-schedule') {
+    if (edit.role !== 'coverage' && edit.role !== 'coverage-schedule') {
       setNotice('')
-      showToast("Cuenta vinculada al gimnasio.")
+      showToast(edit.client ? "Pago registrado." : "Cuenta vinculada al gimnasio.")
       await refresh(gymId).catch(error => setNotice(error.message))
       return
     }
-    const confirmation = edit.client
-      ? t("Pago registrado.") : edit.role === 'coverage' ? (edit.coverage ? t("Opción de pago actualizada.") : t("Opción de pago creada.")) : t("Clases guardadas.")
+    const confirmation = edit.role === 'coverage-schedule' ? t("Clases guardadas.")
+      : edit.coverage ? t("Opción de pago actualizada.") : t("Opción de pago creada.")
     setNotice(confirmation)
     await refresh(gymId).catch(error => setNotice(confirmation + ' ' + error.message))
     if (newSchedule) openSchedule(newSchedule)
@@ -1475,13 +1507,32 @@ export default function App({ section: initialSection = '' }) {
     ? dashboard.clients.find(client => String(client._id) === requestedClientId)
     : null
   const helpPage = profilePage ? 'perfil' : restricted ? 'management' : customerDetail ? 'customer-detail'
-    : customerHome ? 'mis-gimnasios' : clientActionPage ? 'clientes' : section || 'management'
+    : customerHome ? 'mis-gimnasios' : clientActionPage ? 'clientes' : section === 'panel' ? 'management' : section || 'management'
   const search = query.trim().toLowerCase()
   const canShowClients = search.length >= 2
   const clients = canShowClients ? dashboard?.clients.filter(client => !staff || (
     (dashboard.managementRestricted || !status || client.status === status || client.periods.some(period => period.status === status)) &&
     (client.name + ' ' + client.email).toLowerCase().includes(search)
   )) : []
+
+  if (pendingTermsVersion) return <main>
+    <Head><title>{t("Términos y condiciones")} | Gimancio</title></Head>
+    <section className="card login">
+      <PageTitle>{t("Términos y condiciones")}</PageTitle>
+      <p><a href="/terminos-condiciones" target="_blank" rel="noopener noreferrer nofollow">
+        {t("Leer los términos y condiciones")}
+      </a></p>
+      {notice && <p className="error" role="alert">{t(notice)}</p>}
+      <ValidatedForm onSubmit={confirmTerms}>
+        <label className="checkbox-field">
+          <input type="checkbox" name="accepted" required disabled={busy} />
+          {t("Acepto los términos y condiciones de Gimancio.")}
+        </label>
+        <button disabled={busy}>{t("Continuar")}</button>
+      </ValidatedForm>
+      <p><button type="button" disabled={busy} onClick={signOut}>{t("Cerrar sesión")}</button></p>
+    </section>
+  </main>
 
   return <>
     <Head><title>{t("Gestión del gimnasio")}</title></Head>
@@ -1524,7 +1575,7 @@ export default function App({ section: initialSection = '' }) {
       </div>
     </div></header>
     <main className={user ? 'workspace' : 'entry'}>
-      <p role="status">{loading ? t("Cargando…") : t(notice)}</p>
+      {loading || busy ? <LoadingStatus>{t("Cargando…")}</LoadingStatus> : <p role="status">{t(notice)}</p>}
       {!loading && !user && section === 'login' && <div className="login-layout">
         <section className="card login">
           <PageTitle>{t("Ingresá a tu cuenta")}</PageTitle>
@@ -1533,6 +1584,7 @@ export default function App({ section: initialSection = '' }) {
             <label>{t("Contraseña")}<input name="password" type="password" autoComplete="current-password" required /></label>
             <button disabled={busy}>{t("Ingresar")}</button>
           </ValidatedForm>
+          <p><a className="nav-link" href="/recuperar-contrasena">{t("¿Olvidaste tu contraseña?")}</a></p>
           {googleEnabled && <>
             <p className="signup-divider">{t("o también")}</p>
             <GoogleButton onClick={() => {
@@ -1544,7 +1596,7 @@ export default function App({ section: initialSection = '' }) {
           <p className="signup-divider">{t("Si aún no tenés cuenta")}</p>
           <div className="signup-actions">
             <a className="signup-link" href="/crear-cuenta-gimnasio">{t("Crear cuenta de gimnasio")}</a>
-            <a className="signup-link" href="/crear-cuenta-cliente">{t("Crear cuenta de cliente")}</a>
+            <a className="signup-link" href="/crear-cuenta-socio">{t("Crear una cuenta de socio")}</a>
           </div>
         </section>
       </div>}

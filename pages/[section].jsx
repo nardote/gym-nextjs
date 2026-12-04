@@ -10,7 +10,7 @@ export default function AccountPage(props) {
 
 export function getStaticPaths() {
   return {
-    paths: ['login', 'crear-cuenta-gimnasio', 'crear-cuenta-cliente', 'panel', 'perfil', 'configuracion', 'mis-gimnasios', 'actividad', 'editar-plan', 'registrar-pago', 'historial-pagos']
+    paths: ['login', 'crear-cuenta-gimnasio', 'crear-cuenta-socio', 'panel', 'perfil', 'configuracion', 'mis-gimnasios', 'actividad', 'editar-plan', 'registrar-pago', 'historial-pagos']
       .map(section => ({ params: { section } })),
     fallback: false
   }

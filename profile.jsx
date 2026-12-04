@@ -1,3 +1,4 @@
+import LoadingStatus from './loading-status.jsx'
 import { PageTitle } from './brand-mark.jsx'
 import { showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useLanguage } from './language.jsx'
@@ -110,7 +111,7 @@ export default function Profile({ api, onPhotoSaved, showActivity }) {
       {showActivity && <a className="nav-link" href="/actividad">{t("Actividad")}</a>}
     </div>
     {error && <p role="alert">{t(error)}</p>}
-    {!profile && !error && <p role="status">{t("Cargando perfil…")}</p>}
+    {!profile && !error && <LoadingStatus>{t("Cargando perfil…")}</LoadingStatus>}
     {profile?.emailVerified !== undefined && <div className="actions email-verification">
       <span>{t(profile.emailVerified ? "Correo verificado" : "Correo pendiente de verificación")}</span>
       {!profile.emailVerified && <button type="button" className="secondary" disabled={sendingVerification}
@@ -145,7 +146,7 @@ export default function Profile({ api, onPhotoSaved, showActivity }) {
             <option value="es" lang="es">Español</option>
             <option value="en" lang="en">English</option>
           </select></label>
-          <div className="actions"><button disabled={busy || preparingPhoto}>{busy ? t("Guardando…") : t("Guardar cambios")}</button></div>
+          <div className="actions"><button disabled={busy || preparingPhoto}>{busy ? <LoadingStatus inline>{t("Guardando…")}</LoadingStatus> : t("Guardar cambios")}</button></div>
           {notice && <p role="status">{t(notice)}</p>}
         </div>
       </ValidatedForm>

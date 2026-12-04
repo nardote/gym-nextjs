@@ -1,3 +1,4 @@
+import LoadingStatus from './loading-status.jsx'
 import { showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useLanguage } from './language.jsx'
 import { useEffect, useState } from 'react'
@@ -107,6 +108,8 @@ export default function GymStatistics({ gymId, api, renderActivityLog }) {
   const endpoint = 'gyms/' + gymId + '/statistics'
   useEffect(() => {
     let active = true
+    setBusy(true)
+    setError('')
     api(endpoint).then(data => {
       if (!active) return
       setReport(data)
@@ -132,11 +135,12 @@ export default function GymStatistics({ gymId, api, renderActivityLog }) {
     }
   }
   const field = name => ({ name, value: filters[name], onChange: event => setFilters({ ...filters, [name]: event.target.value }) })
-  if (!report) return <p role={error ? 'alert' : 'status'}>{error ? t(error) : t("Cargando estadísticas…")}</p>
+  if (!report) return error ? <p role="alert">{t(error)}</p> : <LoadingStatus>{t("Cargando estadísticas…")}</LoadingStatus>
   const monthFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const monthName = value => monthFormat.format(new Date(value + '-01T00:00:00Z'))
   const expirations = report.expirations.reduce((sum, row) => sum + row.count, 0)
   return <div className="gym-statistics">
+    {busy && <LoadingStatus>{t("Cargando estadísticas…")}</LoadingStatus>}
     {error && <p role="alert">{t(error)}</p>}
     {!renderActivityLog && <section className="card" aria-labelledby="statistics-revenue">
       <h2 id="statistics-revenue">{t("Recaudación mensual")}</h2>

@@ -244,8 +244,6 @@ dialog .actions { justify-content: flex-end; }
   color: var(--accent-active);
   text-decoration: underline;
 }
-.account-code { margin-block: .75rem; font-size: .875rem; }
-.account-code code { padding: .2rem .4rem; background: var(--soft); overflow-wrap: anywhere; }
 .signup-panel { margin-bottom: 1.5rem; }
 .gym-picker { max-width: 22rem; margin-bottom: 1.5rem; }
 .coverage-list { list-style: none; margin: .75rem 0; padding: 0; }
@@ -266,16 +264,18 @@ dialog .actions { justify-content: flex-end; }
   text-decoration: none;
 }
 .nav-link:hover { background: var(--soft); text-decoration: underline; }
-.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.settings-grid { display: grid; gap: 1rem; }
 .settings-card h2 { font-size: 1.125rem; margin: 0; }
 .settings-card form { margin-top: 1.25rem; }
 .settings-card form button { justify-self: start; }
+.gym-details-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
 .settings-card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .settings-card .coverage-list { margin-bottom: 0; }
 @media (max-width: 740px) {
-  .settings-grid { grid-template-columns: 1fr; }
+  .gym-details-fields { grid-template-columns: minmax(0, 1fr); }
 }
 .settings-grid > .member-capacity { margin-bottom: 0; }
+.settings-member-count { margin: .125rem 0 0; font-size: 1.25rem; font-weight: 650; }
 .payment-settings, .operator-settings { margin-top: 1rem; }
 .operator-settings > p { margin: .75rem 0 0; }
 .settings-card .operator-row { justify-content: flex-start; gap: .25rem 1rem; overflow-wrap: anywhere; }
@@ -635,6 +635,48 @@ dialog textarea { width: 100%; resize: vertical; font: inherit; padding: .55rem;
 }
 .class-agenda-slot:hover .class-agenda-reserve { background: var(--accent-active); }
 .email-verification { margin-bottom: 1rem; flex-wrap: wrap; }
+
+.loading-status {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+}
+.loading-status-inline {
+  display: inline-flex;
+  justify-content: center;
+  vertical-align: middle;
+  min-height: 1.25rem;
+}
+.loading-status-inline .loading-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.loading-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner { display: none; }
+  .loading-status::before {
+    content: "";
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--line);
+    border-top-color: var(--accent-dark);
+    border-radius: 50%;
+    margin-inline: 2px;
+  }
+  .loading-status-inline::before {
+    width: 1.125rem;
+    height: 1.125rem;
+    border-width: 2px;
+    margin-inline: .0625rem;
+  }
+}
 
 .gym-location { display: grid; gap: .5rem; }
 .gym-location-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }

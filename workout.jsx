@@ -1,3 +1,4 @@
+import LoadingStatus from './loading-status.jsx'
 import { PageTitle } from './brand-mark.jsx'
 import { showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useToast } from './toast.jsx'
@@ -242,6 +243,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   useEffect(() => {
     if (!staff && !guided) dialog.current.showModal()
     let active = true
+    setLoading(true)
     let requestId
     if (guided) {
       const page = window.history.state
@@ -268,7 +270,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   useEffect(() => {
     if (!staff) return
     let active = true
-    setCatalogStatus(t("Cargando catálogo…"))
+    setCatalogStatus('loading')
     api('exercises/' + gymId).then(({ exercises }) => {
       if (!active) return
       setCatalog(localizedCatalog(exercises))
@@ -353,7 +355,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
     onCancel={Container === 'dialog' ? event => { event.preventDefault(); onClose() } : undefined}>
     {staff ? <h2 id="workout-title">{template?.name ?? t("Editar plan de entrenamiento")}</h2>
       : guided ? <PageTitle id="workout-title" gym={gym}>{t("Rutina del día")}</PageTitle> : <h2 id="workout-title">{t("Mi plan de entrenamiento")}</h2>}
-    {loading && <p role="status">{t("Cargando plan…")}</p>}
+    {loading && <LoadingStatus>{t("Cargando plan…")}</LoadingStatus>}
     {error && <p className="error" role="alert">{t(error)}</p>}
     {guided && scheduledDate && <p className="workout-schedule-alert" role="alert">
       {t("Esta rutina está programada para otro día.")}{' '}
@@ -457,9 +459,10 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
             </li>)}
           </ul>}
           <div className="actions catalog-pagination">
-            <p className="muted" role="status">{catalogStatus || (matches.length
+            {catalogStatus === 'loading' ? <LoadingStatus>{t("Cargando catálogo…")}</LoadingStatus> :
+              <p className="muted" role="status">{catalogStatus || (matches.length
               ? `${firstResult + 1}–${firstResult + visibleMatches.length} ${t("de un total de")} ${matches.length} ${t("ejercicios")}`
-              : t("No se encontraron ejercicios."))}</p>
+              : t("No se encontraron ejercicios."))}</p>}
             {matches.length > pageSize && <div className="actions">
               <button className="secondary" type="button" disabled={page === 0}
                 onClick={() => setPage(page - 1)}>{t("Anterior")}</button>

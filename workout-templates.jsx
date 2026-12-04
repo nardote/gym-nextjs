@@ -1,3 +1,4 @@
+import LoadingStatus from './loading-status.jsx'
 import { PageTitle } from './brand-mark.jsx'
 import { showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useLanguage } from './language.jsx'
@@ -36,7 +37,7 @@ function DeleteTemplateDialog({ template, onCancel, onDelete }) {
     <ValidatedForm onSubmit={submit}>
       <div className="actions">
         <button type="button" className="secondary" disabled={busy} onClick={onCancel} autoFocus>{t("Cancelar")}</button>
-        <button disabled={busy}>{busy ? t("Borrando…") : t("Borrar plantilla")}</button>
+        <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Borrando…")}</LoadingStatus> : t("Borrar plantilla")}</button>
       </div>
     </ValidatedForm>
   </dialog>
@@ -46,6 +47,7 @@ export default function WorkoutTemplates({ gym, api }) {
   const { t } = useLanguage()
   const showToast = useToast()
   const [templates, setTemplates] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState(null)
   const [pendingDelete, setPendingDelete] = useState(null)
   const [error, setError] = useState('')
@@ -53,8 +55,11 @@ export default function WorkoutTemplates({ gym, api }) {
   useEffect(() => {
     if (selected) return
     let active = true
+    setLoading(true)
+    setError('')
     api('workout-templates/' + gymId).then(data => { if (active) setTemplates(data.templates) })
       .catch(error => { if (active) setError(error.message) })
+      .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [api, gymId, selected])
 
@@ -77,6 +82,7 @@ export default function WorkoutTemplates({ gym, api }) {
           <a className="plan-contact-link" href={'/gimnasios/' + gymId + '/plantillas/nueva'}>{t("Crear plantilla")}</a>
         </div>
         {error && <p role="alert">{t(error)}</p>}
+        {loading && <LoadingStatus>{t("Cargando plantillas…")}</LoadingStatus>}
         {templates?.length ? <ul className="clients">
           {templates.map(item => <li className="card client-row" key={item._id}>
             <div><strong>{item.name}</strong><p className="muted">{item.weeks} {item.weeks === 1 ? t('semana') : t('semanas')}
@@ -88,7 +94,7 @@ export default function WorkoutTemplates({ gym, api }) {
                 aria-label={t("Borrar plantilla") + ': ' + item.name}>{t("Borrar")}</button>
             </div>
           </li>)}
-        </ul> : <p className="muted">{templates ? t("Todavía no hay plantillas.") : t("Cargando plantillas…")}</p>}
+        </ul> : templates && !loading && <p className="muted">{t("Todavía no hay plantillas.")}</p>}
       </div>}
     {pendingDelete && <DeleteTemplateDialog template={pendingDelete} onCancel={() => setPendingDelete(null)} onDelete={deleteTemplate} />}
   </section>
@@ -124,7 +130,7 @@ export function NewWorkoutTemplate({ gym, api }) {
       : <ValidatedForm className="card workout-template-form" onSubmit={create}>
         <label>{t("Nombre de la plantilla")}<input name="name" required maxLength={120} /></label>
         {error && <p role="alert">{t(error)}</p>}
-        <button disabled={busy}>{busy ? t("Creando…") : t("Continuar")}</button>
+        <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Creando…")}</LoadingStatus> : t("Continuar")}</button>
       </ValidatedForm>}
   </section>
 }

@@ -1,3 +1,4 @@
+import LoadingStatus from '../loading-status.jsx'
 import { useEffect, useState } from 'react'
 import BrandMark, { PageTitle } from '../brand-mark.jsx'
 import { useLanguage } from '../language.jsx'
@@ -35,6 +36,7 @@ export default function VerifyEmail() {
     <main className="entry">
       <section className="card login">
         <PageTitle>{t("Verificar correo")}</PageTitle>
+        {(token === null || status === 'busy') && <LoadingStatus>{t("Cargando…")}</LoadingStatus>}
         {(token === '' || status === 'invalid') && <p role="alert">{t("El enlace de verificación venció o ya fue usado.")}</p>}
         {status === 'failed' && <p role="alert">{t("No se pudo verificar el correo. Volvé a intentarlo.")}</p>}
         {status === 'verified' && <p role="status">{t("Tu correo quedó verificado.")}</p>}

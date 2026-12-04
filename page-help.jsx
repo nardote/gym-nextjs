@@ -28,22 +28,23 @@ const tours = {
   login: [
     ['main form', 'Ingresar', 'Usá el correo y la contraseña de tu cuenta.', 'Sign in', 'Use your account email and password.'],
     ['.google-login', 'Continuar con Google', 'Podés iniciar sesión con tu cuenta de Google.', 'Continue with Google', 'Sign in with your Google account.'],
-    ['.signup-actions', 'Crear cuenta', 'Elegí si querés registrar un gimnasio o crear una cuenta de cliente.', 'Create an account', 'Choose to register a gym or create a client account.']
+    ['.signup-actions', 'Crear cuenta', 'Elegí si querés registrar un gimnasio o crear una cuenta de socio.', 'Create an account', 'Choose to register a gym or create a member account.']
   ],
   'crear-cuenta-gimnasio': signup,
-  'crear-cuenta-cliente': signup,
+  'crear-cuenta-socio': signup,
   management: [
     ['.gym-picker', 'Gimnasio', 'Cambiá el gimnasio que estás gestionando.', 'Gym', 'Switch the gym you are managing.'],
     ['.filters input[type="search"]', 'Buscar socios', 'Escribí al menos dos caracteres del nombre o correo para encontrar un socio.', 'Search members', 'Enter at least two characters of a name or email to find a member.'],
     ['.filters select', 'Estado', 'Filtrá los resultados según la vigencia de los pagos.', 'Status', 'Filter the results by payment status.'],
     ['main .heading .actions > button', 'Vincular cliente', 'Agregá un socio a este gimnasio por correo electrónico.', 'Link client', 'Add a member to this gym by email.'],
     ['main a[href$="/plantillas"]', 'Plantillas de rutinas', 'Creá rutinas reutilizables para asignarlas a tus socios.', 'Workout templates', 'Create reusable routines to assign to members.'],
-    ['.restricted-client-list, main .member-capacity', 'Cupo de socios', 'Consultá la capacidad del gimnasio y las opciones para ampliarla.', 'Member capacity', 'Check your gym capacity and available upgrades.']
+    ['main .heading a[href="/mis-gimnasios"]', 'Mis gimnasios', 'Consultá tus pagos y rutinas en los gimnasios a los que estás vinculado como socio.', 'My gyms', 'Review your payments and workouts at the gyms where you are a member.'],
+    ['main .member-capacity', 'Cupo de socios', 'Compará la cantidad de socios vinculados con el límite del plan y revisá cómo recuperar el acceso a la gestión.', 'Member capacity', 'Compare your member count with the plan limit and see how to restore access to gym management.']
   ],
   configuracion: [
     ['main a[href$="/configuracion/actividad"]', 'Actividad', 'Abrí el registro de eventos del gimnasio.', 'Activity', 'Open the gym event log.'],
-    ['.settings-grid .settings-card', 'Datos del gimnasio', 'Cambiá el nombre, la moneda, la dirección y el logo del gimnasio.', 'Gym details', 'Change the gym name, currency, address and logo.'],
     ['.settings-grid .member-capacity', 'Cantidad de socios', 'Consultá cuántos socios están vinculados y el límite de tu plan.', 'Member count', 'See how many members are linked and what your plan allows.'],
+    ['.settings-grid .settings-card:not(.member-capacity)', 'Datos del gimnasio', 'Cambiá el nombre, la moneda, la dirección y el logo del gimnasio.', 'Gym details', 'Change the gym name, currency, address and logo.'],
     ['#opciones-de-pago', 'Opciones de pago', 'Administrá membresías, actividades y sus agendas. Las opciones desactivadas aparecen en Archivados.', 'Payment options', 'Manage memberships, activities and schedules. Disabled options are listed under Archived.'],
     ['.operator-settings', 'Operadores', 'Revisá quiénes tienen acceso como operadores y agregá nuevos.', 'Operators', 'See who has operator access and add new operators.']
   ],

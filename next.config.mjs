@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const config = {
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: '/crear-cuenta-cliente', destination: '/crear-cuenta-socio', permanent: true }]
+  },
   async rewrites() {
     return {
       fallback: [
