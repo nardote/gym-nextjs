@@ -64,7 +64,7 @@ export default function Home({ homeUrl }) {
     <header>
       <div className="home-shell home-nav">
         <a className="home-brand" href="/">
-          <BrandMark />Gimancio
+          <BrandMark slogan={t('Gestión deportiva')} />
         </a>
         <nav aria-label={t('Navegación principal')}>
           <a href="#funciones">{t('Funciones')}</a>

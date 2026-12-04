@@ -178,6 +178,7 @@ export default {
   "Tu nombre completo": "Your full name",
   "Nombre del gimnasio": "Gym name",
   "Logo del gimnasio": "Gym logo",
+  "Gestión deportiva": "Sports management",
   "El logo debe ser una imagen JPEG de hasta 180 KB.": "The logo must be a JPEG image up to 180 KB.",
   "Correo electrónico": "Email address",
   "Contraseña": "Password",

@@ -1407,8 +1407,7 @@ export default function App({ section: initialSection = '' }) {
     <Head><title>{t("Gestión del gimnasio")}</title></Head>
     <header><div className="bar">
       <a className="brand" href={user ? '/panel' : '/'}>
-        <BrandMark />
-        Gimancio
+        <BrandMark slogan={t('Gestión deportiva')} />
       </a>
       <div className="header-actions">
         {user && <>

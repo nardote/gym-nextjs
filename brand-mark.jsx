@@ -1,5 +1,11 @@
-export default function BrandMark() {
-  return <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+export default function BrandMark({ slogan }) {
+  return <>
+    <span className="brand-mark"><img src="/logo-gimancio.png" alt="" /></span>
+    <span className="brand-text">
+      Gimancio
+      <small>{slogan}</small>
+    </span>
+  </>
 }
 
 export function GymLogo({ gym }) {

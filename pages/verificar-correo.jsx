@@ -29,7 +29,7 @@ export default function VerifyEmail() {
 
   return <>
     <header><div className="bar">
-      <a className="brand" href="/"><BrandMark />Gimancio</a>
+      <a className="brand" href="/"><BrandMark slogan={t('Gestión deportiva')} /></a>
       <div className="header-actions"><PageHelp page="verificar-correo" /></div>
     </div></header>
     <main className="entry">
