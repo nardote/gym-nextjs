@@ -60,6 +60,43 @@ const statuses = ['Por vencer', 'Vencido', 'Vigente', 'Sin pagos', 'Programado']
 const formatDate = date => date.split('-').reverse().join('/')
 const formValues = event => Object.fromEntries(new FormData(event.currentTarget))
 
+const usageMeasurementId = 'G-0QN10V3MD9'
+const usageContext = {
+  page_location: 'https://www.gimancio.com/panel',
+  page_referrer: '',
+  page_title: 'Gimancio'
+}
+let usageTagInitialized = false
+
+function trackUsage(eventName, eventCallback) {
+  if (window.location.origin !== 'https://www.gimancio.com') return
+
+  const layer = window.gimancioUsageLayer ??= []
+  function gtag() { layer.push(arguments) }
+
+  if (!usageTagInitialized) {
+    usageTagInitialized = true
+    gtag('js', new Date())
+    gtag('config', usageMeasurementId, {
+      ...usageContext,
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    })
+    const script = document.createElement('script')
+    script.async = true
+    script.referrerPolicy = 'no-referrer'
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${usageMeasurementId}&l=gimancioUsageLayer`
+    document.head.appendChild(script)
+  }
+
+  gtag('event', eventName, {
+    ...usageContext,
+    send_to: usageMeasurementId,
+    ...(eventCallback && { event_callback: eventCallback, event_timeout: 750 })
+  })
+}
+
 async function api(path, data) {
   const options = data === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
@@ -69,6 +106,21 @@ async function api(path, data) {
   if (!response.ok || result === null) {
     const message = result?.error ?? 'El servidor no devolvió una respuesta válida. Volvé a intentarlo.'
     throw Object.assign(new Error(message), { status: response.status, field: result?.field })
+  }
+  if (data !== undefined && window.location.origin === 'https://www.gimancio.com') {
+    if (path === 'users' && data.role === 'cliente') trackUsage('member_added')
+    if (path === 'profile') trackUsage('user_profile_updated')
+    if (path === 'gyms/settings') trackUsage('gym_settings_updated')
+    if (path === 'users/unlink') {
+      // The caller immediately navigates away, so give the tag time to send the event.
+      await new Promise(resolve => {
+        const timer = window.setTimeout(resolve, 750)
+        trackUsage('member_removed', () => {
+          window.clearTimeout(timer)
+          resolve()
+        })
+      })
+    }
   }
   return result
 }
