@@ -6,10 +6,6 @@ const workout = [
   ['.workout-weeks', 'Semanas', 'Elegí la semana o agregá una nueva. También podés copiar la semana seleccionada.', 'Weeks', 'Select, add or duplicate a week.'],
   ['.workout-sources', 'Ejercicios', 'Buscá en el catálogo o agregá un ejercicio manual. Definí los días, las series, las repeticiones y la carga.', 'Exercises', 'Search the catalog or add an exercise manually, then set its days, sets, reps and load.']
 ]
-const signup = [
-  ['main form', 'Tus datos', 'Completá tus datos y elegí una contraseña. Si tu gimnasio te dio un código de invitación, ingresalo acá.', 'Your details', 'Enter your details and choose a password. Add your gym invitation code if you have one.'],
-  ['main form button', 'Crear cuenta', 'Al completar el registro se inicia tu sesión.', 'Create account', 'You are signed in when registration is complete.']
-]
 const coverage = [
   ['main .coverage-editor', 'Opción de pago', 'Editá el nombre, la descripción, la duración y el precio.', 'Payment option', 'Edit the name, description, duration and price.'],
   ['main .class-schedule', 'Clases semanales', 'Elegí los días, el horario y el cupo de cada clase. Usá Agregar clase para definir otro horario.', 'Weekly classes', 'Set the days, time and capacity for each class. Use Add class to define another time.'],
@@ -25,13 +21,6 @@ const tours = {
   'verificar-correo': [
     ['.verify-email-button', 'Verificar correo', 'Confirmá el correo de tu cuenta con este botón.', 'Verify email', 'Use this button to confirm your account email.']
   ],
-  login: [
-    ['main form', 'Ingresar', 'Usá el correo y la contraseña de tu cuenta.', 'Sign in', 'Use your account email and password.'],
-    ['.google-login', 'Continuar con Google', 'Podés iniciar sesión con tu cuenta de Google.', 'Continue with Google', 'Sign in with your Google account.'],
-    ['.signup-actions', 'Crear cuenta', 'Elegí si querés registrar un gimnasio o crear una cuenta de socio.', 'Create an account', 'Choose to register a gym or create a member account.']
-  ],
-  'crear-cuenta-gimnasio': signup,
-  'crear-cuenta-socio': signup,
   management: [
     ['.gym-picker', 'Gimnasio', 'Cambiá el gimnasio que estás gestionando.', 'Gym', 'Switch the gym you are managing.'],
     ['.filters input[type="search"]', 'Buscar socios', 'Escribí al menos dos caracteres del nombre o correo para encontrar un socio.', 'Search members', 'Enter at least two characters of a name or email to find a member.'],

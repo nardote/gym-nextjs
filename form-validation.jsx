@@ -68,3 +68,6 @@ export function ValidatedForm({ onSubmit, ...props }) {
       displayError(event.target, event.target.validationMessage || t("Revisá este campo."))
     }} />
 }
+
+export const newPasswordHint = "Mínimo 8 caracteres, con al menos una mayúscula, una minúscula y un número."
+export const newPasswordRules = { pattern: String.raw`(?=[\s\S]*\p{Lu})(?=[\s\S]*\p{Ll})(?=[\s\S]*[0-9])[\s\S]+` }

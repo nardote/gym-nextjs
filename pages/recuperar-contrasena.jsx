@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import BrandMark, { PageTitle } from '../brand-mark.jsx'
 import LoadingStatus from '../loading-status.jsx'
 import { useLanguage } from '../language.jsx'
+import { newPasswordHint, newPasswordRules } from '../form-validation.jsx'
 
 const title = 'Recuperar contraseña'
 
@@ -74,10 +75,11 @@ export default function RecoverPassword() {
         {token !== null && (status === 'idle' || status === 'busy') && <form onSubmit={submit}>
           {token ? <>
             <label>{t('Nueva contraseña')}
-              <input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
+              <input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} {...newPasswordRules} aria-describedby="reset-password-rules" required />
+              <small id="reset-password-rules">{t(newPasswordHint)}</small>
             </label>
             <label>{t('Confirmá la contraseña')}
-              <input name="confirmPassword" type="password" autoComplete="new-password" minLength={12} maxLength={128} required />
+              <input name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
             </label>
           </> : <label>{t('Correo electrónico')}
             <input name="email" type="email" autoComplete="email" maxLength={254} required />

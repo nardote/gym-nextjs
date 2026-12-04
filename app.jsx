@@ -1,6 +1,7 @@
 import LoadingStatus from './loading-status.jsx'
 import PageHelp from './page-help.jsx'
 import { clearFieldError, showFieldError, ValidatedForm } from './form-validation.jsx'
+import { newPasswordHint, newPasswordRules } from './form-validation.jsx'
 import { useToast } from './toast.jsx'
 import BrandMark, { GymLogo, PageTitle } from './brand-mark.jsx'
 import { useLanguage } from './language.jsx'
@@ -747,7 +748,7 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
               setError('')
             }
           }} /></label>
-        <label>{t("Contraseña")}<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required /></label>
+        <label>{t("Contraseña")}<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} {...newPasswordRules} aria-describedby="new-password-rules" required /><small id="new-password-rules">{t(newPasswordHint)}</small></label>
         {requiresInvitation && <label>{t("Código de invitación")}<input name="inviteCode" autoComplete="off" maxLength={22} required /></label>}
         <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Crear cuenta")}</button>
       </ValidatedForm>
@@ -933,7 +934,7 @@ function Editor({ edit, currency, gym: titleGym, onClose, onSave, standalone = f
           <input name="name" autoComplete="off" maxLength={120} required={edit.role === 'operador'} />
         </label>
         <label>{t("Correo electrónico")}<input name="email" type="email" autoComplete="off" maxLength={254} required /></label>
-        {edit.role === 'operador' && <label>{t("Contraseña inicial (solo para una cuenta nueva)")}<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128} /></label>}
+        {edit.role === 'operador' && <label>{t("Contraseña inicial (solo para una cuenta nueva)")}<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} {...newPasswordRules} aria-describedby="new-password-rules" /><small id="new-password-rules">{t(newPasswordHint)}</small></label>}
       </>}
       {scheduled && <>
         {!scheduleOnly && <h2>{t("Clases")}</h2>}
