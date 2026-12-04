@@ -1,18 +1,18 @@
 import { useId, useRef } from 'react'
 import { useLanguage } from './language.jsx'
 
-export default function MemberSearch({ label, query, onQueryChange, canShowClients, hasMembers,
+export default function MemberSearch({ label, query, onQueryChange, isSearching, hasMembers,
   resultCount, status = '', onStatusChange, statuses = [], children }) {
   const { t } = useLanguage()
   const inputRef = useRef(null)
   const hintId = useId()
-  const showResults = canShowClients && resultCount > 0
-  const state = !hasMembers ? 'empty' : !canShowClients ? (query.trim() ? 'short' : 'initial') : 'no-results'
+  const showResults = resultCount > 0
+  const showRecent = showResults && !isSearching
+  const state = !hasMembers ? 'empty' : !isSearching && status ? 'filtered-empty' : 'no-results'
   const instructions = t('Ingresá al menos dos caracteres del nombre o correo.')
   const [title, message] = {
     empty: [t('Todavía no hay socios para buscar'), t('Los socios vinculados a este gimnasio van a aparecer en los resultados.')],
-    short: [t('Falta un carácter para buscar'), instructions],
-    initial: [t('Encontrá un socio'), instructions],
+    'filtered-empty': [t('No hay socios con este estado.'), t('Probá buscar en todos los estados.')],
     'no-results': [t('No se encontraron socios.'), status
       ? t('Probá otro nombre o correo, o volvé a buscar en todos los estados.')
       : t('Probá con otro nombre o correo.')]
@@ -34,7 +34,10 @@ export default function MemberSearch({ label, query, onQueryChange, canShowClien
       </select></label>}
     </div>
     <p className="member-search-sr-only" id={hintId}>{instructions}</p>
-    <div role="status" className={showResults ? 'muted member-search-count' : 'card member-search-empty'}>
+    {showRecent ? <>
+      <h2 className="member-search-recent">{t('Últimos socios agregados')}</h2>
+      {query.trim() && <p className="muted member-search-count" role="status">{t('Falta un carácter para buscar')}</p>}
+    </> : <div role="status" className={showResults ? 'muted member-search-count' : 'card member-search-empty'}>
       {showResults
         ? (resultCount === 1 ? t('1 socio encontrado') : t('{count} socios encontrados').replace('{count}', resultCount))
         : <>
@@ -48,8 +51,8 @@ export default function MemberSearch({ label, query, onQueryChange, canShowClien
             <p className="muted">{message}</p>
           </div>
         </>}
-    </div>
-    {state === 'no-results' && <button type="button" className="secondary" onClick={reset}>{t('Limpiar búsqueda')}</button>}
+    </div>}
+    {!showResults && hasMembers && <button type="button" className="secondary" onClick={reset}>{t('Limpiar búsqueda')}</button>}
     {showResults && children}
   </div>
 }

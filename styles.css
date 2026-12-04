@@ -194,6 +194,7 @@ button:disabled { opacity: .65; cursor: wait; }
 .member-search-empty p { margin: .25rem 0 0; }
 .member-search > button { margin-top: .75rem; }
 .member-search-count { margin: 0 0 .75rem; }
+.member-search-recent { margin: 0 0 .75rem; font-size: 1.125rem; }
 .member-search-sr-only {
   position: absolute;
   width: 1px;

@@ -1,6 +1,7 @@
 import LoadingStatus from './loading-status.jsx'
 import PageHelp from './page-help.jsx'
 import MemberSearch from './member-search.jsx'
+import { selectMemberList } from './member-list.js'
 import { clearFieldError, showFieldError, ValidatedForm } from './form-validation.jsx'
 import { newPasswordHint, newPasswordRules } from './form-validation.jsx'
 import { useToast } from './toast.jsx'
@@ -1510,12 +1511,9 @@ export default function App({ section: initialSection = '' }) {
     : null
   const helpPage = profilePage ? 'perfil' : restricted ? 'management' : customerDetail ? 'customer-detail'
     : customerHome ? 'mis-gimnasios' : clientActionPage ? 'clientes' : section === 'panel' ? 'management' : section || 'management'
-  const search = query.trim().toLowerCase()
-  const canShowClients = search.length >= 2
-  const clients = canShowClients ? dashboard?.clients.filter(client => !staff || (
-    (dashboard.managementRestricted || !status || client.status === status || client.periods.some(period => period.status === status)) &&
-    (client.name + ' ' + client.email).toLowerCase().includes(search)
-  )) : []
+  const { isSearching, clients } = selectMemberList(staff ? dashboard?.clients : [], query, {
+    status, restricted: dashboard?.managementRestricted
+  })
 
   if (pendingTermsVersion) return <main>
     <Head><title>{t("Términos y condiciones")} | Gimancio</title></Head>
@@ -1623,7 +1621,7 @@ export default function App({ section: initialSection = '' }) {
           {dashboard.subscriptionOffer && <a className="plan-upgrade-link" href={gymUrl(gym._id) + '/planes'}>{t("Mejorar plan")}</a>}
         </section>
         <MemberSearch label={t("Buscar socio")} query={query} onQueryChange={setQuery}
-          canShowClients={canShowClients} hasMembers={dashboard.clients.length > 0} resultCount={clients.length}>
+          isSearching={isSearching} hasMembers={dashboard.clients.length > 0} resultCount={clients.length}>
           <ul className="clients client-list restricted-client-list">
           {clients.map(client => <li className="card client-row" key={client._id}>
             <div className="member-heading"><MemberAvatar client={client} gymId={gym._id} />
@@ -1732,7 +1730,7 @@ export default function App({ section: initialSection = '' }) {
           </div>
         </div>
         <MemberSearch label={t("Buscar cliente")} query={query} onQueryChange={setQuery}
-          canShowClients={canShowClients} hasMembers={dashboard.clients.length > 0} resultCount={clients.length}
+          isSearching={isSearching} hasMembers={dashboard.clients.length > 0} resultCount={clients.length}
           status={status} onStatusChange={setStatus} statuses={statuses}>
           <ul className="clients client-list">
             {clients.map(client => <ClientRow key={gym._id + ':' + client._id} client={client} gymId={gym._id} />)}
