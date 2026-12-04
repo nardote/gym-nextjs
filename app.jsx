@@ -1373,8 +1373,14 @@ export default function App({ section: initialSection = '' }) {
       return
     }
     if (!newSchedule) setEdit(null)
+    if (!edit.client && edit.role !== 'coverage' && edit.role !== 'coverage-schedule') {
+      setNotice('')
+      showToast("Cuenta vinculada al gimnasio.")
+      await refresh(gymId).catch(error => setNotice(error.message))
+      return
+    }
     const confirmation = edit.client
-      ? t("Pago registrado.") : edit.role === 'coverage' ? (edit.coverage ? t("Opción de pago actualizada.") : t("Opción de pago creada.")) : edit.role === 'coverage-schedule' ? t("Clases guardadas.") : t("Cuenta vinculada al gimnasio.")
+      ? t("Pago registrado.") : edit.role === 'coverage' ? (edit.coverage ? t("Opción de pago actualizada.") : t("Opción de pago creada.")) : t("Clases guardadas.")
     setNotice(confirmation)
     await refresh(gymId).catch(error => setNotice(confirmation + ' ' + error.message))
     if (newSchedule) openSchedule(newSchedule)
