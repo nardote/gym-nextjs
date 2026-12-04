@@ -1,8 +1,21 @@
 import { Head, Html, Main, NextScript } from 'next/document'
 
+const tagManager = `
+  if (location.origin === 'https://www.gimancio.com' && location.pathname === '/') {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-K8Z7H3KC';
+    document.head.appendChild(script);
+  }
+`
+
 export default function Document() {
   return <Html lang="es-AR">
-    <Head />
+    <Head>
+      <script dangerouslySetInnerHTML={{ __html: tagManager }} />
+    </Head>
     <body>
       <Main />
       <NextScript />
