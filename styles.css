@@ -171,6 +171,39 @@ button:disabled { opacity: .65; cursor: wait; }
 .filters :is(input, select):focus-visible { outline: none; }
 .filters input, .filters select { border: 0; background: transparent; min-height: 32px; padding: .125rem .25rem; }
 .filters input { padding-left: 0; }
+.member-search .filters { margin-bottom: 1rem; }
+.member-search .filters:has(label:only-child) { grid-template-columns: 1fr; }
+.member-search-empty {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .875rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--soft);
+}
+.member-search-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent-dark);
+}
+.member-search-empty h2 { margin: 0; font-size: 1.125rem; }
+.member-search-empty p { margin: .25rem 0 0; }
+.member-search > button { margin-top: .75rem; }
+.member-search-count { margin: 0 0 .75rem; }
+.member-search-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .clients { display: grid; gap: 1rem; }
 .client-head { align-items: flex-start; }
 .client-identity { min-width: 0; overflow-wrap: anywhere; }

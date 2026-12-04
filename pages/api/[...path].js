@@ -9,11 +9,16 @@ const responseHeaders = [
   'location', 'set-cookie', 'x-content-type-options'
 ]
 
+// Conditional requests are forwarded only for the authenticated image routes.
+const privateImagePath = /^\/api\/(?:profile\/photo|gyms\/[^/]+\/(?:logo|members\/[^/]+\/photo))\/?$/i
+const imageResponseHeaders = ['etag', 'vary']
+
 export const config = { api: { bodyParser: false, responseLimit: false } }
 
 export default function proxy(req, res) {
   const pathname = req.url.split('?')[0]
   const isWebhook = pathname === '/api/subscriptions/webhook'
+  const privateImage = privateImagePath.test(pathname) && (req.method === 'GET' || req.method === 'HEAD')
 
   const origin = req.headers.origin
   const protocol = req.headers['x-forwarded-proto'] ?? 'http'
@@ -25,6 +30,9 @@ export default function proxy(req, res) {
   const headers = Object.fromEntries(
     requestHeaders.filter(name => req.headers[name] !== undefined).map(name => [name, req.headers[name]])
   )
+  if (privateImage && req.headers['if-none-match'] !== undefined) {
+    headers['if-none-match'] = req.headers['if-none-match']
+  }
   if (origin) headers.origin = backend.origin
 
   return new Promise(resolve => {
@@ -32,8 +40,13 @@ export default function proxy(req, res) {
     res.once('finish', resolve)
     const upstream = httpsRequest(backend, { method: req.method, path: req.url, headers }, response => {
       res.statusCode = response.statusCode
-      for (const name of responseHeaders) {
+      for (const name of privateImage ? [...responseHeaders, ...imageResponseHeaders] : responseHeaders) {
         if (response.headers[name] !== undefined) res.setHeader(name, response.headers[name])
+      }
+      if (response.statusCode === 304) {
+        response.resume()
+        res.end()
+        return
       }
       response.once('error', error => res.destroy(error))
       response.pipe(res)

@@ -1,0 +1,55 @@
+import { useId, useRef } from 'react'
+import { useLanguage } from './language.jsx'
+
+export default function MemberSearch({ label, query, onQueryChange, canShowClients, hasMembers,
+  resultCount, status = '', onStatusChange, statuses = [], children }) {
+  const { t } = useLanguage()
+  const inputRef = useRef(null)
+  const hintId = useId()
+  const showResults = canShowClients && resultCount > 0
+  const state = !hasMembers ? 'empty' : !canShowClients ? (query.trim() ? 'short' : 'initial') : 'no-results'
+  const instructions = t('Ingresá al menos dos caracteres del nombre o correo.')
+  const [title, message] = {
+    empty: [t('Todavía no hay socios para buscar'), t('Los socios vinculados a este gimnasio van a aparecer en los resultados.')],
+    short: [t('Falta un carácter para buscar'), instructions],
+    initial: [t('Encontrá un socio'), instructions],
+    'no-results': [t('No se encontraron socios.'), status
+      ? t('Probá otro nombre o correo, o volvé a buscar en todos los estados.')
+      : t('Probá con otro nombre o correo.')]
+  }[state]
+
+  function reset() {
+    onQueryChange('')
+    if (status) onStatusChange?.('')
+    inputRef.current?.focus()
+  }
+
+  return <div className="member-search">
+    <div className="card filters" role="search">
+      <label>{label}<input ref={inputRef} type="search" placeholder={t('Nombre o correo')}
+        value={query} aria-describedby={hintId} onChange={event => onQueryChange(event.target.value)} /></label>
+      {onStatusChange && <label>{t('Estado')}<select value={status} onChange={event => onStatusChange(event.target.value)}>
+        <option value="">{t('Todos los estados')}</option>
+        {statuses.map(value => <option key={value} value={value}>{t(value)}</option>)}
+      </select></label>}
+    </div>
+    <p className="member-search-sr-only" id={hintId}>{instructions}</p>
+    <div role="status" className={showResults ? 'muted member-search-count' : 'card member-search-empty'}>
+      {showResults
+        ? (resultCount === 1 ? t('1 socio encontrado') : t('{count} socios encontrados').replace('{count}', resultCount))
+        : <>
+          <span className="member-search-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 4 4" />
+            </svg>
+          </span>
+          <div>
+            <h2>{title}</h2>
+            <p className="muted">{message}</p>
+          </div>
+        </>}
+    </div>
+    {state === 'no-results' && <button type="button" className="secondary" onClick={reset}>{t('Limpiar búsqueda')}</button>}
+    {showResults && children}
+  </div>
+}

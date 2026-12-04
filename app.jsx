@@ -1,5 +1,6 @@
 import LoadingStatus from './loading-status.jsx'
 import PageHelp from './page-help.jsx'
+import MemberSearch from './member-search.jsx'
 import { clearFieldError, showFieldError, ValidatedForm } from './form-validation.jsx'
 import { newPasswordHint, newPasswordRules } from './form-validation.jsx'
 import { useToast } from './toast.jsx'
@@ -1621,19 +1622,17 @@ export default function App({ section: initialSection = '' }) {
             : t("Un administrador debe desvincular socios hasta llegar al límite del plan.")}</p>
           {dashboard.subscriptionOffer && <a className="plan-upgrade-link" href={gymUrl(gym._id) + '/planes'}>{t("Mejorar plan")}</a>}
         </section>
-        <div className="card filters">
-          <label>{t("Buscar socio")}<input type="search" placeholder={t("Nombre o correo")} value={query}
-            onChange={event => setQuery(event.target.value)} /></label>
-        </div>
-        {!canShowClients ? null :
-          clients.length ? <ul className="clients client-list restricted-client-list">
+        <MemberSearch label={t("Buscar socio")} query={query} onQueryChange={setQuery}
+          canShowClients={canShowClients} hasMembers={dashboard.clients.length > 0} resultCount={clients.length}>
+          <ul className="clients client-list restricted-client-list">
           {clients.map(client => <li className="card client-row" key={client._id}>
             <div className="member-heading"><MemberAvatar client={client} gymId={gym._id} />
               <div className="client-identity"><strong>{client.name}</strong><p className="muted">{client.email}</p></div>
             </div>
             {user.role === 'administrador' && <UnlinkClient client={client} gym={gym} />}
           </li>)}
-        </ul> : <p className="muted">{t("No se encontraron socios.")}</p>}
+          </ul>
+        </MemberSearch>
       </section> : <>
       {activityPage && user && <ActivityLog />}
       {customerHome && <CustomerHome gyms={dashboard.customerGyms} staffGym={managementGym} email={user.email} />}
@@ -1732,17 +1731,13 @@ export default function App({ section: initialSection = '' }) {
             <button onClick={openClientEditor}>{t("Vincular cliente")}</button>
           </div>
         </div>
-        {staff && <div className="card filters">
-          <label>{t("Buscar cliente")}<input type="search" placeholder={t("Nombre o correo")} value={query} onChange={event => setQuery(event.target.value)} /></label>
-          <label>{t("Estado")}<select value={status} onChange={event => setStatus(event.target.value)}>
-            <option value="">{t("Todos los estados")}</option>
-            {statuses.map(status => <option key={status} value={status}>{t(status)}</option>)}
-          </select></label>
-        </div>}
-        {!canShowClients ? null :
-          clients.length ? <ul className="clients client-list">
-          {clients.map(client => <ClientRow key={gym._id + ':' + client._id} client={client} gymId={gym._id} />)}
-        </ul> : <p className="muted">{t("No se encontraron socios.")}</p>}
+        <MemberSearch label={t("Buscar cliente")} query={query} onQueryChange={setQuery}
+          canShowClients={canShowClients} hasMembers={dashboard.clients.length > 0} resultCount={clients.length}
+          status={status} onStatusChange={setStatus} statuses={statuses}>
+          <ul className="clients client-list">
+            {clients.map(client => <ClientRow key={gym._id + ':' + client._id} client={client} gymId={gym._id} />)}
+          </ul>
+        </MemberSearch>
       </section>}
       </>}
     </main>
