@@ -202,7 +202,7 @@ export default {
   "Mover marcador del gimnasio": "Move gym marker",
   "Acercar mapa": "Zoom in",
   "Alejar mapa": "Zoom out",
-  "Buscar en el mapa": "Find on map",
+  "Buscar": "Search",
   "Buscando dirección…": "Searching for address…",
   "Arrastrá el mapa para recorrerlo. Mové el marcador o tocá el mapa para ajustar la ubicación.": "Drag the map to explore. Move the marker or tap the map to adjust the location.",
   "No encontramos esa dirección. Agregá la ciudad o marcá la ubicación en el mapa.": "We couldn't find that address. Add the city or mark the location on the map.",

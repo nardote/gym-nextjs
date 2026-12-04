@@ -637,7 +637,7 @@ dialog textarea { width: 100%; resize: vertical; font: inherit; padding: .55rem;
 .email-verification { margin-bottom: 1rem; flex-wrap: wrap; }
 
 .gym-location { display: grid; gap: .5rem; }
-.gym-location > button { justify-self: start; }
+.gym-location-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
 .gym-map {
   position: relative;
   height: 16rem;

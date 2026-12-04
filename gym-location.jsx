@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { clearFieldError } from './form-validation.jsx'
 import { useLanguage } from './language.jsx'
 
@@ -135,6 +135,7 @@ export default function GymLocation({ gym, busy }) {
   const [message, setMessage] = useState('')
   const request = useRef(null)
   const addressInput = useRef(null)
+  const addressId = useId()
   useEffect(() => () => {
     const controller = request.current
     request.current = null
@@ -177,23 +178,26 @@ export default function GymLocation({ gym, busy }) {
   }
 
   return <div className="gym-location">
-    <label>{t("Dirección")}<input name="address" ref={addressInput} value={address} maxLength={300} readOnly={busy}
-      onChange={event => {
-        request.current?.abort()
-        request.current = null
-        setSearching(false)
-        setMessage('')
-        setPoint(null)
-        setAddress(event.target.value)
-      }}
-      onKeyDown={event => {
-        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-        event.preventDefault()
-        search()
-      }} /></label>
-    <button type="button" className="secondary" disabled={busy || searching || !address.trim()} onClick={search}>
-      {t(searching ? "Buscando dirección…" : "Buscar en el mapa")}
-    </button>
+    <label htmlFor={addressId}>{t("Dirección")}</label>
+    <div className="gym-location-search" data-error-group>
+      <input id={addressId} name="address" ref={addressInput} value={address} maxLength={300} readOnly={busy}
+        onChange={event => {
+          request.current?.abort()
+          request.current = null
+          setSearching(false)
+          setMessage('')
+          setPoint(null)
+          setAddress(event.target.value)
+        }}
+        onKeyDown={event => {
+          if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+          event.preventDefault()
+          search()
+        }} />
+      <button type="button" className="secondary" disabled={busy || searching || !address.trim()} onClick={search}>
+        {t("Buscar")}
+      </button>
+    </div>
     <LocationMap center={center} point={point} zoom={zoom}
       onCenter={setCenter} onZoom={setZoom}
       onMove={address.trim() && !busy ? value => {
@@ -205,7 +209,7 @@ export default function GymLocation({ gym, busy }) {
         setMessage('')
       } : null} />
     <small className="muted">{t("Arrastrá el mapa para recorrerlo. Mové el marcador o tocá el mapa para ajustar la ubicación.")}</small>
-    {message && <small role="status">{t(message)}</small>}
+    {(searching || message) && <small role="status">{t(searching ? "Buscando dirección…" : message)}</small>}
     <input type="hidden" name="latitude" value={point?.latitude ?? ''} />
     <input type="hidden" name="longitude" value={point?.longitude ?? ''} />
   </div>
