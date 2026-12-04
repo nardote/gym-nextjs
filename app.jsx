@@ -1572,7 +1572,7 @@ export default function App({ section: initialSection = '' }) {
           </svg>
         </button>
         </>}
-        <PageHelp page={helpPage} includeHeader={helpPage === 'management' && (section === '' || section === 'panel')} />
+        {!['login', 'crear-cuenta-gimnasio', 'crear-cuenta-socio'].includes(section) && <PageHelp page={helpPage} includeHeader={helpPage === 'management' && (section === '' || section === 'panel')} />}
       </div>
     </div></header>
     <main className={user ? 'workspace' : 'entry'}>
