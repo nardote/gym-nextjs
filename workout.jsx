@@ -348,7 +348,8 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   }
 
   const Container = staff || guided ? 'section' : 'dialog'
-  return <Container ref={dialog} className={guided ? 'guided-workout-page' : staff ? 'workout-page' : 'workout-dialog'} aria-labelledby="workout-title"
+  const workoutClass = guided ? 'guided-workout-page' : staff ? 'workout-page' : 'workout-dialog'
+  return <Container ref={dialog} className={templateId ? workoutClass + ' workout-template-editor' : workoutClass} aria-labelledby="workout-title"
     onCancel={Container === 'dialog' ? event => { event.preventDefault(); onClose() } : undefined}>
     {staff ? <h2 id="workout-title">{template?.name ?? t("Editar plan de entrenamiento")}</h2>
       : guided ? <PageTitle id="workout-title" gym={gym}>{t("Rutina del día")}</PageTitle> : <h2 id="workout-title">{t("Mi plan de entrenamiento")}</h2>}

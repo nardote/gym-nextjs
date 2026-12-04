@@ -337,6 +337,26 @@ dialog .actions { justify-content: flex-end; }
 .workout-page .workout-fields { padding: clamp(.875rem, 2.5vw, 1.25rem); }
 .workout-page form > .actions:last-child { justify-content: flex-end; border-top: 1px solid var(--line-soft); padding-top: 1rem; }
 .workout-page .workout-sources { justify-content: flex-start; }
+.workout-template-editor .workout-numbers {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (width > 640px) {
+  .workout-template-editor .workout-numbers {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    row-gap: .35rem;
+    align-items: end;
+  }
+  .workout-template-editor .workout-numbers > label { grid-row: 1; }
+  .workout-template-editor .workout-repetitions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    grid-template-rows: subgrid;
+    align-items: end;
+    align-self: stretch;
+  }
+  .workout-template-editor .workout-repetitions-option { grid-row: 2; }
+}
 .exercise-catalog { margin-top: 0; }
 .catalog-dropdown { display: grid; gap: .75rem; margin-top: .75rem; }
 .catalog-results { list-style: none; margin: 0; padding: 0; max-height: 16rem; overflow: auto; }
