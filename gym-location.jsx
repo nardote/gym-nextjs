@@ -134,8 +134,23 @@ export default function GymLocation({ gym, busy }) {
   const [searching, setSearching] = useState(false)
   const [message, setMessage] = useState('')
   const request = useRef(null)
+  const mapInteracted = useRef(false)
   const addressInput = useRef(null)
   const addressId = useId()
+  const hasSavedPoint = savedPoint !== null
+  useEffect(() => {
+    if (hasSavedPoint) return
+    const controller = new AbortController()
+    fetch('/api/map-area', { signal: controller.signal })
+      .then(response => response.status === 200 ? response.json() : null)
+      .then(area => {
+        if (controller.signal.aborted || mapInteracted.current || !area) return
+        setCenter(area)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [hasSavedPoint])
+
   useEffect(() => () => {
     const controller = request.current
     request.current = null
@@ -145,6 +160,7 @@ export default function GymLocation({ gym, busy }) {
   async function search() {
     const query = address.trim()
     if (!query || searching || busy) return
+    mapInteracted.current = true
     const controller = new AbortController()
     request.current = controller
     setSearching(true)
@@ -199,8 +215,15 @@ export default function GymLocation({ gym, busy }) {
       </button>
     </div>
     <LocationMap center={center} point={point} zoom={zoom}
-      onCenter={setCenter} onZoom={setZoom}
+      onCenter={value => {
+        mapInteracted.current = true
+        setCenter(value)
+      }} onZoom={value => {
+        mapInteracted.current = true
+        setZoom(value)
+      }}
       onMove={address.trim() && !busy ? value => {
+        mapInteracted.current = true
         request.current?.abort()
         request.current = null
         setSearching(false)
