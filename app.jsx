@@ -12,6 +12,8 @@ import Head from 'next/head'
 import Workout from './workout.jsx'
 import WorkoutActivity from './workout-activity.jsx'
 import GymStatistics from './gym-statistics.jsx'
+import StaffClassAgenda from './staff-class-agenda.jsx'
+import PersonIcon from './person-icon.jsx'
 import GymLocation from './gym-location.jsx'
 import Profile, { preparePhoto } from './profile.jsx'
 import WorkoutTemplates, { NewWorkoutTemplate } from './workout-templates.jsx'
@@ -132,10 +134,7 @@ function HeaderAvatar({ version }) {
   return <span className="header-avatar" aria-hidden="true">
     {!unavailable
       ? <img src={'/api/profile/photo?v=' + version} alt="" onError={() => setUnavailable(true)} />
-      : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
-          strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="8" r="4" /><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2" />
-        </svg>}
+      : <PersonIcon />}
   </span>
 }
 
@@ -1246,6 +1245,7 @@ export default function App({ section: initialSection = '' }) {
   const customerPage = section === myCentersSection
   const guidedWorkoutPage = section === 'rutina'
   const classAgendaPage = section === 'reservar'
+  const staffAgendaPage = section === 'agenda'
   const activityPage = section === 'actividad'
   const clientActionPage = ['clientes', 'editar-plan', 'registrar-pago', 'historial-pagos'].includes(section)
   const [dashboard, setDashboard] = useState(null)
@@ -1485,8 +1485,8 @@ export default function App({ section: initialSection = '' }) {
     }
   }
   const staffGyms = dashboard?.gyms.filter(item => item.role !== 'cliente') ?? []
-  const customerDetail = !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && user?.role === 'cliente' && String(gym?._id) === initialGymId
-  const customerHome = !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && user && !customerDetail && (customerPage || !staff)
+  const customerDetail = !staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && user?.role === 'cliente' && String(gym?._id) === initialGymId
+  const customerHome = !staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && user && !customerDetail && (customerPage || !staff)
   const managementGym = staffGyms[0]
   async function changeGym(event) {
     try {
@@ -1645,6 +1645,9 @@ export default function App({ section: initialSection = '' }) {
       {customerDetail && dashboard.clients.length > 0 && <CustomerGym gym={gym} client={dashboard.clients[0]}
         today={dashboard.today} workoutActivity={dashboard.workoutActivity} onWorkout={setWorkout}
         showGymList={dashboard.customerGyms.length > 1} />}
+      {staffAgendaPage && user && (staff && gym && String(gym._id) === initialGymId
+        ? <StaffClassAgenda key={gym._id} gym={gym} today={dashboard.today} api={api} />
+        : <p role="alert">{t("No tenés acceso a las clases de este centro de entrenamiento.")}</p>)}
       {classAgendaPage && user && (gym && user.role === 'cliente' && String(gym._id) === initialGymId
         ? <ClassAgenda key={gym._id + ':' + (activityId ?? '')} gym={gym} activityId={activityId} />
         : <p role="alert">{t("No tenés acceso a las clases de este centro de entrenamiento.")}</p>)}
@@ -1723,7 +1726,7 @@ export default function App({ section: initialSection = '' }) {
               settingsUrl={paymentSettingsUrl} canUnlink={user.role === 'administrador'} onPayment={fields => save({ client: selectedClient }, fields)} />
           : <p>{t("El cliente solicitado no está disponible para tu cuenta.")}</p>}
       </section>}
-      {!classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && !customerPage && staff && gym && !requestedClientId && <section>
+      {!staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && !customerPage && staff && gym && !requestedClientId && <section>
         {staffGyms.length > 1 && <label className="gym-picker">{t("Centro de entrenamiento")}
           <select value={gym._id} onChange={changeGym}>
             {staffGyms.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
@@ -1733,6 +1736,7 @@ export default function App({ section: initialSection = '' }) {
           <PageTitle gym={gym} eyebrow={gym.name + ' · ' + t(user.role)}>{t("Socios")}</PageTitle>
           <div className="actions">
             {dashboard.customerGyms.length > 0 && <a className="nav-link" href={myCentersUrl}>{t("Mis centros de entrenamiento")}</a>}
+            {dashboard.hasClassAgenda && <a className="plan-contact-link" href={gymUrl(gym._id) + '/agenda'}>{t("Ver agenda")}</a>}
             <a className="plan-contact-link" href={gymUrl(gym._id) + '/plantillas'}>{t("Plantillas de rutinas")}</a>
             <button onClick={openClientEditor}>{t("Vincular cliente")}</button>
           </div>

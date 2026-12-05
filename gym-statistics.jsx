@@ -13,7 +13,7 @@ function money(amount, currency, locale) {
   return format.format(amount / 10 ** format.resolvedOptions().maximumFractionDigits)
 }
 
-function DailyActivityBars({ dailyActivity, from, to, noun, slot, onSlot }) {
+function DailyActivityBars({ dailyActivity, from, to, noun, slot, onSlot, series, label = 'Actividad por fecha' }) {
   const { t, locale } = useLanguage()
   const counts = new Map((dailyActivity ?? []).map(({ date, count }) => [date, count]))
   const days = []
@@ -26,16 +26,24 @@ function DailyActivityBars({ dailyActivity, from, to, noun, slot, onSlot }) {
   const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' })
   if (!days.length) return null
 
-  return <div className="stats-chart-container" role="region" aria-label={t("Actividad por fecha")} tabIndex={0}>
+  return <div className="stats-chart-container" role="region" aria-label={t(label)} tabIndex={0}>
     <div className="stats-bar-chart" data-dense={days.length > 14}>
       {days.map(({ date, count }, index) => {
         const day = new Date(date + 'T00:00:00Z')
         const height = peak ? count / peak * 100 : 0
         const detail = fullDate.format(day) + ' · ' + count + ' ' + t(noun[count === 1 ? 0 : 1])
+        let baseline = 100
+        const segments = series?.flatMap(({ _id, counts, color }) => {
+          const amount = counts[date] ?? 0
+          if (!amount) return []
+          const size = amount / peak * 100
+          baseline -= size
+          return <rect key={_id} x="3" y={baseline} width="18" height={size} style={{ fill: color }} />
+        })
         const bar = <>
           <span className="stats-bar-count">{count || null}</span>
           <svg viewBox="0 0 24 100" preserveAspectRatio="none" aria-hidden="true">
-            <rect x="3" y={100 - height} width="18" height={height} />
+            {segments ?? <rect x="3" y={100 - height} width="18" height={height} />}
           </svg>
           <span className="stats-bar-date">{shortDate.format(day)}</span>
         </>
@@ -47,6 +55,52 @@ function DailyActivityBars({ dailyActivity, from, to, noun, slot, onSlot }) {
       })}
     </div>
   </div>
+}
+
+const reservationColors = ['#246b9c', '#aa3857', '#258163', '#ad5d15', '#784ba1', '#48612b', '#866432', '#4356a0']
+
+function ReservationChart({ reservations, from, to }) {
+  const { t } = useLanguage()
+  const [activityId, setActivityId] = useState('')
+  const [slot, setSlot] = useState(null)
+  const series = reservations.map((item, index) => ({
+    ...item, color: reservationColors[index % reservationColors.length]
+  })).filter(item => !activityId || item._id === activityId)
+  const totals = new Map()
+  for (const item of series) {
+    for (const [date, count] of Object.entries(item.counts)) {
+      totals.set(date, (totals.get(date) ?? 0) + count)
+    }
+  }
+  const dailyActivity = [...totals].map(([date, count]) => ({ date, count }))
+  const title = "Reservas por día y actividad"
+
+  return <section className="card" aria-labelledby="statistics-reservations">
+    <h2 id="statistics-reservations">{t(title)}</h2>
+    <p className="muted">{dateLabel(from)} {t("al")} {dateLabel(to)} · {t("Por fecha de la clase")}</p>
+    <label className="stats-weekday">{t("Actividad")}
+      <select value={activityId} onChange={event => { setActivityId(event.target.value); setSlot(null) }}>
+        <option value="">{t("Todas las actividades")}</option>
+        {reservations.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
+      </select>
+    </label>
+    <ul className="reservation-chart-legend">
+      {series.map(item => <li key={item._id}>
+        <span aria-hidden="true" style={{ backgroundColor: item.color }} />{item.name}
+      </li>)}
+    </ul>
+    {dailyActivity.length > 0
+      ? <DailyActivityBars dailyActivity={dailyActivity} series={series} from={from} to={to}
+          noun={['reserva', 'reservas']} slot={slot} label={title}
+          onSlot={value => setSlot(slot?.date === value.date ? null : value)} />
+      : <p role="status">{t("No hay reservas para este período.")}</p>}
+    {slot && <div aria-live="polite" className="reservation-chart-detail">
+      <p>{slot.detail}</p>
+      <ul>{series.filter(item => item.counts[slot.date]).map(item => <li key={item._id}>
+        {item.name} · {item.counts[slot.date]}
+      </li>)}</ul>
+    </div>}
+  </section>
 }
 
 function ActivityChart({ activity, dailyActivity, kind, from, to, weekday, onWeekday, slot, onSlot, filterLog }) {
@@ -169,6 +223,9 @@ export default function GymStatistics({ gymId, api, renderActivityLog }) {
         onWeekday={value => { setWeekday(value); setSlot(null) }}
         onSlot={value => setSlot(renderActivityLog && slot?.date === value.date ? null : value)} />
     </section>
+    {!renderActivityLog && report.reservations?.length > 0 &&
+      <ReservationChart key={report.from + ':' + report.to} reservations={report.reservations}
+        from={report.from} to={report.to} />}
     {renderActivityLog && renderActivityLog({
       from: slot?.date ?? report.from, to: slot?.date ?? report.to, kind: report.kind
     })}
