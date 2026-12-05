@@ -1,4 +1,5 @@
 export default {
+  'No pudimos guardar la preferencia de bienvenida.': 'We couldn’t save your welcome preference.',
   'Términos y condiciones': 'Terms and conditions',
   'Leer los términos y condiciones': 'Read the terms and conditions',
   'Acepto los términos y condiciones de Gimancio.': 'I accept Gimancio’s terms and conditions.',

@@ -229,6 +229,8 @@ dialog { width: min(91vw, 440px); color: inherit; box-shadow: var(--shadow); }
 dialog h2 { font-size: 1.25rem; line-height: 1.25; font-weight: 650; }
 dialog::backdrop { background: #0008; }
 dialog .actions { justify-content: flex-end; }
+.welcome-dialog h2 { margin-bottom: .5rem; }
+.welcome-dialog .checkbox-field { margin-block: 1rem; }
 .error { color: #a71135; }
 @media (max-width: 520px) {
   .filters { grid-template-columns: 1fr; border-radius: 20px; }

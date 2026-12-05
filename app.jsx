@@ -1511,6 +1511,17 @@ export default function App({ section: initialSection = '' }) {
     : null
   const helpPage = profilePage ? 'perfil' : restricted ? 'management' : customerDetail ? 'customer-detail'
     : customerHome ? 'mis-gimnasios' : clientActionPage ? 'clientes' : section === 'panel' ? 'management' : section || 'management'
+  const welcomePage = section === '' || section === 'panel' || (customerPage && customerDetail)
+  async function saveWelcomePreference() {
+    try {
+      await api('profile/hide-welcome', {})
+      setDashboard(current => current?.user._id === user._id
+        ? { ...current, user: { ...current.user, hideWelcome: true } }
+        : current)
+    } catch {
+      showToast(t("No pudimos guardar la preferencia de bienvenida."))
+    }
+  }
   const { isSearching, clients } = selectMemberList(staff ? dashboard?.clients : [], query, {
     status, restricted: dashboard?.managementRestricted
   })
@@ -1571,7 +1582,9 @@ export default function App({ section: initialSection = '' }) {
           </svg>
         </button>
         </>}
-        {!['login', 'crear-cuenta-gimnasio', 'crear-cuenta-socio'].includes(section) && <PageHelp page={helpPage} includeHeader={helpPage === 'management' && (section === '' || section === 'panel')} />}
+        {!['login', 'crear-cuenta-gimnasio', 'crear-cuenta-socio'].includes(section) && <PageHelp page={helpPage} includeHeader={helpPage === 'management' && (section === '' || section === 'panel')}
+            welcomeUserId={!loading && welcomePage && !user?.hideWelcome ? user?._id : undefined}
+            onHideWelcome={saveWelcomePreference} />}
       </div>
     </div></header>
     <main className={user ? 'workspace' : 'entry'}>

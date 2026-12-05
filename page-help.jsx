@@ -105,7 +105,39 @@ const navigation = [
   ['header a[href="/perfil"]', 'Mi perfil', 'Abrí tu perfil para actualizar tus datos personales.', 'My profile', 'Open your profile to update your personal details.']
 ]
 
-export default function PageHelp({ page, includeHeader = false }) {
+function WelcomeDialog({ english, onStart, onHideWelcome }) {
+  const dialog = useRef(null)
+  const optOut = useRef(null)
+  useEffect(() => { dialog.current.showModal() }, [])
+
+  function dismiss() {
+    const hide = optOut.current.checked
+    dialog.current.close()
+    if (hide) onHideWelcome()
+  }
+
+  return <dialog ref={dialog} className="welcome-dialog" aria-labelledby="welcome-title"
+    aria-describedby="welcome-question" onCancel={event => {
+      event.preventDefault()
+      dismiss()
+    }}>
+    <h2 id="welcome-title">{english ? 'Welcome to Gimancio!' : '¡Te damos la bienvenida a Gimancio!'}</h2>
+    <p id="welcome-question">{english ? 'Would you like a guided tour of Gimancio?' : '¿Querés ayuda para conocer Gimancio?'}</p>
+    <label className="checkbox-field">
+      <input type="checkbox" ref={optOut} />
+      {english ? 'Don’t show again' : 'No volver a mostrar'}
+    </label>
+    <div className="actions">
+      <button type="button" className="secondary" onClick={dismiss}>{english ? 'Not now' : 'Ahora no'}</button>
+      <button type="button" onClick={() => {
+        dismiss()
+        onStart()
+      }}>{english ? 'Yes, show me around' : 'Sí, iniciar ayuda'}</button>
+    </div>
+  </dialog>
+}
+
+export default function PageHelp({ page, includeHeader = false, welcomeUserId, onHideWelcome }) {
   const { language } = useLanguage()
   const tour = useRef(null)
   useEffect(() => () => tour.current?.destroy(), [page])
@@ -143,7 +175,7 @@ export default function PageHelp({ page, includeHeader = false }) {
     tour.current.drive()
   }
 
-  return <button type="button" className="header-icon-link header-icon-button page-help-button"
+  return <><button type="button" className="header-icon-link header-icon-button page-help-button"
     aria-label={label} title={label} onClick={start}>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -151,4 +183,6 @@ export default function PageHelp({ page, includeHeader = false }) {
       <path d="M9.5 9a2.5 2.5 0 1 1 3.9 2.1c-1 .6-1.4 1.2-1.4 2.4m0 2.8h.01" />
     </svg>
   </button>
+    {welcomeUserId && <WelcomeDialog key={welcomeUserId} english={english} onStart={start} onHideWelcome={onHideWelcome} />}
+  </>
 }
