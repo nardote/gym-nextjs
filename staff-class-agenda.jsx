@@ -26,7 +26,7 @@ function ReservationCount({ item }) {
 export default function StaffClassAgenda({ gym, today, api }) {
   const { t, locale } = useLanguage()
   const showToast = useToast()
-  const [week, setWeek] = useState(() => moveDate(today, -((asDate(today).getUTCDay() + 6) % 7)))
+  const [week, setWeek] = useState(today)
   const [calendar, setCalendar] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [selectedKey, setSelectedKey] = useState(null)
@@ -57,7 +57,7 @@ export default function StaffClassAgenda({ gym, today, api }) {
   function changeWeek(days) {
     setCalendar(null)
     setLoadError('')
-    setWeek(moveDate(week, days))
+    setWeek(current => moveDate(current, days))
   }
 
   function openClass(item) {
