@@ -222,7 +222,7 @@ export default {
   "Tu nombre completo": "Your full name",
   "Nombre del centro de entrenamiento": "Training center name",
   "Logo del centro de entrenamiento": "Training center logo",
-  "Gestión deportiva": "Sports management",
+  "Gestión sin fricción": "Frictionless management",
   "El logo debe ser una imagen JPEG de hasta 180 KB.": "The logo must be a JPEG image up to 180 KB.",
   "Correo electrónico": "Email address",
   "Contraseña": "Password",
