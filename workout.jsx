@@ -89,6 +89,7 @@ function WorkoutDayPicker({ label, days, onChange, disabled, children, name }) {
 
 function ExerciseFields({ exercise, index, onChange, onRemove }) {
   const { t } = useLanguage()
+  const removeLabel = `${t("Quitar ejercicio")} ${index + 1}`
   const values = instructionTexts(exercise)
   const language = defaultLanguage(Object.keys(values))
   const field = name => ({
@@ -120,7 +121,13 @@ function ExerciseFields({ exercise, index, onChange, onRemove }) {
         onChange={event => onChange('instructions', { ...exercise.instructions, [language]: event.target.value })}
         maxLength={300} rows={3} /></label>
     </div>
-    <button className="secondary" type="button" onClick={onRemove}>{t("Quitar ejercicio") + ' '} {index + 1}</button>
+    <button className="secondary workout-remove-exercise" type="button" onClick={onRemove}
+      aria-label={removeLabel} title={removeLabel}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
+      </svg>
+    </button>
   </fieldset>
 }
 
@@ -363,18 +370,20 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
         .format(new Date(scheduledDate + 'T00:00:00Z'))}</time>
     </p>}
     {loaded && !guided && <div className="workout-weeks">
-      {weeks.length > 0 && <label>{t("Semana")}<select value={weekId ?? ''} disabled={saving || dirty}
-        onChange={event => { setError(''); selectWeek(event.target.value) }}>
-        {weeks.map((week, index) => <option key={week._id} value={week._id}>
-          {t("Semana") + ' '} {index + 1}{!templateId && ' · ' + weekDate(week.start) + t(" al ") + weekDate(week.end)}
-          {!templateId && week._id === currentWeekId ? t(" · Actual") : ''}
-        </option>)}
-      </select></label>}
-      {staff && <div className="actions">
-        <button type="button" className="secondary" disabled={saving || dirty || weeks.length >= 52} onClick={() => addWeek()}>{t("Agregar semana")}</button>
-        {weekId && <button type="button" className="secondary" disabled={saving || dirty || weeks.length >= 52}
-          onClick={() => addWeek(true)}>{t("Copiar semana")}</button>}
-      </div>}
+      <div className={staff ? "workout-week-controls" : undefined}>
+        {weeks.length > 0 && <label>{t("Semana")}<select value={weekId ?? ''} disabled={saving || dirty}
+          onChange={event => { setError(''); selectWeek(event.target.value) }}>
+          {weeks.map((week, index) => <option key={week._id} value={week._id}>
+            {t("Semana") + ' '} {index + 1}{!templateId && ' · ' + weekDate(week.start) + t(" al ") + weekDate(week.end)}
+            {!templateId && week._id === currentWeekId ? t(" · Actual") : ''}
+          </option>)}
+        </select></label>}
+        {staff && <>
+          <button type="button" className="secondary" disabled={saving || dirty || weeks.length >= 52} onClick={() => addWeek()}>{t("Agregar semana")}</button>
+          {weekId && <button type="button" className="secondary" disabled={saving || dirty || weeks.length >= 52}
+            onClick={() => addWeek(true)}>{t("Copiar semana")}</button>}
+        </>}
+      </div>
       {staff && !templateId && <details className="workout-template-picker" onToggle={loadTemplates}>
         <summary>{t("Asignar plantilla")}</summary>
         <div className="workout-template-form">
@@ -412,11 +421,11 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
       : <p>{guided ? (scheduled ? t("Hoy no tenés ejercicios programados.") : t("No hay ejercicios asignados para esta semana."))
         : weekId ? t("Esta semana todavía no tiene ejercicios.") : t("Todavía no tenés un plan en este centro de entrenamiento.")}</p>)}
     {staff ? loaded && weekId && <ValidatedForm onSubmit={save}>
-      <div className="card">
+      {exercises.length > 1 && <div className="card">
         <WorkoutDayPicker label={t("Días para todos los ejercicios")} days={sharedDays}
           onChange={setSharedDays} disabled={saving}>
           <div className="actions">
-            <button type="button" className="secondary" disabled={!exercises.length}
+            <button type="button" className="secondary"
               onClick={() => {
                 changeExercises(rows => rows.map(row => ({ ...row, days: sharedDays })))
                 showToast("Fueron aplicados")
@@ -426,7 +435,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
           </div>
           <small className="muted">{t("También podés ajustar los días de cada ejercicio por separado.")}</small>
         </WorkoutDayPicker>
-      </div>
+      </div>}
       {exercises.map((exercise, index) => <ExerciseFields key={exercise.rowId} exercise={exercise} index={index}
         onChange={(name, value) => changeExercises(rows => rows.map(row => row.rowId === exercise.rowId ? { ...row, [name]: value } : row))}
         onRemove={() => changeExercises(rows => rows.filter(row => row.rowId !== exercise.rowId))} />)}
