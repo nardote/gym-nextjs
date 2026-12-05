@@ -63,7 +63,7 @@ function ActivityChart({ activity, dailyActivity, kind, from, to, weekday, onWee
   const activityLabel = {
     started: [t("rutina iniciada"), t("rutinas iniciadas")],
     completed: [t("rutina completada"), t("rutinas completadas")],
-    'check-ins': [t("ingreso al gimnasio"), t("ingresos al gimnasio")],
+    'check-ins': [t("ingreso al centro de entrenamiento"), t("ingresos al centro de entrenamiento")],
     payments: [t("pago registrado"), t("pagos registrados")],
     linked: [t("socio vinculado"), t("socios vinculados")]
   }[kind][total === 1 ? 0 : 1]
@@ -159,7 +159,7 @@ export default function GymStatistics({ gymId, api, renderActivityLog }) {
         <label>{t("Hasta")}<input type="date" {...field('to')} min={filters.from} required /></label>
         <label>{t("Tipo de actividad")}<select {...field('kind')}>
           <option value="completed">{t("Rutinas completadas")}</option><option value="started">{t("Rutinas iniciadas")}</option>
-          <option value="check-ins">{t("Ingresos al gimnasio")}</option>
+          <option value="check-ins">{t("Ingresos al centro de entrenamiento")}</option>
           <option value="payments">{t("Pagos registrados")}</option>
           {renderActivityLog && <option value="linked">{t("Socios vinculados")}</option>}
         </select></label>

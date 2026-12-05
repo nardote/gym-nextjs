@@ -102,11 +102,11 @@ function LocationMap({ center, point, zoom, onCenter, onZoom, onMove }) {
   }
 
   return <div className={panning ? "gym-map gym-map-panning" : "gym-map"}
-    role="group" aria-label={t("Mapa del gimnasio")} ref={viewport}
+    role="group" aria-label={t("Mapa del centro de entrenamiento")} ref={viewport}
     onPointerDown={startPan} onPointerMove={movePan} onPointerUp={finishPan}
     onPointerCancel={finishPan} onLostPointerCapture={finishPan}>
     {tiles}
-    {marker && <button type="button" className="gym-map-marker" aria-label={t("Mover marcador del gimnasio")}
+    {marker && <button type="button" className="gym-map-marker" aria-label={t("Mover marcador del centro de entrenamiento")}
       style={{ left: (marker.x - origin.x + world * 1.5) % world - world / 2 + size.width / 2, top: marker.y - top }}
       onKeyDown={moveFromKeyboard}
       onPointerDown={event => {

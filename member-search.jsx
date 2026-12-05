@@ -11,7 +11,7 @@ export default function MemberSearch({ label, query, onQueryChange, isSearching,
   const state = !hasMembers ? 'empty' : !isSearching && status ? 'filtered-empty' : 'no-results'
   const instructions = t('Ingresá al menos dos caracteres del nombre o correo.')
   const [title, message] = {
-    empty: [t('Todavía no hay socios para buscar'), t('Los socios vinculados a este gimnasio van a aparecer en los resultados.')],
+    empty: [t('Todavía no hay socios para buscar'), t('Los socios vinculados a este centro de entrenamiento van a aparecer en los resultados.')],
     'filtered-empty': [t('No hay socios con este estado.'), t('Probá buscar en todos los estados.')],
     'no-results': [t('No se encontraron socios.'), status
       ? t('Probá otro nombre o correo, o volvé a buscar en todos los estados.')

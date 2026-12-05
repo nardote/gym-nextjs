@@ -16,21 +16,18 @@ import GymLocation from './gym-location.jsx'
 import Profile, { preparePhoto } from './profile.jsx'
 import WorkoutTemplates, { NewWorkoutTemplate } from './workout-templates.jsx'
 
+import { centerSignupSection, centerSignupUrl, centersSection, customerGymUrl, gymUrl, loginReturnPath, myCentersSection, myCentersUrl } from './center-routes.js'
+
 const googleMessages = {
   failed: 'No se pudo ingresar con Google. Volvé a intentarlo con una cuenta de Gmail o Google Workspace.',
   cancelled: 'Se canceló el ingreso con Google.',
   unavailable: 'El ingreso con Google no está disponible.'
 }
-function loginReturnPath(value) {
-  return typeof value === 'string' &&
-    /^\/(?:gimnasios|mis-gimnasios|perfil|configuracion|actividad|editar-plan|registrar-pago|historial-pagos)(?:[/?#]|$)/.test(value) &&
-    !/[\\\r\n]/.test(value) ? value : null
-}
 function readGoogleNotice() {
-  if (window.location.pathname === '/crear-cuenta-gimnasio') {
+  if (window.location.pathname === centerSignupUrl) {
     const status = new URLSearchParams(window.location.search).get('google')
     if (Object.hasOwn(googleMessages, status)) {
-      window.history.replaceState(null, '', '/crear-cuenta-gimnasio')
+      window.history.replaceState(null, '', centerSignupUrl)
       return googleMessages[status]
     }
   }
@@ -42,12 +39,10 @@ function readGoogleNotice() {
   return googleMessages[match[1]]
 }
 
-const gymUrl = gymId => '/gimnasios/' + gymId
 const clientUrl = (gymId, clientId) => gymUrl(gymId) + '/clientes/' + clientId
 const coverageToastKey = gymId => 'gimancio-coverage-toast:' + gymId
 const paymentSettingsPath = gymId => gymUrl(gymId) + '/configuracion#opciones-de-pago'
 const coverageUrl = (gymId, coverageId) => gymUrl(gymId) + '/configuracion/opciones-de-pago/' + coverageId
-const customerGymUrl = gymId => '/mis-gimnasios/' + gymId
 const classAgendaUrl = gymId => customerGymUrl(gymId) + '/reservar'
 
 const currencyFormat = (currency, locale = 'es-AR') => new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'code' })
@@ -277,10 +272,10 @@ function UnlinkClient({ client, gym }) {
   }
 
   return <div className="unlink-client">
-    <button className="secondary" onClick={() => { setError(''); dialog.current.showModal() }}>{t("Desvincular del gimnasio")}</button>
+    <button className="secondary" onClick={() => { setError(''); dialog.current.showModal() }}>{t("Desvincular del centro de entrenamiento")}</button>
     <dialog ref={dialog} aria-labelledby={'unlink-title-' + client._id} onCancel={event => { if (busy) event.preventDefault() }}>
       <h2 id={'unlink-title-' + client._id}>{t("Desvincular a") + ' '} {client.name}</h2>
-      <p>{t("Dejará de tener acceso a este gimnasio. Su cuenta y su historial se conservan.")}</p>
+      <p>{t("Dejará de tener acceso a este centro de entrenamiento. Su cuenta y su historial se conservan.")}</p>
       {error && <p className="error" role="alert">{t(error)}</p>}
       <ValidatedForm onSubmit={confirm}>
         <div className="actions">
@@ -328,10 +323,10 @@ function PaymentRecords({ payments, staff = false }) {
 
 function CustomerHome({ gyms, staffGym, email }) {
   const { t } = useLanguage()
-  const [beforeEmail, afterEmail] = t("Pedile a tu gimnasio que te vincule con el correo {email} para ingresar.").split('{email}')
+  const [beforeEmail, afterEmail] = t("Pedile a tu centro de entrenamiento que te vincule con el correo {email} para ingresar.").split('{email}')
   return <section>
     <div className="heading">
-      <PageTitle>{t("Mis gimnasios")}</PageTitle>
+      <PageTitle>{t("Mis centros de entrenamiento")}</PageTitle>
       {staffGym && <a className="nav-link" href={gymUrl(staffGym._id)}>{t("Ir al panel de gestión")}</a>}
     </div>
     {gyms.length ? <ul className="customer-gyms">
@@ -348,10 +343,10 @@ function CustomerHome({ gyms, staffGym, email }) {
       </li>)}
     </ul> : <section className="card customer-empty">
       <div>
-        <h2>{t("Todavía no tenés gimnasios vinculados")}</h2>
+        <h2>{t("Todavía no tenés centros de entrenamiento vinculados")}</h2>
         <p>{email
           ? <>{beforeEmail}<strong>{email}</strong>{afterEmail}</>
-          : t("Pedile a tu gimnasio que te vincule con el correo que usaste para ingresar.")}</p>
+          : t("Pedile a tu centro de entrenamiento que te vincule con el correo que usaste para ingresar.")}</p>
       </div>
       {!staffGym && <img src="/home/socio-preparando-entrenamiento.webp" width="900" height="600" alt="" />}
     </section>}
@@ -361,7 +356,7 @@ function CustomerHome({ gyms, staffGym, email }) {
 function CustomerGym({ gym, client, today, workoutActivity, onWorkout, showGymList }) {
   const { t } = useLanguage()
   return <section>
-    {showGymList && <a className="nav-link customer-back" href="/mis-gimnasios">{t("← Mis gimnasios")}</a>}
+    {showGymList && <a className="nav-link customer-back" href={myCentersUrl}>{t("← Mis centros de entrenamiento")}</a>}
     <div className="heading">
       <div><PageTitle gym={gym}>{gym.name}</PageTitle><p className="muted">{t("Tus pagos y tu plan de entrenamiento")}</p></div>
       <div className="actions">
@@ -453,7 +448,7 @@ function ClassAgenda({ gym, activityId }) {
 
   return <section>
     <a className="nav-link customer-back" href={activityId ? base : customerGymUrl(gym._id)}>
-      ← {t(activityId ? "Actividades con agenda" : "Volver al gimnasio")}
+      ← {t(activityId ? "Actividades con agenda" : "Volver al centro de entrenamiento")}
     </a>
     <div className="heading">
       <PageTitle gym={gym} eyebrow={gym.name}>
@@ -491,7 +486,7 @@ function ClassAgenda({ gym, activityId }) {
           <span className="customer-gym-link">{t("Ver clases")} <span aria-hidden="true">→</span></span>
         </a>
       </li>)}
-    </ul> : <p role="status">{t("Este gimnasio todavía no tiene actividades con agenda.")}</p>)}
+    </ul> : <p role="status">{t("Este centro de entrenamiento todavía no tiene actividades con agenda.")}</p>)}
     {activityId && <dialog ref={popup} aria-labelledby="class-reservation-title"
       onCancel={event => { if (reserving) event.preventDefault() }}>
       <h2 id="class-reservation-title">{t("¿Querés reservar un lugar?")}</h2>
@@ -572,8 +567,8 @@ function GymActivity({ gym }) {
     <GymStatistics gymId={gym._id} api={api} renderActivityLog={({ from, to, kind }) => {
       const params = new URLSearchParams({ from, to, kind: gymLogKinds[kind] })
       const endpoint = 'gyms/' + gym._id + '/activity?' + params
-      return <section aria-label={t("Registro del gimnasio")}>
-        <h2>{t("Registro del gimnasio")}</h2>
+      return <section aria-label={t("Registro del centro de entrenamiento")}>
+        <h2>{t("Registro del centro de entrenamiento")}</h2>
         <ActivityEntries key={endpoint} endpoint={endpoint} gym={gym} />
       </section>
     }} />
@@ -653,7 +648,7 @@ function PaymentPage({ client, gym, today, coverages, settingsUrl, onSave }) {
     <h2>{t("Registrar pago")}</h2>
     {error && <p className="error" role="alert">{t(error)}</p>}
     {!active.length ? <>
-      <p>{t("Para registrar un pago, el gimnasio necesita al menos una opción de pago activa.")}</p>
+      <p>{t("Para registrar un pago, el centro de entrenamiento necesita al menos una opción de pago activa.")}</p>
       {settingsUrl ? <a className="nav-link" href={settingsUrl}>{t("Ir a opciones de pago")}</a>
         : <p>{t("Pedile a un administrador que active una opción de pago.")}</p>}
     </> : <ValidatedForm onSubmit={submit}>
@@ -688,7 +683,7 @@ function PaymentPage({ client, gym, today, coverages, settingsUrl, onSave }) {
   </section>
 }
 
-const signupKinds = { 'crear-cuenta-gimnasio': 'gimnasio', 'crear-cuenta-socio': 'cliente' }
+const signupKinds = { [centerSignupSection]: 'gimnasio', 'crear-cuenta-socio': 'cliente' }
 
 function GoogleButton({ gymSignup = false, onClick }) {
   const { t } = useLanguage()
@@ -730,11 +725,11 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
 
   const form = <section className="card login">
     <a className={kind === 'gimnasio' ? "signup-link customer-back" : "nav-link customer-back"} href="/login">{t(kind === 'gimnasio' ? "Ya tengo una cuenta" : "Ingresar")}</a>
-    <PageTitle>{kind === 'gimnasio' ? t("Crear cuenta de tu gimnasio") : t("Crear una cuenta de socio")}</PageTitle>
+    <PageTitle>{kind === 'gimnasio' ? t("Crear cuenta de tu centro de entrenamiento") : t("Crear una cuenta de socio")}</PageTitle>
     {error && <p className="error" role="alert">{t(error)}</p>}
     {completeGoogleSignup ? <ValidatedForm onSubmit={submit}>
-      <label>{t("Nombre del gimnasio")}<input name="name" maxLength={120} required /></label>
-      <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Crear gimnasio")}</button>
+      <label>{t("Nombre del centro de entrenamiento")}<input name="name" maxLength={120} required /></label>
+      <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Crear centro de entrenamiento")}</button>
     </ValidatedForm> : <>
       {googleEnabled && <>
         <GoogleButton gymSignup={kind === 'gimnasio'} onClick={() => sessionStorage.removeItem('googleLoginReturn')} />
@@ -742,7 +737,7 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
       </>}
       <ValidatedForm onSubmit={submit}>
         <label>{t(kind === 'gimnasio' ? "Tu nombre completo" : "Nombre completo")}<input name="name" autoComplete="name" maxLength={120} required /></label>
-        {kind === 'gimnasio' && <label>{t("Nombre del gimnasio")}<input name="gymName" maxLength={120} required /></label>}
+        {kind === 'gimnasio' && <label>{t("Nombre del centro de entrenamiento")}<input name="gymName" maxLength={120} required /></label>}
         <label>{t("Correo electrónico")}<input name="email" type="email" autoComplete="email" maxLength={254} required
           onChange={() => {
             if (requiresInvitation) {
@@ -855,8 +850,8 @@ function Editor({ edit, currency, gym: titleGym, onClose, onSave, standalone = f
   if (edit.role === 'capacity') {
     return <dialog ref={dialog} aria-labelledby="editor-title" onClose={onClose}>
       <h2 id="editor-title">{t("Conseguir más espacio")}</h2>
-      <p>{t("El gimnasio alcanzó el límite de socios de su plan.")}</p>
-      {!edit.plansUrl && <p>{t("Pedile a un administrador del gimnasio que mejore el plan.")}</p>}
+      <p>{t("El centro de entrenamiento alcanzó el límite de socios de su plan.")}</p>
+      {!edit.plansUrl && <p>{t("Pedile a un administrador del centro de entrenamiento que mejore el plan.")}</p>}
       <div className="actions">
         <button type="button" className="secondary" onClick={onClose}>{t("Cerrar")}</button>
         {edit.plansUrl && <a className="plan-upgrade-link" href={edit.plansUrl}>{t("Mejorar plan")}</a>}
@@ -1009,7 +1004,7 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
   return <section>
     <a className="nav-link customer-back" href={gymUrl(gym._id)}>{t("← Volver al panel")}</a>
     <div className="heading">
-      <PageTitle gym={gym} eyebrow={gym.name}>{t("Configuración del gimnasio")}</PageTitle>
+      <PageTitle gym={gym} eyebrow={gym.name}>{t("Configuración del centro de entrenamiento")}</PageTitle>
       <a className="nav-link" href={gymUrl(gym._id) + '/configuracion/actividad'}>{t("Actividad")}</a>
     </div>
     <div className="settings-grid">
@@ -1021,17 +1016,17 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
         {dashboard.subscriptionOffer && <a className="plan-upgrade-link" href={gymUrl(gym._id) + '/planes'}>{t("Mejorar plan")}</a>}
       </section>
       <section className="card settings-card">
-        <h2>{t("Datos del gimnasio")}</h2>
+        <h2>{t("Datos del centro de entrenamiento")}</h2>
         <ValidatedForm key={JSON.stringify([gym._id, gym.name, gym.currency, gym.logoVersion, gym.address, gym.latitude, gym.longitude])} onSubmit={saveDetails}>
           <div className="gym-details-fields">
-            <label>{t("Nombre del gimnasio")}<input name="name" defaultValue={gym.name} maxLength={120} required /></label>
+            <label>{t("Nombre del centro de entrenamiento")}<input name="name" defaultValue={gym.name} maxLength={120} required /></label>
             <label>{t("Moneda")}<select name="currency" defaultValue={gym.currency} required>
               {currencies.map(code => <option key={code} value={code}>{code} · {currencyNames.of(code)}</option>)}
             </select></label>
           </div>
           <GymLocation gym={gym} busy={busy || preparingLogo} />
           <GymLogo gym={gym} />
-          <label>{t("Logo del gimnasio")}<input name="logoFile" type="file" accept="image/jpeg,image/png,image/webp" />
+          <label>{t("Logo del centro de entrenamiento")}<input name="logoFile" type="file" accept="image/jpeg,image/png,image/webp" />
             <small className="muted">{t("JPEG, PNG o WebP de hasta 10 MB.")}</small>
           </label>
           {logoError && <p role="alert">{t(logoError)}</p>}
@@ -1060,7 +1055,7 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
           <strong>{operator.name}</strong>
           <span className="muted">{operator.email}</span>
         </li>)}
-      </ul> : <p className="muted">{t("Todavía no hay operadores en este gimnasio.")}</p>}
+      </ul> : <p className="muted">{t("Todavía no hay operadores en este centro de entrenamiento.")}</p>}
     </section>
   </section>
 }
@@ -1068,18 +1063,18 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
 function readRoute() {
   const [root, rawGymId, subsection, rawClientId, rawCoverageId, coverageView] = window.location.pathname.split('/').filter(Boolean)
   const id = value => /^[a-f0-9]{24}$/i.test(value ?? '') ? value.toLowerCase() : null
-  const gymId = root === 'gimnasios' || root === 'mis-gimnasios' ? id(rawGymId) : null
-  const clientId = root === 'gimnasios' && subsection === 'clientes' ? id(rawClientId) : null
-  const coveragePage = root === 'gimnasios' && subsection === 'configuracion' && rawClientId === 'opciones-de-pago'
+  const gymId = root === centersSection || root === myCentersSection ? id(rawGymId) : null
+  const clientId = root === centersSection && subsection === 'clientes' ? id(rawClientId) : null
+  const coveragePage = root === centersSection && subsection === 'configuracion' && rawClientId === 'opciones-de-pago'
   const section = coveragePage ? (coverageView === 'clases' ? 'configuracion/clases' : 'configuracion/editar-pago')
-    : root === 'gimnasios' && subsection === 'configuracion' && rawClientId === 'actividad' ? 'configuracion/actividad'
-    : root === 'gimnasios' && subsection === 'planes' && rawClientId === 'contacto'
+    : root === centersSection && subsection === 'configuracion' && rawClientId === 'actividad' ? 'configuracion/actividad'
+    : root === centersSection && subsection === 'planes' && rawClientId === 'contacto'
     ? 'planes/contacto'
-    : root === 'gimnasios' && subsection === 'plantillas' && rawClientId === 'nueva'
+    : root === centersSection && subsection === 'plantillas' && rawClientId === 'nueva'
       ? 'plantillas/nueva'
-    : root === 'mis-gimnasios' && subsection === 'reservar' ? 'reservar'
-    : root === 'mis-gimnasios' && subsection === 'rutina' ? 'rutina'
-      : root === 'gimnasios' ? subsection ?? '' : root ?? ''
+    : root === myCentersSection && subsection === 'reservar' ? 'reservar'
+    : root === myCentersSection && subsection === 'rutina' ? 'rutina'
+      : root === centersSection ? subsection ?? '' : root ?? ''
   return { section, gymId, clientId, coverageId: coveragePage ? id(rawCoverageId) : null,
     activityId: section === 'reservar' ? rawClientId : undefined }
 }
@@ -1248,7 +1243,7 @@ export default function App({ section: initialSection = '' }) {
   const templatesPage = section === 'plantillas' || newTemplatePage
   const planContactPage = section === 'planes/contacto'
   const plansPage = section === 'planes' || planContactPage
-  const customerPage = section === 'mis-gimnasios'
+  const customerPage = section === myCentersSection
   const guidedWorkoutPage = section === 'rutina'
   const classAgendaPage = section === 'reservar'
   const activityPage = section === 'actividad'
@@ -1271,7 +1266,7 @@ export default function App({ section: initialSection = '' }) {
       const result = await api(gymId ? 'dashboard/' + gymId + (returningFromCheckout ? '?checkout=1' : '') : 'dashboard')
       changeLanguage(result.user.language)
       setPendingTermsVersion(null)
-      if (readRoute().section === 'crear-cuenta-gimnasio' && params.get('google') === 'complete') {
+      if (readRoute().section === 'crear-cuenta-centro de entrenamiento' && params.get('google') === 'complete') {
         const ownedGym = result.gyms.find(item => item.role === 'administrador')
         if (ownedGym) window.location.replace(gymUrl(ownedGym._id))
         else setCompleteGoogleSignup(true)
@@ -1324,7 +1319,7 @@ export default function App({ section: initialSection = '' }) {
         const next = loginReturnPath(pathname + search + hash)
         window.location.replace(next ? '/login?' + new URLSearchParams({ next }) : '/login')
       } else if (new URLSearchParams(search).get('registro') === '1') {
-        window.location.replace('/crear-cuenta-gimnasio')
+        window.location.replace(centerSignupUrl)
       }
     }
   }
@@ -1432,7 +1427,7 @@ export default function App({ section: initialSection = '' }) {
     if (!newSchedule) setEdit(null)
     if (edit.role !== 'coverage' && edit.role !== 'coverage-schedule') {
       setNotice('')
-      showToast(edit.client ? "Pago registrado." : "Cuenta vinculada al gimnasio.")
+      showToast(edit.client ? "Pago registrado." : "Cuenta vinculada al centro de entrenamiento.")
       await refresh(gymId).catch(error => setNotice(error.message))
       return
     }
@@ -1510,7 +1505,7 @@ export default function App({ section: initialSection = '' }) {
     ? dashboard.clients.find(client => String(client._id) === requestedClientId)
     : null
   const helpPage = profilePage ? 'perfil' : restricted ? 'management' : customerDetail ? 'customer-detail'
-    : customerHome ? 'mis-gimnasios' : clientActionPage ? 'clientes' : section === 'panel' ? 'management' : section || 'management'
+    : customerHome ? myCentersSection : clientActionPage ? 'clientes' : section === 'panel' ? 'management' : section || 'management'
   const welcomePage = section === '' || section === 'panel' || (customerPage && customerDetail)
   async function saveWelcomePreference() {
     try {
@@ -1546,14 +1541,14 @@ export default function App({ section: initialSection = '' }) {
   </main>
 
   return <>
-    <Head><title>{t("Gestión del gimnasio")}</title></Head>
+    <Head><title>{t("Gestión del centro de entrenamiento")}</title></Head>
     <header><div className="bar">
       <a className="brand" href={user ? '/panel' : '/'}>
         <BrandMark slogan={t('Gestión deportiva')} />
       </a>
       <div className="header-actions">
         {user && <>
-        {gym && user.role === 'administrador' && !dashboard.managementRestricted && <nav className="header-actions" aria-label={t("Administración del gimnasio")}>
+        {gym && user.role === 'administrador' && !dashboard.managementRestricted && <nav className="header-actions" aria-label={t("Administración del centro de entrenamiento")}>
           <a className="header-icon-link" href={gymUrl(gym._id) + '/configuracion'} aria-label={t("Configuración")}
             title={t("Configuración")} aria-current={settingsPage ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
@@ -1582,7 +1577,7 @@ export default function App({ section: initialSection = '' }) {
           </svg>
         </button>
         </>}
-        {!['login', 'crear-cuenta-gimnasio', 'crear-cuenta-socio'].includes(section) && <PageHelp page={helpPage} includeHeader={helpPage === 'management' && (section === '' || section === 'panel')}
+        {!['login', 'crear-cuenta-centro de entrenamiento', 'crear-cuenta-socio'].includes(section) && <PageHelp page={helpPage} includeHeader={helpPage === 'management' && (section === '' || section === 'panel')}
             welcomeUserId={!loading && welcomePage && !user?.hideWelcome ? user?._id : undefined}
             onHideWelcome={saveWelcomePreference} />}
       </div>
@@ -1608,7 +1603,7 @@ export default function App({ section: initialSection = '' }) {
           </>}
           <p className="signup-divider">{t("Si aún no tenés cuenta")}</p>
           <div className="signup-actions">
-            <a className="signup-link" href="/crear-cuenta-gimnasio">{t("Crear cuenta de gimnasio")}</a>
+            <a className="signup-link" href={centerSignupUrl}>{t("Crear cuenta de centro de entrenamiento")}</a>
             <a className="signup-link" href="/crear-cuenta-socio">{t("Crear una cuenta de socio")}</a>
           </div>
         </section>
@@ -1616,7 +1611,7 @@ export default function App({ section: initialSection = '' }) {
       {!loading && !user && signupKinds[section] && <SignupPage kind={signupKinds[section]} googleEnabled={googleEnabled}
         completeGoogleSignup={completeGoogleSignup} />}
       {profilePage ? (user && <Profile api={api} onPhotoSaved={setProfilePhotoVersion} showActivity={!staff || dashboard.customerGyms.length > 0} />) : restricted ? <section>
-        {staffGyms.length > 1 && <label className="gym-picker">{t("Gimnasio")}
+        {staffGyms.length > 1 && <label className="gym-picker">{t("Centro de entrenamiento")}
           <select value={gym._id} onChange={changeGym}>
             {staffGyms.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
           </select>
@@ -1629,7 +1624,7 @@ export default function App({ section: initialSection = '' }) {
             <div><dt>{t("Cantidad de socios")}</dt><dd>{dashboard.memberCount}/{dashboard.memberLimit}</dd></div>
           </dl>
           <p>{user.role === 'administrador'
-            ? t("Desvinculá socios o elegí un plan con más cupos para volver a gestionar el gimnasio.")
+            ? t("Desvinculá socios o elegí un plan con más cupos para volver a gestionar el centro de entrenamiento.")
             : t("Un administrador debe desvincular socios hasta llegar al límite del plan.")}</p>
           {dashboard.subscriptionOffer && <a className="plan-upgrade-link" href={gymUrl(gym._id) + '/planes'}>{t("Mejorar plan")}</a>}
         </section>
@@ -1652,14 +1647,14 @@ export default function App({ section: initialSection = '' }) {
         showGymList={dashboard.customerGyms.length > 1} />}
       {classAgendaPage && user && (gym && user.role === 'cliente' && String(gym._id) === initialGymId
         ? <ClassAgenda key={gym._id + ':' + (activityId ?? '')} gym={gym} activityId={activityId} />
-        : <p role="alert">{t("No tenés acceso a las clases de este gimnasio.")}</p>)}
+        : <p role="alert">{t("No tenés acceso a las clases de este centro de entrenamiento.")}</p>)}
       {guidedWorkoutPage && user && <>
-        <a className="nav-link customer-back" href={gym && user.role === 'cliente' ? customerGymUrl(gym._id) : '/mis-gimnasios'}>
-          {t("← Mis gimnasios")}
+        <a className="nav-link customer-back" href={gym && user.role === 'cliente' ? customerGymUrl(gym._id) : myCentersUrl}>
+          {t("← Mis centros de entrenamiento")}
         </a>
         {gym && user.role === 'cliente'
           ? <Workout key={gym._id} gymId={gym._id} gym={gym} guided api={api} />
-          : <p role="alert">{t("No tenés acceso a la rutina de este gimnasio.")}</p>}
+          : <p role="alert">{t("No tenés acceso a la rutina de este centro de entrenamiento.")}</p>}
       </>}
       {settingsPage && user && (gym && user.role === 'administrador'
         ? gymActivityPage ? <GymActivity key={gym._id} gym={gym} />
@@ -1669,19 +1664,19 @@ export default function App({ section: initialSection = '' }) {
             edit={{ role: coverageSchedulePage ? 'coverage-schedule' : 'coverage',
               title: coverageSchedulePage ? 'Editar clases' : 'Editar opción de pago', coverage: selectedCoverage }}
             currency={gym.currency} onClose={() => window.location.assign(paymentSettingsPath(gym._id))} onSave={save} />
-            : <p role="alert">{t("Cobertura inexistente en este gimnasio.")}</p>}
+            : <p role="alert">{t("Cobertura inexistente en este centro de entrenamiento.")}</p>}
         </section>
         : <GymSettings gym={gym} dashboard={dashboard} coverages={coverages} operators={dashboard.operators} currencies={dashboard.currencies} busy={updatingSettings}
             onCreateOperator={() => setEdit({ title: t("Nuevo operador"), role: 'operador' })}
-            onSaveDetails={fields => updateSettings('gyms/settings', fields, t("Datos del gimnasio guardados."))}
+            onSaveDetails={fields => updateSettings('gyms/settings', fields, t("Datos del centro de entrenamiento guardados."))}
             onCreateCoverage={() => setEdit({ title: t("Nueva opción de pago"), role: 'coverage' })}
             onToggleCoverage={item => updateSettings('coverages/availability',
               { coverageId: item._id, active: !item.active }, item.active ? t("Opción desactivada.") : t("Opción activada."))} />
         : <section>
           <a className="nav-link customer-back" href="/panel">{t("← Volver al panel")}</a>
           <div className="card">
-            <PageTitle gym={gym}>{t("Configuración del gimnasio")}</PageTitle>
-            <p>{t("Esta página está disponible para administradores del gimnasio.")}</p>
+            <PageTitle gym={gym}>{t("Configuración del centro de entrenamiento")}</PageTitle>
+            <p>{t("Esta página está disponible para administradores del centro de entrenamiento.")}</p>
           </div>
         </section>)}
       {plansPage && user && <section>
@@ -1701,7 +1696,7 @@ export default function App({ section: initialSection = '' }) {
                     await refresh(gym._id)
                     setNotice(t("Plan actualizado."))
                   }} />)
-            : <p>{t("Esta página está disponible para administradores del gimnasio.")}</p>}
+            : <p>{t("Esta página está disponible para administradores del centro de entrenamiento.")}</p>}
         </div>
       </section>}
       {statisticsPage && user && <section>
@@ -1711,13 +1706,13 @@ export default function App({ section: initialSection = '' }) {
         </div>
         {gym && user.role === 'administrador'
           ? <GymStatistics key={gym._id} gymId={gym._id} api={api} />
-          : <p>{t("Esta página está disponible para administradores del gimnasio.")}</p>}
+          : <p>{t("Esta página está disponible para administradores del centro de entrenamiento.")}</p>}
       </section>}
       {templatesPage && user && (staff && gym
         ? (newTemplatePage
           ? <NewWorkoutTemplate key={gym._id} gym={gym} api={api} />
           : <WorkoutTemplates key={gym._id} gym={gym} api={api} />)
-        : <p>{t("Esta página está disponible para el personal del gimnasio.")}</p>)}
+        : <p>{t("Esta página está disponible para el personal del centro de entrenamiento.")}</p>)}
       {user && (clientActionPage || (!activityPage && !settingsPage && !plansPage && !customerPage && staff && gym && requestedClientId)) && <section>
         <a className="nav-link customer-back" href={gym ? gymUrl(gym._id) : '/panel'}>{t("← Volver al panel")}</a>
         <div className="heading">
@@ -1729,7 +1724,7 @@ export default function App({ section: initialSection = '' }) {
           : <p>{t("El cliente solicitado no está disponible para tu cuenta.")}</p>}
       </section>}
       {!classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && !customerPage && staff && gym && !requestedClientId && <section>
-        {staffGyms.length > 1 && <label className="gym-picker">{t("Gimnasio")}
+        {staffGyms.length > 1 && <label className="gym-picker">{t("Centro de entrenamiento")}
           <select value={gym._id} onChange={changeGym}>
             {staffGyms.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
           </select>
@@ -1737,7 +1732,7 @@ export default function App({ section: initialSection = '' }) {
         <div className="heading">
           <PageTitle gym={gym} eyebrow={gym.name + ' · ' + t(user.role)}>{t("Socios")}</PageTitle>
           <div className="actions">
-            {dashboard.customerGyms.length > 0 && <a className="nav-link" href="/mis-gimnasios">{t("Mis gimnasios")}</a>}
+            {dashboard.customerGyms.length > 0 && <a className="nav-link" href={myCentersUrl}>{t("Mis centros de entrenamiento")}</a>}
             <a className="plan-contact-link" href={gymUrl(gym._id) + '/plantillas'}>{t("Plantillas de rutinas")}</a>
             <button onClick={openClientEditor}>{t("Vincular cliente")}</button>
           </div>

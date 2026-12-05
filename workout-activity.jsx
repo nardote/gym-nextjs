@@ -56,7 +56,7 @@ export default function WorkoutActivity({
     </div>
     <div className="workout-activity-footer">
       <p role="status">{selected ?? (activity.length ? t("Elegí un día marcado para ver el detalle.")
-        : embedded ? t("No hay rutinas registradas con estos filtros.") : t("Todavía no completaste rutinas en este gimnasio."))}</p>
+        : embedded ? t("No hay rutinas registradas con estos filtros.") : t("Todavía no completaste rutinas en este centro de entrenamiento."))}</p>
       <div className="workout-activity-legend" aria-label={t("Intensidad de actividad, de menos a más")}>
         {t("Menos") + ' '} <span className="workout-activity-cell" aria-hidden="true" />
         {[1, 2, 3].map(level => <span key={level} className="workout-activity-cell" data-level={level} aria-hidden="true" />)} {' ' + t("Más")}

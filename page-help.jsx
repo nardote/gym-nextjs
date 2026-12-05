@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { driver } from 'driver.js'
 import { useLanguage } from './language.jsx'
+import { myCentersSection, myCentersUrl } from './center-routes.js'
 
 const workout = [
   ['.workout-weeks', 'Semanas', 'Elegí la semana o agregá una nueva. También podés copiar la semana seleccionada.', 'Weeks', 'Select, add or duplicate a week.'],
@@ -14,33 +15,33 @@ const coverage = [
 
 const tours = {
   home: [
-    ['.home-actions', 'Empezá gratis', 'Creá la cuenta de tu gimnasio o consultá las funciones de Gimancio.', 'Get started', 'Create your gym account or explore Gimancio features.'],
-    ['.home-login', 'Iniciar sesión', 'Entrá a tu cuenta para acceder a tu gimnasio.', 'Sign in', 'Sign in to access your gym.'],
+    ['.home-actions', 'Empezá gratis', 'Creá la cuenta de tu centro de entrenamiento o consultá las funciones de Gimancio.', 'Get started', 'Create your training center account or explore Gimancio features.'],
+    ['.home-login', 'Iniciar sesión', 'Entrá a tu cuenta para acceder a tu centro de entrenamiento.', 'Sign in', 'Sign in to access your training center.'],
     ['#plan', 'Plan gratuito', 'Revisá qué incluye el plan para empezar.', 'Free plan', 'See what is included in the plan to get started.']
   ],
   'verificar-correo': [
     ['.verify-email-button', 'Verificar correo', 'Confirmá el correo de tu cuenta con este botón.', 'Verify email', 'Use this button to confirm your account email.']
   ],
   management: [
-    ['.gym-picker', 'Gimnasio', 'Cambiá el gimnasio que estás gestionando.', 'Gym', 'Switch the gym you are managing.'],
+    ['.training center-picker', 'Centro de entrenamiento', 'Cambiá el centro de entrenamiento que estás gestionando.', 'Training center', 'Switch the training center you are managing.'],
     ['.filters input[type="search"]', 'Buscar socios', 'Escribí al menos dos caracteres del nombre o correo para encontrar un socio.', 'Search members', 'Enter at least two characters of a name or email to find a member.'],
     ['.filters select', 'Estado', 'Filtrá los resultados según la vigencia de los pagos.', 'Status', 'Filter the results by payment status.'],
-    ['main .heading .actions > button', 'Vincular cliente', 'Agregá un socio a este gimnasio por correo electrónico.', 'Link client', 'Add a member to this gym by email.'],
+    ['main .heading .actions > button', 'Vincular cliente', 'Agregá un socio a este centro de entrenamiento por correo electrónico.', 'Link client', 'Add a member to this training center by email.'],
     ['main a[href$="/plantillas"]', 'Plantillas de rutinas', 'Creá rutinas reutilizables para asignarlas a tus socios.', 'Workout templates', 'Create reusable routines to assign to members.'],
-    ['main .heading a[href="/mis-gimnasios"]', 'Mis gimnasios', 'Consultá tus pagos y rutinas en los gimnasios a los que estás vinculado como socio.', 'My gyms', 'Review your payments and workouts at the gyms where you are a member.'],
+    [`main .heading a[href="${myCentersUrl}"]`, 'Mis centros de entrenamiento', 'Consultá tus pagos y rutinas en los centros de entrenamiento a los que estás vinculado como socio.', 'My training centers', 'Review your payments and workouts at the training centers where you are a member.'],
     ['main .member-capacity', 'Cupo de socios', 'Compará la cantidad de socios vinculados con el límite del plan y revisá cómo recuperar el acceso a la gestión.', 'Member capacity', 'Compare your member count with the plan limit and see how to restore access to gym management.']
   ],
   configuracion: [
-    ['main a[href$="/configuracion/actividad"]', 'Actividad', 'Abrí el registro de eventos del gimnasio.', 'Activity', 'Open the gym event log.'],
+    ['main a[href$="/configuracion/actividad"]', 'Actividad', 'Abrí el registro de eventos del centro de entrenamiento.', 'Activity', 'Open the training center event log.'],
     ['.settings-grid .member-capacity', 'Cantidad de socios', 'Consultá cuántos socios están vinculados y el límite de tu plan.', 'Member count', 'See how many members are linked and what your plan allows.'],
-    ['.settings-grid .settings-card:not(.member-capacity)', 'Datos del gimnasio', 'Cambiá el nombre, la moneda, la dirección y el logo del gimnasio.', 'Gym details', 'Change the gym name, currency, address and logo.'],
+    ['.settings-grid .settings-card:not(.member-capacity)', 'Datos del centro de entrenamiento', 'Cambiá el nombre, la moneda, la dirección y el logo del centro de entrenamiento.', 'Training center details', 'Change the training center name, currency, address and logo.'],
     ['#opciones-de-pago', 'Opciones de pago', 'Administrá membresías, actividades y sus agendas. Las opciones desactivadas aparecen en Archivados.', 'Payment options', 'Manage memberships, activities and schedules. Disabled options are listed under Archived.'],
     ['.operator-settings', 'Operadores', 'Revisá quiénes tienen acceso como operadores y agregá nuevos.', 'Operators', 'See who has operator access and add new operators.']
   ],
   'configuracion/actividad': [
     ['.stats-filters', 'Filtros de actividad', 'Elegí las fechas y el tipo de actividad para filtrar el gráfico y el registro a la vez.', 'Activity filters', 'Choose dates and an activity type to filter both the chart and the log.'],
     ['.stats-chart-container', 'Actividad por fecha', 'Cada barra corresponde a una fecha del rango. Seleccionala para ver los eventos de ese día. Tocala de nuevo para quitar ese filtro.', 'Activity by date', 'Each bar represents a date in the range. Select it to view that date’s events. Select it again to clear the filter.'],
-    ['.activity-card', 'Registro del gimnasio', 'Los eventos aparecen del más reciente al más antiguo.', 'Gym log', 'Events are listed from newest to oldest.']
+    ['.activity-card', 'Registro del centro de entrenamiento', 'Los eventos aparecen del más reciente al más antiguo.', 'Training center log', 'Events are listed from newest to oldest.']
   ],
   'configuracion/editar-pago': coverage,
   'configuracion/clases': coverage.slice(1),
@@ -49,14 +50,14 @@ const tours = {
     ['.profile-fields', 'Datos personales', 'Actualizá tu nombre, teléfono e idioma. Guardá para aplicar los cambios.', 'Personal details', 'Update your name, phone and language. Save to apply your changes.'],
     ['main a[href="/actividad"]', 'Actividad', 'Consultá tus pagos y el historial de tus rutinas.', 'Activity', 'Review your payments and workout history.']
   ],
-  'mis-gimnasios': [
-    ['.customer-gyms', 'Mis gimnasios', 'Elegí un gimnasio para ver tus pagos, su vigencia y el plan de entrenamiento.', 'My gyms', 'Choose a gym to see your payments, their status and your training plan.'],
-    ['.customer-empty', 'Gimnasios vinculados', 'Tu gimnasio puede vincularte con el correo de tu cuenta.', 'Linked gyms', 'Your gym can link you using your account email.']
+  [myCentersSection]: [
+    ['.customer-training centers', 'Mis centros de entrenamiento', 'Elegí un centro de entrenamiento para ver tus pagos, su vigencia y el plan de entrenamiento.', 'My training centers', 'Choose a training center to see your payments, their status and your training plan.'],
+    ['.customer-empty', 'Centros de entrenamiento vinculados', 'Tu centro de entrenamiento puede vincularte con el correo de tu cuenta.', 'Linked training centers', 'Your training center can link you using your account email.']
   ],
   'customer-detail': [
     ['main .heading .actions', 'Tu rutina', 'Consultá tu plan o iniciá la rutina del día, ejercicio por ejercicio.', 'Your routine', 'View your plan or start today’s routine, one exercise at a time.'],
-    ['main a[href$="/reservar"]', 'Reservar lugar', 'Consultá la agenda de clases del gimnasio.', 'Reserve a spot', 'Browse the gym’s class schedule.'],
-    ['.workout-activity', 'Calendario de entrenamiento', 'Revisá qué días registraste actividad en este gimnasio.', 'Training calendar', 'See which days you logged activity at this gym.'],
+    ['main a[href$="/reservar"]', 'Reservar lugar', 'Consultá la agenda de clases del centro de entrenamiento.', 'Reserve a spot', 'Browse the training center’s class schedule.'],
+    ['.workout-activity', 'Calendario de entrenamiento', 'Revisá qué días registraste actividad en este centro de entrenamiento.', 'Training calendar', 'See which days you logged activity at this training center.'],
     ['.customer-payment-grid', 'Tus pagos', 'Consultá qué membresías y actividades tenés pagadas y cuándo vencen.', 'Your payments', 'See which memberships and activities you paid for and when they expire.']
   ],
   reservar: [
@@ -100,7 +101,7 @@ const tours = {
 }
 
 const navigation = [
-  ['header a[href$="/configuracion"]', 'Configuración', 'Administrá los datos del gimnasio, las opciones de pago y los operadores.', 'Settings', 'Manage gym details, payment options and operators.'],
+  ['header a[href$="/configuracion"]', 'Configuración', 'Administrá los datos del centro de entrenamiento, las opciones de pago y los operadores.', 'Settings', 'Manage training center details, payment options and operators.'],
   ['header a[href$="/estadisticas"]', 'Estadísticas', 'Consultá la recaudación, actividad, altas y vencimientos.', 'Statistics', 'Review revenue, activity, registrations and expirations.'],
   ['header a[href="/perfil"]', 'Mi perfil', 'Abrí tu perfil para actualizar tus datos personales.', 'My profile', 'Open your profile to update your personal details.']
 ]

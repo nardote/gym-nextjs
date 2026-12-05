@@ -5,6 +5,7 @@ import { useLanguage } from './language.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useToast } from './toast.jsx'
 import Workout from './workout.jsx'
+import { gymUrl } from './center-routes.js'
 
 function DeleteTemplateDialog({ template, onCancel, onDelete }) {
   const { t } = useLanguage()
@@ -74,12 +75,12 @@ export default function WorkoutTemplates({ gym, api }) {
   return <section>
     {selected
       ? <button type="button" className="secondary customer-back" onClick={() => setSelected(null)}>{t("← Volver a plantillas")}</button>
-      : <a className="nav-link customer-back" href={'/gimnasios/' + gymId}>{t("← Volver al panel")}</a>}
+      : <a className="nav-link customer-back" href={gymUrl(gymId)}>{t("← Volver al panel")}</a>}
     <div className="heading"><PageTitle gym={gym} eyebrow={gym.name}>{t("Plantillas de rutinas")}</PageTitle></div>
     {selected ? <Workout key={selected._id} gymId={gymId} template={selected} staff api={api} /> :
       <div className="workout-template-library">
         <div className="actions">
-          <a className="plan-contact-link" href={'/gimnasios/' + gymId + '/plantillas/nueva'}>{t("Crear plantilla")}</a>
+          <a className="plan-contact-link" href={gymUrl(gymId) + '/plantillas/nueva'}>{t("Crear plantilla")}</a>
         </div>
         {error && <p role="alert">{t(error)}</p>}
         {loading && <LoadingStatus>{t("Cargando plantillas…")}</LoadingStatus>}
@@ -123,7 +124,7 @@ export function NewWorkoutTemplate({ gym, api }) {
   }
 
   return <section>
-    <a className="nav-link customer-back" href={'/gimnasios/' + gymId + '/plantillas'}>{t("← Volver a plantillas")}</a>
+    <a className="nav-link customer-back" href={gymUrl(gymId) + '/plantillas'}>{t("← Volver a plantillas")}</a>
     <div className="heading"><PageTitle gym={gym} eyebrow={gym.name}>{t("Crear plantilla")}</PageTitle></div>
     {template
       ? <Workout gymId={gymId} template={template} staff api={api} />

@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import App from '../app.jsx'
+import { centerSignupSection, myCentersSection } from '../center-routes.js'
 
 export default function AccountPage(props) {
   return <>
@@ -10,7 +11,7 @@ export default function AccountPage(props) {
 
 export function getStaticPaths() {
   return {
-    paths: ['login', 'crear-cuenta-gimnasio', 'crear-cuenta-socio', 'panel', 'perfil', 'configuracion', 'mis-gimnasios', 'actividad', 'editar-plan', 'registrar-pago', 'historial-pagos']
+    paths: ['login', centerSignupSection, 'crear-cuenta-socio', 'panel', 'perfil', 'configuracion', myCentersSection, 'actividad', 'editar-plan', 'registrar-pago', 'historial-pagos']
       .map(section => ({ params: { section } })),
     fallback: false
   }

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import english from './translations-en.js'
+import { translate } from './translate.js'
 
 const LanguageContext = createContext(null)
 const storageKey = 'gimancio-language'
@@ -18,7 +18,7 @@ export function LanguageProvider({ children }) {
   const value = useMemo(() => ({
     language,
     locale: language === 'en' ? 'en-US' : 'es-AR',
-    t: text => language === 'en' && Object.hasOwn(english, text) ? english[text] : text,
+    t: text => translate(text, language),
     changeLanguage(next) {
       const selected = next === 'en' ? 'en' : 'es'
       localStorage.setItem(storageKey, selected)

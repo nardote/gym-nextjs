@@ -410,7 +410,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
           })
           : <ol className="workout-list">{exercises.map(exercise => <ExerciseSummary key={exercise.rowId} exercise={exercise} />)}</ol>)
       : <p>{guided ? (scheduled ? t("Hoy no tenés ejercicios programados.") : t("No hay ejercicios asignados para esta semana."))
-        : weekId ? t("Esta semana todavía no tiene ejercicios.") : t("Todavía no tenés un plan en este gimnasio.")}</p>)}
+        : weekId ? t("Esta semana todavía no tiene ejercicios.") : t("Todavía no tenés un plan en este centro de entrenamiento.")}</p>)}
     {staff ? loaded && weekId && <ValidatedForm onSubmit={save}>
       <div className="card">
         <WorkoutDayPicker label={t("Días para todos los ejercicios")} days={sharedDays}

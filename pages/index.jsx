@@ -3,24 +3,24 @@ import BrandMark from '../brand-mark.jsx'
 import Head from 'next/head'
 import { useLanguage } from '../language.jsx'
 import { getHomeUrl } from '../site-url.js'
+import { centerSignupUrl } from '../center-routes.js'
 
-const title = 'Gimancio | Software para gimnasios y entrenadores personales'
-const description = 'Gestioná socios, clientes, pagos y rutinas con Gimancio, el software para gimnasios y entrenadores personales. Empezá gratis con hasta 20 socios o clientes.'
+const title = 'Gimancio | Software para centros de entrenamiento y entrenadores personales'
+const description = 'Gestioná socios, clientes, pagos y rutinas con Gimancio, el software para centros de entrenamiento y entrenadores personales. Empezá gratis con hasta 20 socios o clientes.'
 const imagePath = '/home/gestion-gimnasio.webp'
 const imageAlt = 'Ilustración de una administradora consultando la agenda y la lista de socios'
 
 const questions = [
-  ['¿Qué es Gimancio?', 'Gimancio es una aplicación web de gestión para gimnasios y entrenadores personales. Permite organizar socios o clientes, consultar vencimientos, registrar pagos y asignar rutinas de entrenamiento.'],
+  ['¿Qué es Gimancio?', 'Gimancio es una aplicación web de gestión para centros de entrenamiento y entrenadores personales. Permite organizar socios o clientes, consultar vencimientos, registrar pagos y asignar rutinas de entrenamiento.'],
   ['¿Puedo usar Gimancio si soy entrenador personal independiente?', 'Sí. Podés gestionar tus clientes y sus pagos, y asignar un plan semanal a cada persona. Tus clientes pueden abrir su rutina desde el celular.'],
   ['¿Cuánto cuesta empezar con Gimancio?', 'El plan gratuito admite hasta 20 socios o clientes. Podés ampliar el cupo a medida que crezca tu negocio.'],
-  ['¿Cómo se registran los pagos?', 'El gimnasio o entrenador registra los pagos y puede consultar el historial y los vencimientos de cada cliente.']
+  ['¿Cómo se registran los pagos?', 'El centro de entrenamiento o el entrenador registra los pagos y puede consultar el historial y los vencimientos de cada cliente.']
 ]
 
 export function getStaticProps() {
   return { props: { homeUrl: getHomeUrl() } }
 }
 
-const signupUrl = '/crear-cuenta-gimnasio'
 const features = [
   ['Clientes y vencimientos', 'Consultá qué membresías o servicios están vigentes o por vencer para cada persona.', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m8-8a4 4 0 0 1 0 8'],
   ['Pagos y membresías', 'Registrá pagos y consultá el historial de cada socio o cliente.', 'M3 5h18v14H3zM3 10h18M7 15h4'],
@@ -38,7 +38,7 @@ export default function Home({ homeUrl }) {
     description: t(description),
     applicationCategory: 'BusinessApplication',
     inLanguage: language === 'en' ? 'en' : 'es-AR',
-    audience: { '@type': 'Audience', audienceType: t('Gimnasios y entrenadores personales') },
+    audience: { '@type': 'Audience', audienceType: t('Centros de entrenamiento y entrenadores personales') },
     ...(homeUrl && { url: homeUrl, image: previewImage })
   }
 
@@ -79,11 +79,11 @@ export default function Home({ homeUrl }) {
     <main className="home-shell">
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-intro">
-          <p className="home-kicker">{t('Para gimnasios y entrenadores personales')}</p>
+          <p className="home-kicker">{t('Para centros de entrenamiento y entrenadores personales')}</p>
           <h1 id="home-title">{t('Organizá')} <span>{t('tus entrenamientos.')}</span></h1>
           <p className="home-lead">{t('Gestioná tus socios o clientes, registrá pagos y asigná rutinas desde un solo lugar.')}</p>
           <div className="home-actions">
-            <a className="home-button" href={signupUrl}>{t('Empezá gratis')}</a>
+            <a className="home-button" href={centerSignupUrl}>{t('Empezá gratis')}</a>
             <a className="home-secondary" href="#funciones">{t('Ver funciones')}</a>
           </div>
           <p className="home-note">{t('Gratis para hasta 20 socios o clientes.')}</p>
@@ -124,7 +124,7 @@ export default function Home({ homeUrl }) {
         <div>
           <h2 id="home-offer-title">{t('Empezá con tus primeros clientes.')}</h2>
           <p>{t('Usá Gimancio gratis con hasta 20 socios o clientes y ampliá el cupo cuando lo necesites.')}</p>
-          <a className="home-button" href={signupUrl}>{t('Empezá gratis')}</a>
+          <a className="home-button" href={centerSignupUrl}>{t('Empezá gratis')}</a>
         </div>
         <img className="home-offer-image" src="/home/crecimiento-negocio.webp" alt=""
           width="720" height="480" loading="lazy" />

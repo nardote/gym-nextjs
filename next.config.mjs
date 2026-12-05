@@ -1,3 +1,5 @@
+import { centerRedirects, centersSection, myCentersSection } from './center-routes.js'
+
 /** @type {import('next').NextConfig} */
 const config = {
   poweredByHeader: false,
@@ -14,13 +16,13 @@ const config = {
     ]
   },
   async redirects() {
-    return [{ source: '/crear-cuenta-cliente', destination: '/crear-cuenta-socio', permanent: true }]
+    return [...centerRedirects(), { source: '/crear-cuenta-cliente', destination: '/crear-cuenta-socio', permanent: true }]
   },
   async rewrites() {
     return {
       fallback: [
-        { source: '/gimnasios/:gymId/:path*', destination: '/panel' },
-        { source: '/mis-gimnasios/:gymId/:path*', destination: '/panel' },
+        { source: '/' + centersSection + '/:path*', destination: '/panel' },
+        { source: '/' + myCentersSection + '/:gymId/:path*', destination: '/panel' },
         { source: '/acceso/google/:status', destination: '/panel' }
       ]
     }
