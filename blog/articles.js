@@ -5,7 +5,7 @@ export const articles = [
     slug: 'series-semanales-hipertrofia',
     title: 'Cuántas series semanales programar para ganar músculo',
     category: 'Fuerza e hipertrofia',
-    image: { src: '/blog/series-semanales-hipertrofia.webp', alt: 'Atleta haciendo press con mancuernas mientras su entrenadora registra las series.' },
+    image: { src: '/blog/series-semanales-hipertrofia.webp', alt: 'Atleta haciendo press inclinado con mancuernas mientras su entrenador registra las series.' },
     summary: 'Usá el volumen semanal para ajustar una rutina según el progreso y la recuperación de cada socio.',
     evidence: [
       'El metaanálisis de Schoenfeld y colegas encontró una relación positiva entre las series semanales y el crecimiento muscular promedio dentro de los rangos estudiados. Las comparaciones incluyeron programas con diferentes ejercicios, poblaciones y volúmenes.',
