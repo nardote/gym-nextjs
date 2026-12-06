@@ -106,7 +106,7 @@ function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, on
       const firstInvalid = Array.from(event.target.form.elements).find(control => control.willValidate && !control.validity.valid)
       if (firstInvalid === event.target) flushSync(onOpen)
     }}>
-    <div className="workout-exercise-header">
+    <div className="workout-exercise-header" hidden={expanded}>
       <button className="secondary workout-exercise-toggle" type="button" aria-expanded={expanded}
         aria-controls={panelId} onClick={onOpen}>
         {exercise.name?.trim() || `${t("Ejercicio")} ${index + 1}`}

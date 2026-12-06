@@ -319,7 +319,7 @@ dialog .actions { justify-content: flex-end; }
 .workout-dialog .actions { margin-top: .5rem; }
 .workout-schedule-alert { padding: .75rem 1rem; border-radius: 8px; background: #fff4d9; color: #694600; }
 .workout-fields { min-inline-size: 0; display: grid; gap: .75rem; border: 1px solid var(--line); border-radius: 10px; padding: .875rem; }
-.workout-exercise-header { display: flex; align-items: center; gap: .5rem; }
+.workout-exercise-header:not([hidden]) { display: flex; align-items: center; gap: .5rem; }
 .workout-exercise-toggle { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }
 .workout-exercise-actions { display: flex; justify-content: flex-end; gap: .5rem; }
 .workout-exercise-actions > button, .workout-remove-exercise { display: grid; place-items: center; width: 44px; padding: 0; }
