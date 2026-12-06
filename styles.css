@@ -299,6 +299,7 @@ dialog .actions { justify-content: flex-end; }
   font-weight: 650;
   text-decoration: none;
 }
+button.nav-link { background: transparent; border: 0; }
 .nav-link:hover { background: var(--soft); text-decoration: underline; }
 .settings-grid { display: grid; gap: 1rem; }
 .settings-card h2 { font-size: 1.125rem; margin: 0; }
@@ -387,7 +388,7 @@ dialog .actions { justify-content: flex-end; }
   height: auto;
   margin-inline: auto;
 }
-.workout-page { max-width: 820px; margin-inline: auto; }
+.workout-page { max-width: 820px; }
 .workout-page .workout-fields { padding: clamp(.875rem, 2.5vw, 1.25rem); }
 .workout-page form > .actions:last-child { justify-content: flex-end; border-top: 1px solid var(--line-soft); padding-top: 1rem; }
 .workout-page .workout-sources { justify-content: flex-start; }
@@ -483,7 +484,7 @@ dialog .actions { justify-content: flex-end; }
 }
 .client-sheet-content { min-width: 0; }
 .client-menu a[aria-current] { background: var(--soft); color: var(--accent-dark); }
-.client-sheet-content .client-action-page, .client-sheet-content .workout-page { margin-inline: 0; }
+.client-sheet-content .client-action-page { margin-inline: 0; }
 .client-sheet-content h2 { margin-bottom: .8rem; }
 .workout-weeks { display: grid; gap: .625rem; margin-bottom: 1rem; }
 .workout-week-controls { display: flex; align-items: flex-end; gap: .5rem; }

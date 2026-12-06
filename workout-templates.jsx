@@ -74,7 +74,7 @@ export default function WorkoutTemplates({ gym, api }) {
 
   return <section>
     {selected
-      ? <button type="button" className="secondary customer-back" onClick={() => setSelected(null)}>{t("← Volver a plantillas")}</button>
+      ? <button type="button" className="nav-link customer-back" onClick={() => setSelected(null)}>{t("← Volver a plantillas")}</button>
       : <a className="nav-link customer-back" href={gymUrl(gymId)}>{t("← Volver al panel")}</a>}
     <div className="heading"><PageTitle gym={gym} eyebrow={gym.name}>{t("Plantillas de rutinas")}</PageTitle></div>
     {selected ? <Workout key={selected._id} gymId={gymId} template={selected} staff api={api} /> :
