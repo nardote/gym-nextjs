@@ -3,6 +3,7 @@ import { PageTitle } from './brand-mark.jsx'
 import { showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useToast } from './toast.jsx'
 import { useLanguage } from './language.jsx'
+import { flushSync } from 'react-dom'
 import { useEffect, useId, useRef, useState } from 'react'
 const searchText = value => value.toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '')
 function localizedCatalog(records) {
@@ -87,8 +88,9 @@ function WorkoutDayPicker({ label, days, onChange, disabled, children, name }) {
   </fieldset>
 }
 
-function ExerciseFields({ exercise, index, total, onChange, onMove, onRemove }) {
+function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, onMove, onRemove }) {
   const { t } = useLanguage()
+  const panelId = useId()
   const maxReps = exercise.reps === 'max'
   const removeLabel = `${t("Quitar ejercicio")} ${index + 1}`
   const values = instructionTexts(exercise)
@@ -98,37 +100,49 @@ function ExerciseFields({ exercise, index, total, onChange, onMove, onRemove }) 
     value: exercise[name] ?? '',
     onChange: event => onChange(name, event.target.value)
   })
-  return <fieldset className="workout-fields">
-    <legend>{t("Ejercicio") + ' '} {index + 1}</legend>
-    <ExercisePreview key={exercise.imageUrl} name={exercise.name} imageUrl={exercise.imageUrl} />
-    <label>{t("Nombre")}<input {...field('name')} maxLength={120} required /></label>
-    <WorkoutDayPicker name={`exercise-${index}-days`} label={t("Días de entrenamiento")} days={exerciseDays(exercise)} onChange={days => onChange('days', days)} />
-    <div className="workout-numbers">
-      <label>{t("Series")}<input {...field('sets')} type="number" min="1" max="100" required /></label>
-      <div className="workout-repetitions">
-        <label>{t("Repeticiones por serie")}<input {...field('reps')} value={maxReps ? '' : exercise.reps ?? ''}
-          type="number" min="1" max="1000" disabled={maxReps} required={!maxReps} /></label>
-        <label className="workout-repetitions-option">
-          <input type="checkbox" checked={maxReps}
-            onChange={event => onChange('reps', event.target.checked ? 'max' : '')} />
-          {t("Máximas repeticiones")}
-        </label>
+  return <div className="workout-fields" data-exercise-row={exercise.rowId}
+    onInvalidCapture={event => {
+      if (expanded) return
+      const firstInvalid = Array.from(event.target.form.elements).find(control => control.willValidate && !control.validity.valid)
+      if (firstInvalid === event.target) flushSync(onOpen)
+    }}>
+    <div className="workout-exercise-header">
+      <button className="secondary workout-exercise-toggle" type="button" aria-expanded={expanded}
+        aria-controls={panelId} onClick={onOpen}>
+        {exercise.name?.trim() || `${t("Ejercicio")} ${index + 1}`}
+      </button>
+      <div className="workout-exercise-actions">
+        <button className="secondary" type="button" disabled={index === 0} onClick={() => onMove(-1)}
+          aria-label={`${t("Subir ejercicio")} ${index + 1}`} title={t("Subir ejercicio")}>↑</button>
+        <button className="secondary" type="button" disabled={index === total - 1} onClick={() => onMove(1)}
+          aria-label={`${t("Bajar ejercicio")} ${index + 1}`} title={t("Bajar ejercicio")}>↓</button>
       </div>
-      <label>{t("Peso (kg)")}<input {...field('weight')} inputMode="decimal" placeholder="0" maxLength={7}
-        pattern="[0-9]{1,4}([,.][0-9]{1,2})?" required /></label>
-      <label>{t("Tiempo (segundos)")}<input {...field('durationSeconds')} type="number" min="1" max={Number.MAX_SAFE_INTEGER} /></label>
     </div>
-    <div className="exercise-instructions">
-      <label>{t("Indicaciones")}<textarea name={`exercise-${index}-instructions`} value={values[language] ?? ''} lang={language}
-        onChange={event => onChange('instructions', { ...exercise.instructions, [language]: event.target.value })}
-        maxLength={300} rows={3} /></label>
-    </div>
-    <div className="workout-exercise-actions">
-      <button className="secondary" type="button" disabled={index === 0} onClick={() => onMove(-1)}
-        aria-label={`${t("Subir ejercicio")} ${index + 1}`} title={t("Subir ejercicio")}>↑</button>
-      <button className="secondary" type="button" disabled={index === total - 1} onClick={() => onMove(1)}
-        aria-label={`${t("Bajar ejercicio")} ${index + 1}`} title={t("Bajar ejercicio")}>↓</button>
-      <button className="secondary" type="button" onClick={onRemove}
+    <div id={panelId} className="workout-exercise-panel" hidden={!expanded}>
+      <ExercisePreview key={exercise.imageUrl} name={exercise.name} imageUrl={exercise.imageUrl} />
+      <label>{t("Nombre")}<input {...field('name')} maxLength={120} required /></label>
+      <WorkoutDayPicker name={`exercise-${index}-days`} label={t("Días de entrenamiento")} days={exerciseDays(exercise)} onChange={days => onChange('days', days)} />
+      <div className="workout-numbers">
+        <label>{t("Series")}<input {...field('sets')} type="number" min="1" max="100" required /></label>
+        <div className="workout-repetitions">
+          <label>{t("Repeticiones por serie")}<input {...field('reps')} value={maxReps ? '' : exercise.reps ?? ''}
+            type="number" min="1" max="1000" disabled={maxReps} required={!maxReps} /></label>
+          <label className="workout-repetitions-option">
+            <input type="checkbox" checked={maxReps}
+              onChange={event => onChange('reps', event.target.checked ? 'max' : '')} />
+            {t("Máximas repeticiones")}
+          </label>
+        </div>
+        <label>{t("Peso (kg)")}<input {...field('weight')} inputMode="decimal" placeholder="0" maxLength={7}
+          pattern="[0-9]{1,4}([,.][0-9]{1,2})?" required /></label>
+        <label>{t("Tiempo (segundos)")}<input {...field('durationSeconds')} type="number" min="1" max={Number.MAX_SAFE_INTEGER} /></label>
+      </div>
+      <div className="exercise-instructions">
+        <label>{t("Indicaciones")}<textarea name={`exercise-${index}-instructions`} value={values[language] ?? ''} lang={language}
+          onChange={event => onChange('instructions', { ...exercise.instructions, [language]: event.target.value })}
+          maxLength={300} rows={3} /></label>
+      </div>
+      <button className="secondary workout-remove-exercise" type="button" onClick={onRemove}
         aria-label={removeLabel} title={removeLabel}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
           strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -136,7 +150,7 @@ function ExerciseFields({ exercise, index, total, onChange, onMove, onRemove }) 
         </svg>
       </button>
     </div>
-  </fieldset>
+  </div>
 }
 
 function GuidedWorkout({ exercises, onFinish }) {
@@ -201,6 +215,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   const dialog = useRef(null)
   const nextId = useRef(0)
   const [exercises, setExercises] = useState([])
+  const [openExerciseId, setOpenExerciseId] = useState(null)
   const [sharedDays, setSharedDays] = useState([])
   const [catalog, setCatalog] = useState([])
   const [catalogStatus, setCatalogStatus] = useState('')
@@ -233,6 +248,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   const firstResult = page * pageSize
   const visibleMatches = matches.slice(firstResult, firstResult + pageSize)
   function loadExercises(rows) {
+    setOpenExerciseId(null)
     setExercises(rows.map(exercise => ({ ...exercise, rowId: nextId.current++ })))
   }
 
@@ -301,6 +317,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   function add(exercise) {
     const row = { ...blank, ...exercise, days: sharedDays, rowId: nextId.current++ }
     changeExercises(rows => [...rows, row])
+    setOpenExerciseId(row.rowId)
   }
 
   function moveExercise(rowId, direction) {
@@ -328,6 +345,8 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
       updatePlan(plan, weekId)
       showToast("Semana guardada.")
     } catch (error) {
+      const row = error.field && form.elements.namedItem(error.field)?.closest('[data-exercise-row]')
+      if (row) flushSync(() => setOpenExerciseId(Number(row.dataset.exerciseRow)))
       if (!showFieldError(form, error, t)) setError(error.message)
     } finally {
       setSaving(false)
@@ -457,6 +476,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
         </WorkoutDayPicker>
       </div>}
       {exercises.map((exercise, index) => <ExerciseFields key={exercise.rowId} exercise={exercise} index={index} total={exercises.length}
+        expanded={openExerciseId === exercise.rowId} onOpen={() => setOpenExerciseId(exercise.rowId)}
         onMove={direction => moveExercise(exercise.rowId, direction)}
         onChange={(name, value) => changeExercises(rows => rows.map(row => row.rowId === exercise.rowId ? { ...row, [name]: value } : row))}
         onRemove={() => changeExercises(rows => rows.filter(row => row.rowId !== exercise.rowId))} />)}

@@ -319,9 +319,12 @@ dialog .actions { justify-content: flex-end; }
 .workout-dialog .actions { margin-top: .5rem; }
 .workout-schedule-alert { padding: .75rem 1rem; border-radius: 8px; background: #fff4d9; color: #694600; }
 .workout-fields { min-inline-size: 0; display: grid; gap: .75rem; border: 1px solid var(--line); border-radius: 10px; padding: .875rem; }
-.workout-fields legend { font-weight: 650; padding-inline: .25rem; }
+.workout-exercise-header { display: flex; align-items: center; gap: .5rem; }
+.workout-exercise-toggle { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }
 .workout-exercise-actions { display: flex; justify-content: flex-end; gap: .5rem; }
-.workout-exercise-actions > button { display: grid; place-items: center; width: 44px; padding: 0; }
+.workout-exercise-actions > button, .workout-remove-exercise { display: grid; place-items: center; width: 44px; padding: 0; }
+.workout-exercise-panel:not([hidden]) { display: grid; gap: .75rem; }
+.workout-remove-exercise { justify-self: end; }
 .workout-days { display: grid; gap: .5rem; min-inline-size: 0; border: 0; padding: 0; margin: 0; }
 .workout-days > legend { padding: 0; margin-bottom: .5rem; }
 .workout-day-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
