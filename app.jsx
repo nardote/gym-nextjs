@@ -105,6 +105,13 @@ async function api(path, data) {
   }
   const response = await fetch('/api/' + path, options)
   const result = await response.json().catch(() => null)
+  if (result?.sessionEnded) {
+    const { pathname, search, hash } = window.location
+    if (pathname !== '/login' && !signupKinds[readRoute().section]) {
+      const next = response.status === 401 ? loginReturnPath(pathname + search + hash) : null
+      window.location.replace(next ? '/login?' + new URLSearchParams({ next }) : '/login')
+    }
+  }
   if (!response.ok || result === null) {
     const message = result?.error ?? 'El servidor no devolvió una respuesta válida. Volvé a intentarlo.'
     throw Object.assign(new Error(message), {
@@ -1263,7 +1270,14 @@ export default function App({ section: initialSection = '' }) {
     try {
       const params = new URLSearchParams(window.location.search)
       const returningFromCheckout = params.has('preapproval_id') || params.get('upgrade') === '1' || /^1(?:\?|$)/.test(params.get('checkout') ?? '')
-      const result = await api(gymId ? 'dashboard/' + gymId + (returningFromCheckout ? '?checkout=1' : '') : 'dashboard')
+      const route = readRoute()
+      const query = new URLSearchParams()
+      if (returningFromCheckout) query.set('checkout', '1')
+      if (gymId && gymId === route.gymId) {
+        if (route.clientId) query.set('clientId', route.clientId)
+        if (route.coverageId) query.set('coverageId', route.coverageId)
+      }
+      const result = await api(gymId ? 'dashboard/' + gymId + (query.size ? '?' + query : '') : 'dashboard')
       changeLanguage(result.user.language)
       setPendingTermsVersion(null)
       if (readRoute().section === 'crear-cuenta-centro de entrenamiento' && params.get('google') === 'complete') {
@@ -1303,22 +1317,10 @@ export default function App({ section: initialSection = '' }) {
         setNotice('')
         return
       }
-      if (error.status === 403 && gymId) {
-        const fallback = await api('dashboard')
-        changeLanguage(fallback.user.language)
-        setPendingTermsVersion(null)
-        setDashboard({ ...fallback, gym: null })
-        return
-      }
       if (error.status !== 401) throw error
       setPendingTermsVersion(null)
       setDashboard(null)
-      const { pathname, search, hash } = window.location
-      if (signupKinds[readRoute().section]) return
-      if (pathname !== '/login') {
-        const next = loginReturnPath(pathname + search + hash)
-        window.location.replace(next ? '/login?' + new URLSearchParams({ next }) : '/login')
-      } else if (new URLSearchParams(search).get('registro') === '1') {
+      if (window.location.pathname === '/login' && new URLSearchParams(window.location.search).get('registro') === '1') {
         window.location.replace(centerSignupUrl)
       }
     }
