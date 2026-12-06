@@ -23,6 +23,7 @@ const tagManager = `
 export default function Document() {
   return <Html lang="es-AR">
     <Head>
+      <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
       <script dangerouslySetInnerHTML={{ __html: tagManager }} />
     </Head>
     <body>
