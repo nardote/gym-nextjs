@@ -167,3 +167,65 @@
       url('/home/preguntas-frecuentes.webp') center / cover no-repeat;
   }
 }
+
+.blog-intro { max-width: 48rem; margin-block: clamp(1rem, 5vw, 4rem) 2rem; }
+.blog-intro h1, .blog-article h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.02;
+  margin: 0;
+}
+.blog-intro > p, .blog-deck {
+  color: var(--home-muted);
+  font-size: clamp(1.06rem, 2vw, 1.25rem);
+  margin-block: 1rem 0;
+}
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.blog-card {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--home-line);
+  border-radius: 1rem;
+  background: var(--home-panel);
+}
+.blog-card img, .blog-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.blog-card-copy { padding: 1.25rem; }
+.blog-card-copy h2 { font-size: 1.5rem; letter-spacing: -.035em; line-height: 1.16; }
+.blog-card:hover h2 { text-decoration: underline; text-underline-offset: .16em; }
+.blog-card-copy > p:last-child { color: var(--home-muted); margin: .65rem 0 0; }
+.blog-article { max-width: 55rem; margin-inline: auto; }
+.public-blog .blog-back {
+  display: inline-block;
+  margin-bottom: 1.75rem;
+  color: var(--home-green);
+  font-weight: 650;
+}
+.blog-cover { margin-block: 1.75rem 2.5rem; border-radius: 1rem; }
+.blog-prose { max-width: 68ch; margin-inline: auto; line-height: 1.7; }
+.blog-prose h2 { margin-top: 2rem; font-size: clamp(1.35rem, 3vw, 1.85rem); letter-spacing: -.035em; }
+.blog-prose p { margin: .75rem 0; }
+.blog-source {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--home-line);
+  border-radius: .8rem;
+  background: var(--home-panel);
+  overflow-wrap: anywhere;
+}
+.blog-source h2 { margin: 0; }
+.public-blog .blog-source a { color: var(--home-green); text-decoration: underline; font-weight: 650; }

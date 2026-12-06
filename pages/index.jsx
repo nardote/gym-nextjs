@@ -69,6 +69,7 @@ export default function Home({ homeUrl }) {
         <nav aria-label={t('Navegación principal')}>
           <a href="#funciones">{t('Funciones')}</a>
           <a href="#plan">{t('Plan gratuito')}</a>
+          <a href="/blog">Blog</a>
         </nav>
         <div className="header-actions">
           <a className="home-login" href="/login">{t('Iniciar sesión')}</a>
@@ -132,6 +133,7 @@ export default function Home({ homeUrl }) {
     </main>
     <footer className="home-shell home-footer">
       <span>Gimancio</span>
+      <a href="/blog">Blog</a>
       <a href="/login">{t('Acceso a tu cuenta')}</a>
     </footer>
   </div>
