@@ -87,7 +87,7 @@ function WorkoutDayPicker({ label, days, onChange, disabled, children, name }) {
   </fieldset>
 }
 
-function ExerciseFields({ exercise, index, onChange, onRemove }) {
+function ExerciseFields({ exercise, index, total, onChange, onMove, onRemove }) {
   const { t } = useLanguage()
   const maxReps = exercise.reps === 'max'
   const removeLabel = `${t("Quitar ejercicio")} ${index + 1}`
@@ -123,13 +123,19 @@ function ExerciseFields({ exercise, index, onChange, onRemove }) {
         onChange={event => onChange('instructions', { ...exercise.instructions, [language]: event.target.value })}
         maxLength={300} rows={3} /></label>
     </div>
-    <button className="secondary workout-remove-exercise" type="button" onClick={onRemove}
-      aria-label={removeLabel} title={removeLabel}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
-        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
-      </svg>
-    </button>
+    <div className="workout-exercise-actions">
+      <button className="secondary" type="button" disabled={index === 0} onClick={() => onMove(-1)}
+        aria-label={`${t("Subir ejercicio")} ${index + 1}`} title={t("Subir ejercicio")}>↑</button>
+      <button className="secondary" type="button" disabled={index === total - 1} onClick={() => onMove(1)}
+        aria-label={`${t("Bajar ejercicio")} ${index + 1}`} title={t("Bajar ejercicio")}>↓</button>
+      <button className="secondary" type="button" onClick={onRemove}
+        aria-label={removeLabel} title={removeLabel}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
+        </svg>
+      </button>
+    </div>
   </fieldset>
 }
 
@@ -297,6 +303,18 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
     changeExercises(rows => [...rows, row])
   }
 
+  function moveExercise(rowId, direction) {
+    changeExercises(rows => {
+      const index = rows.findIndex(row => row.rowId === rowId)
+      const target = index + direction
+      if (index < 0 || target < 0 || target >= rows.length) return rows
+      const ordered = [...rows]
+      ordered[index] = rows[target]
+      ordered[target] = rows[index]
+      return ordered
+    })
+  }
+
   async function save(event) {
     event.preventDefault()
     const form = event.currentTarget
@@ -438,7 +456,8 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
           <small className="muted">{t("También podés ajustar los días de cada ejercicio por separado.")}</small>
         </WorkoutDayPicker>
       </div>}
-      {exercises.map((exercise, index) => <ExerciseFields key={exercise.rowId} exercise={exercise} index={index}
+      {exercises.map((exercise, index) => <ExerciseFields key={exercise.rowId} exercise={exercise} index={index} total={exercises.length}
+        onMove={direction => moveExercise(exercise.rowId, direction)}
         onChange={(name, value) => changeExercises(rows => rows.map(row => row.rowId === exercise.rowId ? { ...row, [name]: value } : row))}
         onRemove={() => changeExercises(rows => rows.filter(row => row.rowId !== exercise.rowId))} />)}
       <div className="actions workout-sources">

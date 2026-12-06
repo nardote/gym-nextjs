@@ -486,6 +486,8 @@ export default {
   "Tiempo (segundos)": "Time (seconds)",
   "Indicaciones": "Instructions",
   "Quitar ejercicio": "Remove exercise",
+  "Subir ejercicio": "Move exercise up",
+  "Bajar ejercicio": "Move exercise down",
   "¡Bien! Completaste el plan del día": "Well done! You finished today's workout",
   "de": "of",
   "Finalizar rutina": "Finish workout",
