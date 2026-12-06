@@ -1,6 +1,8 @@
 export default function BrandMark({ slogan }) {
   return <>
-    <span className="brand-mark"><img src="/logo-gimancio.png" alt="" /></span>
+    <span className="brand-mark"><img src="/home/logo-gimancio-52.webp"
+      srcSet="/home/logo-gimancio-104.webp 2x, /home/logo-gimancio-156.webp 3x"
+      width="52" height="52" alt="" /></span>
     <span className="brand-text">
       Gimancio
       <small>{slogan}</small>

@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { driver } from 'driver.js'
 import { useLanguage } from './language.jsx'
 import { myCentersSection, myCentersUrl } from './center-routes.js'
 
@@ -141,13 +140,31 @@ function WelcomeDialog({ english, onStart, onHideWelcome }) {
 export default function PageHelp({ page, includeHeader = false, welcomeUserId, onHideWelcome }) {
   const { language } = useLanguage()
   const tour = useRef(null)
-  useEffect(() => () => tour.current?.destroy(), [page])
+  const pendingTour = useRef(null)
+  useEffect(() => () => {
+    pendingTour.current = null
+    tour.current?.destroy()
+  }, [page])
 
   const english = language === 'en'
   const label = english ? 'Help for this page' : 'Ayuda de esta página'
 
-  function start() {
-    if (tour.current?.isActive()) return
+  async function start() {
+    if (pendingTour.current || tour.current?.isActive()) return
+    const loading = Promise.all([import('driver.js'), import('driver.js/dist/driver.css')])
+    pendingTour.current = loading
+    let driver
+    try {
+      const [module] = await loading
+      driver = module.driver
+    } catch (error) {
+      console.error('Could not load the guided tour', error)
+      return
+    } finally {
+      if (pendingTour.current === loading) pendingTour.current = null
+      else driver = undefined
+    }
+    if (!driver) return
     const pageSteps = tours[page] ?? []
     const availableSteps = includeHeader ? [...pageSteps, ...navigation] : pageSteps
     const steps = availableSteps.flatMap(([selector, title, description, englishTitle, englishDescription]) => {

@@ -9,6 +9,14 @@ const title = 'Gimancio | Software para centros de entrenamiento y entrenadores 
 const description = 'Gestioná socios, clientes, pagos y rutinas con Gimancio, el software para centros de entrenamiento y entrenadores personales. Empezá gratis con hasta 20 socios o clientes.'
 const imagePath = '/home/gestion-gimnasio.webp'
 const imageAlt = 'Ilustración de una administradora consultando la agenda y la lista de socios'
+const trainingImagePath = '/home/planificacion-rutinas.webp'
+const offerImagePath = '/home/crecimiento-negocio.webp'
+const mobileIllustrationSize = '(max-width: 760px) calc(100vw - max(2.5rem, 10vw))'
+
+function imageSrcSet(path, originalWidth, widths) {
+  return [...widths.map(width => `${path.slice(0, -5)}-${width}.webp ${width}w`),
+    `${path} ${originalWidth}w`].join(', ')
+}
 
 const questions = [
   ['¿Qué es Gimancio?', 'Gimancio es una aplicación web de gestión para centros de entrenamiento y entrenadores personales. Permite organizar socios o clientes, consultar vencimientos, registrar pagos y asignar rutinas de entrenamiento.'],
@@ -90,6 +98,8 @@ export default function Home({ homeUrl }) {
           <p className="home-note">{t('Gratis para hasta 20 socios o clientes.')}</p>
         </div>
         <img className="home-illustration" src={imagePath} width="1200" height="800"
+          srcSet={imageSrcSet(imagePath, 1200, [360, 480, 640, 800, 960])}
+          sizes={`${mobileIllustrationSize}, min(46vw, 620px)`}
           alt={t(imageAlt)} fetchPriority="high" />
       </section>
 
@@ -104,7 +114,9 @@ export default function Home({ homeUrl }) {
       </section>
 
       <section className="home-training" aria-labelledby="home-training-title">
-        <img className="home-illustration" src="/home/planificacion-rutinas.webp" width="900" height="600" loading="lazy"
+        <img className="home-illustration" src={trainingImagePath} width="900" height="600" loading="lazy"
+          srcSet={imageSrcSet(trainingImagePath, 900, [360, 480, 640, 768])}
+          sizes={`${mobileIllustrationSize}, min(40vw, 540px)`}
           alt={t('Ilustración de una entrenadora armando un plan mientras su cliente consulta la rutina')} />
         <div>
           <p className="home-kicker">{t('Entrenamiento personalizado')}</p>
@@ -127,7 +139,9 @@ export default function Home({ homeUrl }) {
           <p>{t('Usá Gimancio gratis con hasta 20 socios o clientes y ampliá el cupo cuando lo necesites.')}</p>
           <a className="home-button" href={centerSignupUrl}>{t('Empezá gratis')}</a>
         </div>
-        <img className="home-offer-image" src="/home/crecimiento-negocio.webp" alt=""
+        <img className="home-offer-image" src={offerImagePath} alt=""
+          srcSet={imageSrcSet(offerImagePath, 720, [288, 384, 576])}
+          sizes="(max-width: 760px) 18rem, 24rem"
           width="720" height="480" loading="lazy" />
       </section>
     </main>
