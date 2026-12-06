@@ -89,6 +89,7 @@ function WorkoutDayPicker({ label, days, onChange, disabled, children, name }) {
 
 function ExerciseFields({ exercise, index, onChange, onRemove }) {
   const { t } = useLanguage()
+  const maxReps = exercise.reps === 'max'
   const removeLabel = `${t("Quitar ejercicio")} ${index + 1}`
   const values = instructionTexts(exercise)
   const language = defaultLanguage(Object.keys(values))
@@ -105,9 +106,10 @@ function ExerciseFields({ exercise, index, onChange, onRemove }) {
     <div className="workout-numbers">
       <label>{t("Series")}<input {...field('sets')} type="number" min="1" max="100" required /></label>
       <div className="workout-repetitions">
-        {exercise.reps !== 'max' && <label>{t("Repeticiones por serie")}<input {...field('reps')} type="number" min="1" max="1000" required /></label>}
+        <label>{t("Repeticiones por serie")}<input {...field('reps')} value={maxReps ? '' : exercise.reps ?? ''}
+          type="number" min="1" max="1000" disabled={maxReps} required={!maxReps} /></label>
         <label className="workout-repetitions-option">
-          <input type="checkbox" checked={exercise.reps === 'max'}
+          <input type="checkbox" checked={maxReps}
             onChange={event => onChange('reps', event.target.checked ? 'max' : '')} />
           {t("Máximas repeticiones")}
         </label>

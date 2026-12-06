@@ -328,7 +328,8 @@ dialog .actions { justify-content: flex-end; }
 .workout-numbers { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-items: start; }
 .workout-repetitions { display: grid; gap: .35rem; }
 .workout-repetitions .workout-repetitions-option { display: flex; align-items: center; gap: .4rem; }
-.workout-repetitions-option input { width: auto; }
+.workout-repetitions-option input { width: auto; min-height: 0; margin: 0; padding: 0; }
+.workout-repetitions input[type="number"]:disabled { background: var(--line-soft); }
 @media (width > 640px) {
   .workout-numbers {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr);
