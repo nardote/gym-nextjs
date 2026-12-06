@@ -1,6 +1,9 @@
+import { additionalArticles } from './additional-articles.js'
+
 export const blogPath = slug => `/blog/${slug}`
 
 export const articles = [
+  ...additionalArticles,
   {
     slug: 'series-semanales-hipertrofia',
     title: 'Cuántas series semanales programar para ganar músculo',
