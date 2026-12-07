@@ -24,6 +24,9 @@ import { centerSignupSection, centerSignupUrl, centersSection, customerGymUrl, g
 const googleMessages = {
   failed: 'No se pudo ingresar con Google. Volvé a intentarlo con una cuenta de Gmail o Google Workspace.',
   cancelled: 'Se canceló el ingreso con Google.',
+  'member-cancelled': 'Se canceló el ingreso con Google.',
+  'member-failed': 'La cuenta de Google debe tener el mismo correo que usás en Gimancio.',
+  'member-unavailable': 'El ingreso con Google no está disponible.',
   unavailable: 'El ingreso con Google no está disponible.'
 }
 function readGoogleNotice() {
@@ -693,17 +696,74 @@ function PaymentPage({ client, gym, today, coverages, settingsUrl, onSave }) {
 
 const signupKinds = { [centerSignupSection]: 'gimnasio', 'crear-cuenta-socio': 'cliente' }
 
-function GoogleButton({ gymSignup = false, onClick }) {
+function GoogleButton({ gymSignup = false, memberSetup = false, onClick }) {
   const { t } = useLanguage()
-  return <a className="google-login" href={'/api/auth/google' + (gymSignup ? '?signup=gym' : '')} onClick={onClick}>
+  return <a className="google-login" href={'/api/auth/google' + (memberSetup ? '?setup=member' : gymSignup ? '?signup=gym' : '')} onClick={onClick}>
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.61l6.85-6.85C35.9 2.38 30.48 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
       <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 38.03 46.98 31.91 46.98 24.55Z" />
       <path fill="#FBBC05" d="M10.53 28.59C10.05 27.14 9.78 25.6 9.78 24s.27-3.14.75-4.59l-7.98-6.19A23.87 23.87 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19Z" />
       <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.5 42.62 14.62 48 24 48Z" />
     </svg>
-    {t("Continuar con Google")}
+    {t(memberSetup ? "Con Google" : "Continuar con Google")}
   </a>
+}
+
+function MemberAccessSetup({ googleEnabled, googleNotice, onDismissGoogleNotice, onComplete }) {
+  const { t } = useLanguage()
+  const dialog = useRef(null)
+  const [usingPassword, setUsingPassword] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const popup = dialog.current
+    if (!popup.open) popup.showModal()
+    return () => { if (popup.open) popup.close() }
+  }, [])
+
+  async function savePassword(event) {
+    const form = event.currentTarget
+    setError('')
+    setBusy(true)
+    try {
+      await api('member-welcome/password', formValues(event))
+      await onComplete()
+    } catch (err) {
+      if (!showFieldError(form, err, t)) setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <dialog ref={dialog} className="member-access-dialog" aria-labelledby="member-access-title"
+    onCancel={event => event.preventDefault()}
+    onClickCapture={event => {
+      if (googleNotice && event.target.closest('button, .google-login')) onDismissGoogleNotice()
+    }}>
+    <h2 id="member-access-title">{t("Bienvenido a Gimancio")}</h2>
+    <p>{t("Ya tenés una cuenta. Y desde tu panel podés reservar tu lugar en actividades, seguir la rutina de tu centro de entrenamiento y consultar tu membresía, entre otras cosas.")}</p>
+    <hr />
+    <p>{t("Ahora es momento de elegir cómo querés ingresar a tu cuenta.")}</p>
+    {error && <p className="error" role="alert">{t(error)}</p>}
+    {!error && googleNotice && <p className="member-access-alert" role="alert">{t(googleNotice)}</p>}
+    {usingPassword ? <ValidatedForm onSubmit={savePassword}>
+      <label>{t("Contraseña")}<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} {...newPasswordRules} required aria-describedby="member-password-rules" />
+            <small id="member-password-rules">{t(newPasswordHint)}</small>
+          </label>
+      <label>{t("Repetí la contraseña")}<input name="repeatPassword" type="password" autoComplete="new-password" maxLength={128} required /></label>
+      <div className="actions">
+        <button type="button" className="secondary" disabled={busy} onClick={() => { setUsingPassword(false); setError('') }}>{t("Volver")}</button>
+        <button disabled={busy}>{t("Guardar contraseña")}</button>
+      </div>
+    </ValidatedForm> : <div className="actions member-access-options">
+      <button type="button" onClick={() => setUsingPassword(true)}>{t("Con contraseña")}</button>
+      {googleEnabled && <>
+        <span>{t("O")}</span>
+        <GoogleButton memberSetup />
+      </>}
+    </div>}
+  </dialog>
 }
 
 function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
@@ -1278,6 +1338,9 @@ export default function App({ section: initialSection = '' }) {
   const [notice, setNotice] = useState('')
   const [googleEnabled, setGoogleEnabled] = useState(false)
   const [completeGoogleSignup, setCompleteGoogleSignup] = useState(false)
+  const [memberGoogleNotice, setMemberGoogleNotice] = useState('')
+  const [welcomeLinkFailed, setWelcomeLinkFailed] = useState(false)
+  const welcomeSessionRequest = useRef(null)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('')
   const [edit, setEdit] = useState(null)
@@ -1307,7 +1370,7 @@ export default function App({ section: initialSection = '' }) {
         window.location.replace(next ?? (gymId ? gymUrl(gymId) : '/panel'))
         return
       }
-      if (!gymId && window.location.pathname === '/panel') {
+      if (!result.user.memberSetup && !gymId && window.location.pathname === '/panel') {
         const next = loginReturnPath(sessionStorage.getItem('googleLoginReturn'))
         sessionStorage.removeItem('googleLoginReturn')
         if (next) {
@@ -1315,7 +1378,7 @@ export default function App({ section: initialSection = '' }) {
           return
         }
       }
-      if (!gymId && window.location.pathname === '/panel' && result.gyms.length === 1 && result.customerGyms.length === 1) {
+      if (!result.user.memberSetup && !gymId && window.location.pathname === '/panel' && result.gyms.length === 1 && result.customerGyms.length === 1) {
         window.location.replace(customerGymUrl(result.customerGyms[0]._id))
         return
       }
@@ -1348,7 +1411,25 @@ export default function App({ section: initialSection = '' }) {
     const route = readRoute()
     setSelection(route)
     api('auth/google/status').then(result => setGoogleEnabled(result.enabled)).catch(() => {})
-    refresh(route.gymId).catch(error => setNotice(error.message)).finally(() => setLoading(false))
+    const params = new URLSearchParams(window.location.search)
+    const googleStatus = params.get('google')
+    if (route.section === 'panel' && googleStatus?.startsWith('member-') && Object.hasOwn(googleMessages, googleStatus)) {
+      setMemberGoogleNotice(googleMessages[googleStatus])
+      params.delete('google')
+      window.history.replaceState(window.history.state, '', window.location.pathname + (params.size ? '?' + params : '') + window.location.hash)
+    }
+    const welcome = route.section === 'panel' && new URLSearchParams(window.location.hash.slice(1)).get('bienvenida')
+    if (welcome) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+      welcomeSessionRequest.current ??= api('member-welcome/session', { token: welcome }).catch(error => {
+        setWelcomeLinkFailed(true)
+        throw error
+      })
+    }
+    Promise.resolve(welcomeSessionRequest.current)
+      .then(() => refresh(route.gymId))
+      .catch(error => setNotice(error.message))
+      .finally(() => setLoading(false))
   }, [])
 
   async function signIn(event) {
@@ -1559,6 +1640,9 @@ export default function App({ section: initialSection = '' }) {
   </main>
 
   return <>
+    {user?.memberSetup && <MemberAccessSetup googleEnabled={googleEnabled}
+      googleNotice={memberGoogleNotice} onDismissGoogleNotice={() => setMemberGoogleNotice('')}
+      onComplete={() => refresh()} />}
     <Head><title>{t("Gestión del centro de entrenamiento")}</title></Head>
     <header><div className="bar">
       <a className="brand" href={user ? '/panel' : '/'}>
@@ -1596,12 +1680,13 @@ export default function App({ section: initialSection = '' }) {
         </button>
         </>}
         {!['login', 'crear-cuenta-centro de entrenamiento', 'crear-cuenta-socio'].includes(section) && <PageHelp page={helpPage} includeHeader={helpPage === 'management' && (section === '' || section === 'panel')}
-            welcomeUserId={!loading && welcomePage && !user?.hideWelcome ? user?._id : undefined}
+            welcomeUserId={!loading && welcomePage && !user?.hideWelcome && !user?.memberSetup ? user?._id : undefined}
             onHideWelcome={saveWelcomePreference} />}
       </div>
     </div></header>
     <main className={user ? 'workspace' : 'entry'}>
       {loading || busy ? <LoadingStatus>{t("Cargando…")}</LoadingStatus> : <p role="status">{t(notice)}</p>}
+      {!loading && welcomeLinkFailed && <a className="nav-link" href="/login">{t("Ingresar")}</a>}
       {!loading && !user && section === 'login' && <div className="login-layout">
         <section className="card login">
           <PageTitle>{t("Ingresá a tu cuenta")}</PageTitle>

@@ -229,6 +229,25 @@ dialog { width: min(91vw, 440px); color: inherit; box-shadow: var(--shadow); }
 dialog h2 { font-size: 1.25rem; line-height: 1.25; font-weight: 650; }
 dialog::backdrop { background: #0008; }
 dialog .actions { justify-content: flex-end; }
+dialog.member-access-dialog {
+  width: min(94vw, 480px);
+  background:
+    linear-gradient(to bottom, transparent 1.75rem, rgb(255 255 255 / 74%) 10rem, #fff 15rem),
+    linear-gradient(to right, #fff 8%, rgb(255 255 255 / 90%) 45%, rgb(255 255 255 / 15%)),
+    url('/home/bienvenida-gimancio.webp?v=3') right top / cover no-repeat #fff;
+}
+.member-access-alert { padding: .75rem 1rem; border-radius: 8px; background: #fff4d9; color: #694600; }
+.member-access-dialog hr { border: 0; border-top: 1px solid var(--line-soft); margin-block: 1rem; }
+dialog .member-access-options {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: clamp(.375rem, 2vw, 1rem);
+  margin-top: 1rem;
+}
+.member-access-options > span { align-self: center; }
+.member-access-options > button, .member-access-options > .google-login { min-width: 0; text-align: center; }
+.member-access-options .google-login { margin-top: 0; }
 .welcome-dialog h2 { margin-bottom: .5rem; }
 .welcome-dialog .checkbox-field { margin-block: 1rem; }
 .error { color: #a71135; }
