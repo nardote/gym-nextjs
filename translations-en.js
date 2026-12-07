@@ -31,6 +31,8 @@ export default {
   "Ejemplo de archivo TXT o CSV separado por punto y coma": "Example of a semicolon-separated TXT or CSV file",
   "Elegí un archivo XLSX, CSV o TXT de hasta 2 MB. Podés importar hasta 100 socios válidos por vez.": "Choose an XLSX, CSV, or TXT file up to 2 MB. You can import up to 100 valid members at a time.",
   "Archivo de socios": "Member file",
+  "Si se te complica mucho este paso, enviá un mail a": "If you’re having trouble with this step, email",
+  "y vamos a ayudarte. Si ya tenés el archivo de tus socios, podés enviarlo y nosotros lo cargamos.": "and we’ll help you. If you already have your member file, you can send it to us and we’ll upload it for you.",
   "Leyendo archivo…": "Reading file…",
   "Importando socios…": "Importing members…",
   "Vista previa": "Preview",

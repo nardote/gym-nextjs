@@ -110,6 +110,11 @@ export default function MemberImport({ gymId, panelUrl, plansUrl, api, linkedEma
     <section className="card member-import-step" aria-labelledby={uploadTitle}>
       <h2 id={uploadTitle}>{t('2. Subí el archivo')}</h2>
       <p id={help}>{t('Elegí un archivo XLSX, CSV o TXT de hasta 2 MB. Podés importar hasta 100 socios válidos por vez.')}</p>
+      <p><strong>
+        {t('Si se te complica mucho este paso, enviá un mail a')}{' '}
+        <a href="mailto:info@gimancio.com">info@gimancio.com</a>
+        {' '}{t('y vamos a ayudarte. Si ya tenés el archivo de tus socios, podés enviarlo y nosotros lo cargamos.')}
+      </strong></p>
       <label>{t('Archivo de socios')}
         <input type="file" accept=".xlsx,.csv,.txt" aria-describedby={help} disabled={Boolean(busy) || !gymId} onChange={pick} />
       </label>
