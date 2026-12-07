@@ -314,6 +314,25 @@ button.nav-link { background: transparent; border: 0; }
 .settings-grid > .member-capacity { margin-bottom: 0; }
 .settings-member-count { margin: .125rem 0 0; font-size: 1.25rem; font-weight: 650; }
 .payment-settings, .operator-settings { margin-top: 1rem; }
+.member-import-page { max-width: 48rem; margin-inline: auto; }
+.member-import-page > p { margin-block: 1rem; }
+.member-import-step { margin-block: 1rem; }
+.member-import-settings p { margin: .4rem 0 0; }
+.nav-link.import-page-link { background: var(--accent); color: #fff; }
+.nav-link.import-page-link:hover { background: var(--accent-active); }
+.member-import-step > h2 { margin-block-end: 1rem; }
+.member-import-step pre {
+  overflow: auto;
+  padding: .75rem;
+  border-radius: 8px;
+  background: var(--soft);
+}
+.member-import-step input[type="file"] { max-width: 100%; }
+.member-import-step li { overflow-wrap: anywhere; }
+.member-import-step details ul { max-height: 15rem; overflow: auto; }
+.member-import-step > details + details, .member-import-step > .actions, .member-import-step > .import-page-link, .member-import-capacity { margin-top: 1rem; }
+.member-import-settings { margin-top: 1rem; }
+.member-import-capacity { padding: .75rem 1rem; border-radius: 8px; background: #fff4d9; color: #694600; }
 .operator-settings > p { margin: .75rem 0 0; }
 .settings-card .operator-row { justify-content: flex-start; gap: .25rem 1rem; overflow-wrap: anywhere; }
 .workout-dialog { width: min(92vw, 720px); max-height: 90dvh; }

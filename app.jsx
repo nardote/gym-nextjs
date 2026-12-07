@@ -1,3 +1,4 @@
+import MemberImport from './member-import.jsx'
 import LoadingStatus from './loading-status.jsx'
 import PageHelp from './page-help.jsx'
 import MemberSearch from './member-search.jsx'
@@ -43,6 +44,7 @@ function readGoogleNotice() {
 
 const clientUrl = (gymId, clientId) => gymUrl(gymId) + '/clientes/' + clientId
 const coverageToastKey = gymId => 'gimancio-coverage-toast:' + gymId
+const memberImportPath = gymId => gymUrl(gymId) + '/configuracion/importar-socios'
 const paymentSettingsPath = gymId => gymUrl(gymId) + '/configuracion#opciones-de-pago'
 const coverageUrl = (gymId, coverageId) => gymUrl(gymId) + '/configuracion/opciones-de-pago/' + coverageId
 const classAgendaUrl = gymId => customerGymUrl(gymId) + '/reservar'
@@ -708,7 +710,16 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
   const { t } = useLanguage()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [requiresInvitation, setRequiresInvitation] = useState(false)
+  const [activationToken, setActivationToken] = useState('')
+
+  useEffect(() => {
+    if (kind !== 'cliente') return
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('activar')
+    if (token && /^[a-f0-9]{64}$/.test(token)) {
+      setActivationToken(token)
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+    }
+  }, [kind])
 
   async function submit(event) {
     event.preventDefault()
@@ -720,10 +731,9 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
     try {
       const { gymId } = completeGoogleSignup
         ? await api('gyms', fields)
-        : await api('signup', { ...fields, kind })
+        : await api('signup', { ...fields, kind, ...(activationToken && { activationToken }) })
       window.location.replace(gymId ? gymUrl(gymId) : '/panel')
     } catch (error) {
-      if (kind === 'cliente' && error.field === 'inviteCode') setRequiresInvitation(true)
       if (!showFieldError(form, error, t)) setError(error.message)
       setBusy(false)
     }
@@ -731,13 +741,13 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
 
   const form = <section className="card login">
     <a className={kind === 'gimnasio' ? "signup-link customer-back" : "nav-link customer-back"} href="/login">{t(kind === 'gimnasio' ? "Ya tengo una cuenta" : "Ingresar")}</a>
-    <PageTitle>{kind === 'gimnasio' ? t("Crear cuenta de tu centro de entrenamiento") : t("Crear una cuenta de socio")}</PageTitle>
+    <PageTitle>{kind === 'gimnasio' ? t("Crear cuenta de tu centro de entrenamiento") : t(activationToken ? "Activá tu cuenta" : "Crear una cuenta de socio")}</PageTitle>
     {error && <p className="error" role="alert">{t(error)}</p>}
     {completeGoogleSignup ? <ValidatedForm onSubmit={submit}>
       <label>{t("Nombre del centro de entrenamiento")}<input name="name" maxLength={120} required /></label>
       <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Crear centro de entrenamiento")}</button>
     </ValidatedForm> : <>
-      {googleEnabled && <>
+      {googleEnabled && !activationToken && <>
         <GoogleButton gymSignup={kind === 'gimnasio'} onClick={() => sessionStorage.removeItem('googleLoginReturn')} />
         <p className="signup-divider">{t("o también")}</p>
       </>}
@@ -745,15 +755,9 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
         <label>{t(kind === 'gimnasio' ? "Tu nombre completo" : "Nombre completo")}<input name="name" autoComplete="name" maxLength={120} required /></label>
         {kind === 'gimnasio' && <label>{t("Nombre del centro de entrenamiento")}<input name="gymName" maxLength={120} required /></label>}
         <label>{t("Correo electrónico")}<input name="email" type="email" autoComplete="email" maxLength={254} required
-          onChange={() => {
-            if (requiresInvitation) {
-              setRequiresInvitation(false)
-              setError('')
-            }
-          }} /></label>
+          /></label>
         <label>{t("Contraseña")}<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} {...newPasswordRules} aria-describedby="new-password-rules" required /><small id="new-password-rules">{t(newPasswordHint)}</small></label>
-        {requiresInvitation && <label>{t("Código de invitación")}<input name="inviteCode" autoComplete="off" maxLength={22} required /></label>}
-        <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Crear cuenta")}</button>
+        <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t(activationToken ? "Activar cuenta" : "Crear cuenta")}</button>
       </ValidatedForm>
     </>}
   </section>
@@ -1040,6 +1044,15 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
         </ValidatedForm>
       </section>
     </div>
+    <section className="card settings-card member-import-settings">
+      <div className="settings-card-header">
+        <div>
+          <h2>{t("Importar socios")}</h2>
+          <p className="muted">{t("Vinculá varios socios y cargá sus vencimientos desde un archivo.")}</p>
+        </div>
+        <a className="nav-link import-page-link" href={memberImportPath(gym._id)}>{t("Ir a importar socios")}</a>
+      </div>
+    </section>
     <section className="card settings-card payment-settings" id="opciones-de-pago">
       <div className="settings-card-header">
         <h2>{t("Opciones de pago")}</h2>
@@ -1072,7 +1085,9 @@ function readRoute() {
   const gymId = root === centersSection || root === myCentersSection ? id(rawGymId) : null
   const clientId = root === centersSection && subsection === 'clientes' ? id(rawClientId) : null
   const coveragePage = root === centersSection && subsection === 'configuracion' && rawClientId === 'opciones-de-pago'
-  const section = coveragePage ? (coverageView === 'clases' ? 'configuracion/clases' : 'configuracion/editar-pago')
+  const memberImportPage = root === centersSection && subsection === 'configuracion' && rawClientId === 'importar-socios'
+  const section = memberImportPage ? 'configuracion/importar-socios'
+    : coveragePage ? (coverageView === 'clases' ? 'configuracion/clases' : 'configuracion/editar-pago')
     : root === centersSection && subsection === 'configuracion' && rawClientId === 'actividad' ? 'configuracion/actividad'
     : root === centersSection && subsection === 'planes' && rawClientId === 'contacto'
     ? 'planes/contacto'
@@ -1242,7 +1257,8 @@ export default function App({ section: initialSection = '' }) {
   const coverageSchedulePage = section === 'configuracion/clases'
   const coverageEditorPage = coverageSchedulePage || section === 'configuracion/editar-pago'
   const gymActivityPage = section === 'configuracion/actividad'
-  const settingsPage = section === 'configuracion' || coverageEditorPage || gymActivityPage
+  const memberImportPage = section === 'configuracion/importar-socios'
+  const settingsPage = section === 'configuracion' || coverageEditorPage || gymActivityPage || memberImportPage
   const profilePage = section === 'perfil'
   const statisticsPage = section === 'estadisticas'
   const newTemplatePage = section === 'plantillas/nueva'
@@ -1452,7 +1468,7 @@ export default function App({ section: initialSection = '' }) {
     sessionStorage.removeItem(key)
     showToast(message)
   }, [section, gym, user?.role, showToast])
-  const restricted = Boolean(dashboard?.managementRestricted && !activityPage && !customerPage && !plansPage && !guidedWorkoutPage && !classAgendaPage)
+  const restricted = Boolean(dashboard?.managementRestricted && !memberImportPage && !activityPage && !customerPage && !plansPage && !guidedWorkoutPage && !classAgendaPage)
   function showCapacityDialog() {
     setEdit({ role: 'capacity', plansUrl: dashboard.subscriptionOffer ? gymUrl(gym._id) + '/planes' : null })
   }
@@ -1663,6 +1679,12 @@ export default function App({ section: initialSection = '' }) {
       </>}
       {settingsPage && user && (gym && user.role === 'administrador'
         ? gymActivityPage ? <GymActivity key={gym._id} gym={gym} />
+        : memberImportPage ? <section className="member-import-page">
+          <a className="nav-link customer-back" href={gymUrl(gym._id) + '/configuracion'}>← {t("Configuración")}</a>
+          <PageTitle gym={gym} eyebrow={gym.name}>{t("Importar socios")}</PageTitle>
+          <MemberImport key={gym._id} gymId={gym._id} panelUrl={gymUrl(gym._id)} plansUrl={gymUrl(gym._id) + '/planes'} api={api}
+            linkedEmails={[user, ...dashboard.clients, ...(dashboard.operators ?? [])].map(person => person.email)} />
+        </section>
         : coverageEditorPage ? <section>
           <a className="nav-link customer-back" href={paymentSettingsPath(gym._id)}>← {t("Opciones de pago")}</a>
           {canEditSelectedCoverage ? <Editor key={section + ':' + selectedCoverage._id} gym={gym} standalone
