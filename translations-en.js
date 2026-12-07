@@ -517,7 +517,6 @@ export default {
   "Esta semana todavía no tiene ejercicios.": "This week has no exercises yet.",
   "Todavía no tenés un plan en este centro de entrenamiento.": "You don't have a workout plan at this training center yet.",
   "Agregar ejercicio": "Add exercise",
-  "Agregar ejercicio manual": "Add exercise manually",
   "Buscar por nombre": "Search by name",
   "Por ejemplo, sentadilla": "For example, squat",
   "Ejercicios encontrados": "Exercises found",

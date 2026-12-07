@@ -483,7 +483,6 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
       <div className="actions workout-sources">
         <button type="button" ref={dropdownTrigger} aria-expanded={catalogOpen}
           aria-controls={catalogId} onClick={() => setCatalogOpen(open => !open)}>{t("Agregar ejercicio")}</button>
-        <button type="button" className="secondary" disabled={saving || exercises.length >= 30} onClick={() => add(blank)}>{t("Agregar ejercicio manual")}</button>
       </div>
       <div id={catalogId} hidden={!catalogOpen} className="card exercise-catalog"
         onKeyDown={event => {
