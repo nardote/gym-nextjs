@@ -997,9 +997,9 @@ function Editor({ edit, currency, gym: titleGym, onClose, onSave, standalone = f
         </>}
       </> : scheduleOnly ? null
       : <>
-        <label>{edit.role === 'cliente' ? t("Nombre (opcional)") : t("Nombre completo")}
-          <input name="name" autoComplete="off" maxLength={120} required={edit.role === 'operador'} />
-        </label>
+        {edit.role === 'operador' && <label>{t("Nombre completo")}
+          <input name="name" autoComplete="off" maxLength={120} required />
+        </label>}
         <label>{t("Correo electrónico")}<input name="email" type="email" autoComplete="off" maxLength={254} required /></label>
         {edit.role === 'operador' && <label>{t("Contraseña inicial (solo para una cuenta nueva)")}<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} {...newPasswordRules} aria-describedby="new-password-rules" /><small id="new-password-rules">{t(newPasswordHint)}</small></label>}
       </>}
@@ -1555,7 +1555,7 @@ export default function App({ section: initialSection = '' }) {
   }
   function openClientEditor() {
     if (dashboard.memberCount >= dashboard.memberLimit) showCapacityDialog()
-    else setEdit({ title: t("Vincular cliente"), role: 'cliente' })
+    else setEdit({ title: t("Vincular socio"), role: 'cliente' })
   }
   const coverages = dashboard?.coverages ?? []
   const selectedCoverage = coverages.find(item => item._id === requestedCoverageId)
@@ -1847,7 +1847,7 @@ export default function App({ section: initialSection = '' }) {
             {dashboard.customerGyms.length > 0 && <a className="nav-link" href={myCentersUrl}>{t("Mis centros de entrenamiento")}</a>}
             {dashboard.hasClassAgenda && <a className="plan-contact-link" href={gymUrl(gym._id) + '/agenda'}>{t("Ver agenda")}</a>}
             <a className="plan-contact-link" href={gymUrl(gym._id) + '/plantillas'}>{t("Plantillas de rutinas")}</a>
-            <button onClick={openClientEditor}>{t("Vincular cliente")}</button>
+            <button onClick={openClientEditor}>{t("Vincular socio")}</button>
           </div>
         </div>
         <MemberSearch label={t("Buscar cliente")} query={query} onQueryChange={setQuery}

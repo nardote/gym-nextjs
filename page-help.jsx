@@ -25,7 +25,7 @@ const tours = {
     ['.training center-picker', 'Centro de entrenamiento', 'Cambiá el centro de entrenamiento que estás gestionando.', 'Training center', 'Switch the training center you are managing.'],
     ['.filters input[type="search"]', 'Buscar socios', 'Escribí al menos dos caracteres del nombre o correo para encontrar un socio.', 'Search members', 'Enter at least two characters of a name or email to find a member.'],
     ['.filters select', 'Estado', 'Filtrá los resultados según la vigencia de los pagos.', 'Status', 'Filter the results by payment status.'],
-    ['main .heading .actions > button', 'Vincular cliente', 'Agregá un socio a este centro de entrenamiento por correo electrónico.', 'Link client', 'Add a member to this training center by email.'],
+    ['main .heading .actions > button', 'Vincular socio', 'Agregá un socio a este centro de entrenamiento por correo electrónico.', 'Add member', 'Add a member to this training center by email.'],
     ['main a[href$="/plantillas"]', 'Plantillas de rutinas', 'Creá rutinas reutilizables para asignarlas a tus socios.', 'Workout templates', 'Create reusable routines to assign to members.'],
     [`main .heading a[href="${myCentersUrl}"]`, 'Mis centros de entrenamiento', 'Consultá tus pagos y rutinas en los centros de entrenamiento a los que estás vinculado como socio.', 'My training centers', 'Review your payments and workouts at the training centers where you are a member.'],
     ['main .member-capacity', 'Cupo de socios', 'Compará la cantidad de socios vinculados con el límite del plan y revisá cómo recuperar el acceso a la gestión.', 'Member capacity', 'Compare your member count with the plan limit and see how to restore access to gym management.']

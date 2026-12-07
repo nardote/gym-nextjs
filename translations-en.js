@@ -390,7 +390,7 @@ export default {
   "Opción de pago actualizada.": "Payment option updated.",
   "Opción de pago creada.": "Payment option created.",
   "Cuenta vinculada al centro de entrenamiento.": "Account added to the training center.",
-  "Vincular cliente": "Add member",
+  "Vincular socio": "Add member",
   "Gestión del centro de entrenamiento": "Training center management",
   "Administración del centro de entrenamiento": "Training center administration",
   "Configuración": "Settings",
