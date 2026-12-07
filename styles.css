@@ -321,6 +321,7 @@ dialog .member-access-options {
 button.nav-link { background: transparent; border: 0; }
 .nav-link:hover { background: var(--soft); text-decoration: underline; }
 .settings-grid { display: grid; gap: 1rem; }
+.gym-details-settings { grid-column: 1 / -1; }
 .settings-card h2 { font-size: 1.125rem; margin: 0; }
 .settings-card form { margin-top: 1.25rem; }
 .settings-card form button { justify-self: start; }
@@ -340,6 +341,14 @@ button.nav-link { background: transparent; border: 0; }
 .nav-link.import-page-link { background: var(--accent); color: #fff; }
 .nav-link.import-page-link:hover { background: var(--accent-active); }
 .member-import-step > h2 { margin-block-end: 1rem; }
+.member-import-help {
+  margin-block: .75rem 1rem;
+  padding: .75rem 1rem;
+  border-radius: 8px;
+  background: #eaf5ed;
+  color: #205838;
+}
+.member-import-help a { color: inherit; text-decoration: underline; }
 .member-import-step pre {
   overflow: auto;
   padding: .75rem;

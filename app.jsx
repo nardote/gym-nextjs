@@ -1085,7 +1085,7 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
         </div>
         {dashboard.subscriptionOffer && <a className="plan-upgrade-link" href={gymUrl(gym._id) + '/planes'}>{t("Mejorar plan")}</a>}
       </section>
-      <section className="card settings-card">
+      <section className="card settings-card gym-details-settings">
         <h2>{t("Datos del centro de entrenamiento")}</h2>
         <ValidatedForm key={JSON.stringify([gym._id, gym.name, gym.currency, gym.logoVersion, gym.address, gym.latitude, gym.longitude])} onSubmit={saveDetails}>
           <div className="gym-details-fields">
@@ -1104,15 +1104,6 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
         </ValidatedForm>
       </section>
     </div>
-    <section className="card settings-card member-import-settings">
-      <div className="settings-card-header">
-        <div>
-          <h2>{t("Importar socios")}</h2>
-          <p className="muted">{t("Vinculá varios socios y cargá sus vencimientos desde un archivo.")}</p>
-        </div>
-        <a className="nav-link import-page-link" href={memberImportPath(gym._id)}>{t("Ir a importar socios")}</a>
-      </div>
-    </section>
     <section className="card settings-card payment-settings" id="opciones-de-pago">
       <div className="settings-card-header">
         <h2>{t("Opciones de pago")}</h2>
@@ -1135,6 +1126,15 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
           <span className="muted">{operator.email}</span>
         </li>)}
       </ul> : <p className="muted">{t("Todavía no hay operadores en este centro de entrenamiento.")}</p>}
+    </section>
+    <section className="card settings-card member-import-settings">
+      <div className="settings-card-header">
+        <div>
+          <h2>{t("Importar socios")}</h2>
+          <p className="muted">{t("Vinculá varios socios y cargá sus vencimientos desde un archivo.")}</p>
+        </div>
+        <a className="nav-link import-page-link" href={memberImportPath(gym._id)}>{t("Ir a importar socios")}</a>
+      </div>
     </section>
   </section>
 }
