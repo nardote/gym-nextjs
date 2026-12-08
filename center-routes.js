@@ -27,10 +27,15 @@ export function centerRedirects() {
   ]
 }
 
-export function loginReturnPath(value) {
+export function loginReturnPath(value, gyms) {
   if (typeof value !== 'string' || /[\\\u0000-\u001f\u007f]/.test(value)) return null
   const match = /^\/([^/?#]+)(?=[/?#]|$)/.exec(value)
   if (!match) return null
   const section = Object.hasOwn(legacyCenters, match[1]) ? legacyCenters[match[1]] : match[1]
-  return accountSections.has(section) ? '/' + section + value.slice(match[0].length) : null
+  const rest = value.slice(match[0].length)
+  const gymId = section === centersSection && /^\/([a-f0-9]{24})(?=[/?#]|$)/i.exec(rest)?.[1].toLowerCase()
+  if (gymId && gyms && !gyms.some(gym =>
+    String(gym._id) === gymId && (gym.role === 'administrador' || gym.role === 'operador')
+  )) return null
+  return accountSections.has(section) ? '/' + section + rest : null
 }

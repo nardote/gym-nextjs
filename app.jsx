@@ -8,7 +8,7 @@ import { newPasswordHint, newPasswordRules } from './form-validation.jsx'
 import { useToast } from './toast.jsx'
 import BrandMark, { GymLogo, PageTitle } from './brand-mark.jsx'
 import { useLanguage } from './language.jsx'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Head from 'next/head'
 import Workout from './workout.jsx'
 import WorkoutActivity from './workout-activity.jsx'
@@ -264,38 +264,53 @@ function ClientSheet({ client, gym, today, coverages, settingsUrl, onPayment, ca
 }
 
 function UnlinkClient({ client, gym }) {
+  return <div className="unlink-client">
+    <UnlinkPerson person={client} onUnlink={async () => {
+      await api('users/unlink', { gymId: gym._id, clientId: client._id })
+      window.location.assign(gymUrl(gym._id))
+    }} />
+  </div>
+}
+
+function UnlinkPerson({ person, collaborator = false, onUnlink }) {
   const { t } = useLanguage()
   const dialog = useRef(null)
+  const titleId = useId()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const action = t(collaborator ? "Quitar colaborador" : "Desvincular del centro de entrenamiento")
 
   async function confirm(event) {
     event.preventDefault()
     setBusy(true)
     setError('')
     try {
-      await api('users/unlink', { gymId: gym._id, clientId: client._id })
-      window.location.assign(gymUrl(gym._id))
+      await onUnlink()
+      dialog.current?.close()
     } catch (error) {
       setError(error.message)
+    } finally {
       setBusy(false)
     }
   }
 
-  return <div className="unlink-client">
-    <button className="secondary" onClick={() => { setError(''); dialog.current.showModal() }}>{t("Desvincular del centro de entrenamiento")}</button>
-    <dialog ref={dialog} aria-labelledby={'unlink-title-' + client._id} onCancel={event => { if (busy) event.preventDefault() }}>
-      <h2 id={'unlink-title-' + client._id}>{t("Desvincular a") + ' '} {client.name}</h2>
-      <p>{t("Dejará de tener acceso a este centro de entrenamiento. Su cuenta y su historial se conservan.")}</p>
+  return <>
+    <button className="secondary" aria-label={collaborator ? action + ': ' + person.name : undefined}
+      onClick={() => { setError(''); dialog.current.showModal() }}>{action}</button>
+    <dialog ref={dialog} aria-labelledby={titleId} onCancel={event => { if (busy) event.preventDefault() }}>
+      <h2 id={titleId}>{t(collaborator ? "Quitar acceso a" : "Desvincular a")} {person.name}</h2>
+      <p>{t(collaborator
+        ? "Se cerrarán sus sesiones y perderá el acceso de colaborador a este centro. Si también es socio, podrá volver a ingresar como socio."
+        : "Dejará de tener acceso a este centro de entrenamiento. Su cuenta y su historial se conservan.")}</p>
       {error && <p className="error" role="alert">{t(error)}</p>}
       <ValidatedForm onSubmit={confirm}>
         <div className="actions">
           <button type="button" className="secondary" disabled={busy} onClick={() => dialog.current.close()}>{t("Cancelar")}</button>
-          <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Desvincular")}</button>
+          <button disabled={busy}>{t(collaborator ? "Quitar colaborador" : "Desvincular")}</button>
         </div>
       </ValidatedForm>
     </dialog>
-  </div>
+  </>
 }
 
 function ClientDetails({ client }) {
@@ -1026,7 +1041,7 @@ function Editor({ edit, currency, gym: titleGym, onClose, onSave, standalone = f
   </Container>
 }
 
-function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, onSaveDetails, onCreateCoverage, onToggleCoverage, onCreateOperator }) {
+function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, onSaveDetails, onCreateCoverage, onToggleCoverage, onCreateOperator, onRemoveOperator }) {
   const { t, locale } = useLanguage()
   const [preparingLogo, setPreparingLogo] = useState(false)
   const [logoError, setLogoError] = useState('')
@@ -1131,8 +1146,8 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
       </div>
       {operators.length ? <ul className="coverage-list">
         {operators.map(operator => <li key={operator._id} className="operator-row">
-          <strong>{operator.name}</strong>
-          <span className="muted">{operator.email}</span>
+          <div><strong>{operator.name}</strong><span className="muted">{operator.email}</span></div>
+          {operator.membershipId && <UnlinkPerson person={operator} collaborator onUnlink={() => onRemoveOperator(operator.membershipId)} />}
         </li>)}
       </ul> : <p className="muted">{t("Todavía no hay colaboradores en este centro de entrenamiento.")}</p>}
     </section>
@@ -1377,12 +1392,12 @@ export default function App({ section: initialSection = '' }) {
         return
       }
       if (window.location.pathname === '/login' || signupKinds[readRoute().section]) {
-        const next = loginReturnPath(params.get('next'))
+        const next = loginReturnPath(params.get('next'), result.gyms)
         window.location.replace(next ?? (gymId ? gymUrl(gymId) : '/panel'))
         return
       }
       if (!result.user.memberSetup && !gymId && window.location.pathname === '/panel') {
-        const next = loginReturnPath(sessionStorage.getItem('googleLoginReturn'))
+        const next = loginReturnPath(sessionStorage.getItem('googleLoginReturn'), result.gyms)
         sessionStorage.removeItem('googleLoginReturn')
         if (next) {
           window.location.replace(next)
@@ -1790,6 +1805,11 @@ export default function App({ section: initialSection = '' }) {
         </section>
         : <GymSettings gym={gym} dashboard={dashboard} coverages={coverages} operators={dashboard.operators} currencies={dashboard.currencies} busy={updatingSettings}
             onCreateOperator={() => setEdit({ title: t("Nuevo colaborador"), role: 'operador' })}
+            onRemoveOperator={async membershipId => {
+              await api('users/unlink-collaborator', { gymId: gym._id, membershipId })
+              showToast("Colaborador eliminado del centro de entrenamiento.")
+              await refresh(gym._id).catch(error => setNotice(error.message))
+            }}
             onSaveDetails={fields => updateSettings('gyms/settings', fields, t("Datos del centro de entrenamiento guardados."))}
             onCreateCoverage={() => setEdit({ title: t("Nueva opción de pago"), role: 'coverage' })}
             onToggleCoverage={item => updateSettings('coverages/availability',

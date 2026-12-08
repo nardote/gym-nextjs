@@ -362,7 +362,7 @@ button.nav-link { background: transparent; border: 0; }
 .member-import-settings { margin-top: 1rem; }
 .member-import-capacity { padding: .75rem 1rem; border-radius: 8px; background: #fff4d9; color: #694600; }
 .operator-settings > p { margin: .75rem 0 0; }
-.settings-card .operator-row { justify-content: flex-start; gap: .25rem 1rem; overflow-wrap: anywhere; }
+.settings-card .operator-row { gap: .5rem 1rem; overflow-wrap: anywhere; }
 .workout-dialog { width: min(92vw, 720px); max-height: 90dvh; }
 .workout-dialog .actions { margin-top: .5rem; }
 .workout-schedule-alert { padding: .75rem 1rem; border-radius: 8px; background: #fff4d9; color: #694600; }

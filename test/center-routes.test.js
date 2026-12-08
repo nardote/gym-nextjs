@@ -26,3 +26,11 @@ test('login return still rejects non-account paths and external destinations', (
     assert.equal(loginReturnPath(path), null)
   }
 })
+
+test('sign-in skips a management return URL after collaborator access is removed', () => {
+  const member = { _id: id, role: 'cliente' }
+  const collaborator = { _id: id, role: 'operador' }
+  assert.equal(loginReturnPath(gymUrl(id), [member]), null)
+  assert.equal(loginReturnPath(gymUrl(id), [member, collaborator]), gymUrl(id))
+  assert.equal(loginReturnPath(customerGymUrl(id), [member]), customerGymUrl(id))
+})
