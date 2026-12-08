@@ -332,13 +332,15 @@ function PaymentRecords({ payments, staff = false }) {
   </ul> : <p>{t("Todavía no hay pagos registrados.")}</p>
 }
 
-function CustomerHome({ gyms, staffGym, email }) {
+function CustomerHome({ gyms, staffGyms, email }) {
   const { t } = useLanguage()
+  const administratorGym = staffGyms.find(gym => gym.role === 'administrador')
+  const collaboratorGyms = staffGyms.filter(gym => gym.role === 'operador')
   const [beforeEmail, afterEmail] = t("Pedile a tu centro de entrenamiento que te vincule con el correo {email} para ingresar.").split('{email}')
   return <section>
     <div className="heading">
       <PageTitle>{t("Mis centros de entrenamiento")}</PageTitle>
-      {staffGym && <a className="nav-link" href={gymUrl(staffGym._id)}>{t("Ir al panel de gestión")}</a>}
+      {administratorGym && <a className="nav-link" href={gymUrl(administratorGym._id)}>{t("Ir al panel de gestión")}</a>}
     </div>
     {gyms.length ? <ul className="customer-gyms">
       {gyms.map(gym => <li key={gym._id}>
@@ -359,7 +361,18 @@ function CustomerHome({ gyms, staffGym, email }) {
           ? <>{beforeEmail}<strong>{email}</strong>{afterEmail}</>
           : t("Pedile a tu centro de entrenamiento que te vincule con el correo que usaste para ingresar.")}</p>
       </div>
-      {!staffGym && <img src="/home/socio-preparando-entrenamiento.webp" width="900" height="600" alt="" />}
+      {!staffGyms.length && <img src="/home/socio-preparando-entrenamiento.webp" width="900" height="600" alt="" />}
+    </section>}
+    {collaboratorGyms.length > 0 && <section className="collaborator-centers">
+      <h2>{t("Mis centros como colaborador")}</h2>
+      <ul className="customer-gyms">
+        {collaboratorGyms.map(gym => <li key={gym._id}>
+          <a className="card customer-gym" href={gymUrl(gym._id)}>
+            <div className="gym-identity"><GymLogo gym={gym} /><strong>{gym.name}</strong></div>
+            <span className="customer-gym-link">{t("Ingresar como colaborador")} <span aria-hidden="true">→</span></span>
+          </a>
+        </li>)}
+      </ul>
     </section>}
   </section>
 }
@@ -997,11 +1010,7 @@ function Editor({ edit, currency, gym: titleGym, onClose, onSave, standalone = f
         </>}
       </> : scheduleOnly ? null
       : <>
-        {edit.role === 'operador' && <label>{t("Nombre completo")}
-          <input name="name" autoComplete="off" maxLength={120} required />
-        </label>}
         <label>{t("Correo electrónico")}<input name="email" type="email" autoComplete="off" maxLength={254} required /></label>
-        {edit.role === 'operador' && <label>{t("Contraseña inicial (solo para una cuenta nueva)")}<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} {...newPasswordRules} aria-describedby="new-password-rules" /><small id="new-password-rules">{t(newPasswordHint)}</small></label>}
       </>}
       {scheduled && <>
         {!scheduleOnly && <h2>{t("Clases")}</h2>}
@@ -1011,7 +1020,7 @@ function Editor({ edit, currency, gym: titleGym, onClose, onSave, standalone = f
       </>}
       <div className="actions">
         <button type="button" className="secondary" onClick={onClose} disabled={busy}>{t("Cancelar")}</button>
-        <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Guardar")}</button>
+        <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t(edit.role === 'operador' ? "Enviar invitación" : "Guardar")}</button>
       </div>
     </ValidatedForm>
   </Container>
@@ -1117,15 +1126,15 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
     </section>
     <section className="card settings-card operator-settings">
       <div className="settings-card-header">
-        <h2>{t("Operadores")}</h2>
-        <button onClick={onCreateOperator}>{t("Nuevo operador")}</button>
+        <h2>{t("Colaboradores")}</h2>
+        <button onClick={onCreateOperator}>{t("Nuevo colaborador")}</button>
       </div>
       {operators.length ? <ul className="coverage-list">
         {operators.map(operator => <li key={operator._id} className="operator-row">
           <strong>{operator.name}</strong>
           <span className="muted">{operator.email}</span>
         </li>)}
-      </ul> : <p className="muted">{t("Todavía no hay operadores en este centro de entrenamiento.")}</p>}
+      </ul> : <p className="muted">{t("Todavía no hay colaboradores en este centro de entrenamiento.")}</p>}
     </section>
     <section className="card settings-card member-import-settings">
       <div className="settings-card-header">
@@ -1353,10 +1362,12 @@ export default function App({ section: initialSection = '' }) {
       const query = new URLSearchParams()
       if (returningFromCheckout) query.set('checkout', '1')
       if (gymId && gymId === route.gymId) {
+        if (window.location.pathname.startsWith(myCentersUrl + '/')) query.set('view', 'member')
+        if (route.section === 'configuracion' || route.section.startsWith('configuracion/')) query.set('settings', '1')
         if (route.clientId) query.set('clientId', route.clientId)
         if (route.coverageId) query.set('coverageId', route.coverageId)
       }
-      const result = await api(gymId ? 'dashboard/' + gymId + (query.size ? '?' + query : '') : 'dashboard')
+      const result = await api(gymId ? 'dashboard/' + gymId + (query.size ? '?' + query : '') : 'dashboard?view=centers')
       changeLanguage(result.user.language)
       setPendingTermsVersion(null)
       if (readRoute().section === 'crear-cuenta-centro de entrenamiento' && params.get('google') === 'complete') {
@@ -1505,7 +1516,7 @@ export default function App({ section: initialSection = '' }) {
       } else if (edit.client) await api('payments', {
         ...fields, gymId, currency: dashboard.gym.currency, coverageId: fields.coverageId, clientId: edit.client._id
       })
-      else await api('users', { ...fields, gymId, role: edit.role })
+      else await api('users', { ...fields, gymId, role: edit.role, ...(edit.role === 'operador' && { invite: true }) })
     } catch (error) {
       if (edit.role === 'cliente' && error.status === 409 && error.message === 'El gimnasio alcanzó el límite de socios de su plan.') {
         showCapacityDialog()
@@ -1526,7 +1537,7 @@ export default function App({ section: initialSection = '' }) {
     if (!newSchedule) setEdit(null)
     if (edit.role !== 'coverage' && edit.role !== 'coverage-schedule') {
       setNotice('')
-      showToast(edit.client ? "Pago registrado." : "Cuenta vinculada al centro de entrenamiento.")
+      showToast(edit.client ? "Pago registrado." : edit.role === 'operador' ? "Invitación de colaborador en cola para enviar." : "Cuenta vinculada al centro de entrenamiento.")
       await refresh(gymId).catch(error => setNotice(error.message))
       return
     }
@@ -1586,7 +1597,6 @@ export default function App({ section: initialSection = '' }) {
   const staffGyms = dashboard?.gyms.filter(item => item.role !== 'cliente') ?? []
   const customerDetail = !staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && user?.role === 'cliente' && String(gym?._id) === initialGymId
   const customerHome = !staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && user && !customerDetail && (customerPage || !staff)
-  const managementGym = staffGyms[0]
   async function changeGym(event) {
     try {
       const gymId = event.target.value
@@ -1744,10 +1754,10 @@ export default function App({ section: initialSection = '' }) {
         </MemberSearch>
       </section> : <>
       {activityPage && user && <ActivityLog />}
-      {customerHome && <CustomerHome gyms={dashboard.customerGyms} staffGym={managementGym} email={user.email} />}
+      {customerHome && <CustomerHome gyms={dashboard.customerGyms} staffGyms={staffGyms} email={user.email} />}
       {customerDetail && dashboard.clients.length > 0 && <CustomerGym gym={gym} client={dashboard.clients[0]}
         today={dashboard.today} workoutActivity={dashboard.workoutActivity} onWorkout={setWorkout}
-        showGymList={dashboard.customerGyms.length > 1} />}
+        showGymList={dashboard.customerGyms.length > 1 || staffGyms.length > 0} />}
       {staffAgendaPage && user && (staff && gym && String(gym._id) === initialGymId
         ? <StaffClassAgenda key={gym._id} gym={gym} today={dashboard.today} api={api} />
         : <p role="alert">{t("No tenés acceso a las clases de este centro de entrenamiento.")}</p>)}
@@ -1768,7 +1778,7 @@ export default function App({ section: initialSection = '' }) {
           <a className="nav-link customer-back" href={gymUrl(gym._id) + '/configuracion'}>← {t("Configuración")}</a>
           <PageTitle gym={gym} eyebrow={gym.name}>{t("Importar socios")}</PageTitle>
           <MemberImport key={gym._id} gymId={gym._id} panelUrl={gymUrl(gym._id)} plansUrl={gymUrl(gym._id) + '/planes'} api={api}
-            linkedEmails={[user, ...dashboard.clients, ...(dashboard.operators ?? [])].map(person => person.email)} />
+            linkedEmails={dashboard.clients.map(person => person.email)} />
         </section>
         : coverageEditorPage ? <section>
           <a className="nav-link customer-back" href={paymentSettingsPath(gym._id)}>← {t("Opciones de pago")}</a>
@@ -1779,7 +1789,7 @@ export default function App({ section: initialSection = '' }) {
             : <p role="alert">{t("Cobertura inexistente en este centro de entrenamiento.")}</p>}
         </section>
         : <GymSettings gym={gym} dashboard={dashboard} coverages={coverages} operators={dashboard.operators} currencies={dashboard.currencies} busy={updatingSettings}
-            onCreateOperator={() => setEdit({ title: t("Nuevo operador"), role: 'operador' })}
+            onCreateOperator={() => setEdit({ title: t("Nuevo colaborador"), role: 'operador' })}
             onSaveDetails={fields => updateSettings('gyms/settings', fields, t("Datos del centro de entrenamiento guardados."))}
             onCreateCoverage={() => setEdit({ title: t("Nueva opción de pago"), role: 'coverage' })}
             onToggleCoverage={item => updateSettings('coverages/availability',
@@ -1836,15 +1846,16 @@ export default function App({ section: initialSection = '' }) {
           : <p>{t("El cliente solicitado no está disponible para tu cuenta.")}</p>}
       </section>}
       {!staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && !customerPage && staff && gym && !requestedClientId && <section>
+        {user.role === 'operador' && <a className="nav-link customer-back" href={myCentersUrl}>{t("← Mis centros de entrenamiento")}</a>}
         {staffGyms.length > 1 && <label className="gym-picker">{t("Centro de entrenamiento")}
           <select value={gym._id} onChange={changeGym}>
             {staffGyms.map(item => <option key={item._id} value={item._id}>{item.name}</option>)}
           </select>
         </label>}
         <div className="heading">
-          <PageTitle gym={gym} eyebrow={gym.name + ' · ' + t(user.role)}>{t("Socios")}</PageTitle>
+          <PageTitle gym={gym} eyebrow={gym.name + ' · ' + t(user.role === 'operador' ? 'colaborador' : user.role)}>{t("Socios")}</PageTitle>
           <div className="actions">
-            {dashboard.customerGyms.length > 0 && <a className="nav-link" href={myCentersUrl}>{t("Mis centros de entrenamiento")}</a>}
+            {user.role !== 'operador' && dashboard.customerGyms.length > 0 && <a className="nav-link" href={myCentersUrl}>{t("Mis centros de entrenamiento")}</a>}
             {dashboard.hasClassAgenda && <a className="plan-contact-link" href={gymUrl(gym._id) + '/agenda'}>{t("Ver agenda")}</a>}
             <a className="plan-contact-link" href={gymUrl(gym._id) + '/plantillas'}>{t("Plantillas de rutinas")}</a>
             <button onClick={openClientEditor}>{t("Vincular socio")}</button>
