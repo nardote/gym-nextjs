@@ -17,6 +17,7 @@ export const config = { api: { bodyParser: false, responseLimit: false } }
 
 export default function proxy(req, res) {
   const pathname = req.url.split('?')[0]
+  const health = pathname === '/api/health' && req.method === 'GET'
   const isWebhook = pathname === '/api/subscriptions/webhook'
   const privateImage = privateImagePath.test(pathname) && (req.method === 'GET' || req.method === 'HEAD')
 
@@ -38,11 +39,19 @@ export default function proxy(req, res) {
   return new Promise(resolve => {
     res.once('close', resolve)
     res.once('finish', resolve)
-    const upstream = httpsRequest(backend, { method: req.method, path: req.url, headers }, response => {
+    const path = health ? '/api/auth/google/status' : req.url
+    const upstream = httpsRequest(backend, { method: req.method, path, headers }, response => {
+      if (health && response.statusCode === 200) {
+        response.resume()
+        res.setHeader('Cache-Control', 'no-store')
+        res.status(200).json({ ok: true })
+        return
+      }
       res.statusCode = response.statusCode
       for (const name of privateImage ? [...responseHeaders, ...imageResponseHeaders] : responseHeaders) {
         if (response.headers[name] !== undefined) res.setHeader(name, response.headers[name])
       }
+      if (health) res.setHeader('Cache-Control', 'no-store')
       if (response.statusCode === 304) {
         response.resume()
         res.end()

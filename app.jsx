@@ -1436,6 +1436,9 @@ export default function App({ section: initialSection = '' }) {
 
     const route = readRoute()
     setSelection(route)
+    if (route.section === 'login' || Object.hasOwn(signupKinds, route.section)) {
+      fetch('/api/health', { cache: 'no-store', credentials: 'omit' }).catch(() => {})
+    }
     api('auth/google/status').then(result => setGoogleEnabled(result.enabled)).catch(() => {})
     const params = new URLSearchParams(window.location.search)
     const googleStatus = params.get('google')
