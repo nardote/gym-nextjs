@@ -1,3 +1,4 @@
+import PublicHeader from '../public-header.jsx'
 import PageHelp from '../page-help.jsx'
 import BrandMark from '../brand-mark.jsx'
 import Head from 'next/head'
@@ -69,7 +70,7 @@ export default function Home({ homeUrl }) {
         __html: JSON.stringify(application).replace(/</g, '\\u003c')
       }} />
     </Head>
-    <header>
+    <PublicHeader>
       <div className="home-shell home-nav">
         <a className="home-brand" href="/">
           <BrandMark slogan={t('Gestión sin fricción')} />
@@ -84,7 +85,7 @@ export default function Home({ homeUrl }) {
           <PageHelp page="home" />
         </div>
       </div>
-    </header>
+    </PublicHeader>
     <main className="home-shell">
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-intro">
