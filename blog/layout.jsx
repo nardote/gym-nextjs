@@ -1,6 +1,5 @@
-import PublicHeader from '../public-header.jsx'
+import HomeHeader from '../home-header.jsx'
 import Head from 'next/head'
-import BrandMark from '../brand-mark.jsx'
 
 export default function BlogLayout({ title, description, path, homeUrl, image, children }) {
   const url = homeUrl && new URL(path, homeUrl).href
@@ -21,12 +20,7 @@ export default function BlogLayout({ title, description, path, homeUrl, image, c
       {preview && <meta property="og:image" content={preview} />}
       {preview && <meta property="og:image:alt" content={image.alt} />}
     </Head>
-    <PublicHeader>
-      <div className="home-shell home-nav">
-        <a className="home-brand" href="/"><BrandMark slogan="Gestión sin fricción" /></a>
-        <a className="home-login" href="/blog">Blog</a>
-      </div>
-    </PublicHeader>
+    <HomeHeader page="blog" />
     {children}
     <footer className="home-shell home-footer">
       <a href="/">Gimancio</a>

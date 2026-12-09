@@ -1,6 +1,4 @@
-import PublicHeader from '../public-header.jsx'
-import PageHelp from '../page-help.jsx'
-import BrandMark from '../brand-mark.jsx'
+import HomeHeader from '../home-header.jsx'
 import Head from 'next/head'
 import { useLanguage } from '../language.jsx'
 import { getHomeUrl } from '../site-url.js'
@@ -70,22 +68,7 @@ export default function Home({ homeUrl }) {
         __html: JSON.stringify(application).replace(/</g, '\\u003c')
       }} />
     </Head>
-    <PublicHeader>
-      <div className="home-shell home-nav">
-        <a className="home-brand" href="/">
-          <BrandMark slogan={t('Gestión sin fricción')} />
-        </a>
-        <nav aria-label={t('Navegación principal')}>
-          <a href="#funciones">{t('Funciones')}</a>
-          <a href="#plan">{t('Plan gratuito')}</a>
-          <a href="/blog">Blog</a>
-        </nav>
-        <div className="header-actions">
-          <a className="home-login" href="/login">{t('Iniciar sesión')}</a>
-          <PageHelp page="home" />
-        </div>
-      </div>
-    </PublicHeader>
+    <HomeHeader />
     <main className="home-shell">
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-intro">
