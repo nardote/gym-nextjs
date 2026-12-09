@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from './loading-skeleton.jsx'
 import LoadingStatus from './loading-status.jsx'
 import { PageTitle } from './brand-mark.jsx'
 import { showFieldError, ValidatedForm } from './form-validation.jsx'
@@ -83,7 +84,7 @@ export default function WorkoutTemplates({ gym, api }) {
           <a className="plan-contact-link" href={gymUrl(gymId) + '/plantillas/nueva'}>{t("Crear plantilla")}</a>
         </div>
         {error && <p role="alert">{t(error)}</p>}
-        {loading && <LoadingStatus>{t("Cargando plantillas…")}</LoadingStatus>}
+        {loading && <LoadingSkeleton label={t("Cargando plantillas…")} />}
         {templates?.length ? <ul className="clients">
           {templates.map(item => <li className="card client-row" key={item._id}>
             <div><strong>{item.name}</strong><p className="muted">{item.weeks} {item.weeks === 1 ? t('semana') : t('semanas')}

@@ -1,0 +1,101 @@
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.form {
+  width: min(100%, 28rem);
+  margin-inline: auto;
+}
+
+.items,
+.field,
+.days {
+  display: grid;
+  gap: .75rem;
+}
+
+.catalog .items,
+.cards .items {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-bottom: .75rem;
+}
+
+.field {
+  gap: .5rem;
+  margin-block: 1rem;
+}
+
+.title,
+.line,
+.input,
+.button,
+.avatar,
+.search,
+.image {
+  background: var(--line-soft);
+  border-radius: 8px;
+  animation: pulse 1.6s ease-in-out infinite alternate;
+}
+
+.title {
+  width: min(65%, 14rem);
+  height: 1.25rem;
+  margin-bottom: .75rem;
+}
+
+.line {
+  width: min(50%, 9rem);
+  height: .75rem;
+}
+
+.input,
+.button,
+.search {
+  height: 2.75rem;
+}
+
+.button {
+  width: min(100%, 8rem);
+}
+
+.avatar {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  margin-bottom: 1rem;
+}
+
+.search {
+  width: min(100%, 28rem);
+  margin-block: 1rem;
+}
+
+.image {
+  aspect-ratio: 4 / 3;
+  margin-bottom: .75rem;
+}
+
+@keyframes pulse {
+  to { opacity: .5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .line,
+  .input,
+  .button,
+  .avatar,
+  .search,
+  .image {
+    animation: none;
+  }
+}

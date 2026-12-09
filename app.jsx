@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from './loading-skeleton.jsx'
 import MemberImport from './member-import.jsx'
 import LoadingStatus from './loading-status.jsx'
 import PageHelp from './page-help.jsx'
@@ -495,7 +496,7 @@ function ClassAgenda({ gym, activityId }) {
       </PageTitle>
     </div>
     {error && <p role="alert">{t(error)}</p>}
-    {!data && !error && <LoadingStatus>{t("Cargando agenda…")}</LoadingStatus>}
+    {!data && !error && <LoadingSkeleton label={t("Cargando agenda…")} layout="calendar" />}
     {data && (activityId ? <>
       {data.activity.description && <p>{data.activity.description}</p>}
       {data.activity.classCount != null && <p className="muted">
@@ -561,7 +562,7 @@ function ActivityEntries({ endpoint, gym, kind = '' }) {
   const visibleEvents = kind ? events?.filter(event => event.kind === kind) : events
   return <div className="card activity-card">
       {error && <p className="error" role="alert">{t(error)}</p>}
-      {!events && !error && <LoadingStatus>{t("Cargando actividad…")}</LoadingStatus>}
+      {!events && !error && <LoadingSkeleton label={t("Cargando actividad…")} />}
       {visibleEvents && (visibleEvents.length ? <ul className="activity-list">
         {visibleEvents.map(event => <li key={event.kind + ':' + event._id}>
           <div>
@@ -1713,7 +1714,7 @@ export default function App({ section: initialSection = '' }) {
       </div>
     </div></header>
     <main className={user ? 'workspace' : 'entry'}>
-      {loading || busy ? <LoadingStatus>{t("Cargando…")}</LoadingStatus> : <p role="status">{t(notice)}</p>}
+      {loading ? <LoadingSkeleton label={t("Cargando…")} layout={section === "login" || Object.hasOwn(signupKinds, section) ? "form" : "cards"} /> : <p role="status">{t(notice)}</p>}
       {!loading && welcomeLinkFailed && <a className="nav-link" href="/login">{t("Ingresar")}</a>}
       {!loading && !user && section === 'login' && <div className="login-layout">
         <section className="card login">

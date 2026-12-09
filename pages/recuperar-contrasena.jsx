@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../loading-skeleton.jsx'
 import Head from 'next/head'
 import { useEffect, useState } from 'react'
 import BrandMark, { PageTitle } from '../brand-mark.jsx'
@@ -64,7 +65,7 @@ export default function RecoverPassword() {
     <main className="entry">
       <section className="card login">
         <PageTitle>{t(token ? 'Elegí una contraseña nueva' : title)}</PageTitle>
-        {token === null && <LoadingStatus>{t('Cargando…')}</LoadingStatus>}
+        {token === null && <LoadingSkeleton label={t('Cargando…')} layout="form" />}
         {status === 'done' && <p role="status">{t(token
           ? 'Tu contraseña se actualizó. Ya podés iniciar sesión.'
           : 'Si ese correo está asociado a una cuenta con contraseña, vas a recibir un enlace para restablecerla.')}</p>}

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from './loading-skeleton.jsx'
 import LoadingStatus from './loading-status.jsx'
 import { PageTitle } from './brand-mark.jsx'
 import { showFieldError, ValidatedForm } from './form-validation.jsx'
@@ -111,7 +112,7 @@ export default function Profile({ api, onPhotoSaved, showActivity }) {
       {showActivity && <a className="nav-link" href="/actividad">{t("Actividad")}</a>}
     </div>
     {error && <p role="alert">{t(error)}</p>}
-    {!profile && !error && <LoadingStatus>{t("Cargando perfil…")}</LoadingStatus>}
+    {!profile && !error && <LoadingSkeleton label={t("Cargando perfil…")} layout="profile" />}
     {profile?.emailVerified !== undefined && <div className="actions email-verification">
       <span>{t(profile.emailVerified ? "Correo verificado" : "Correo pendiente de verificación")}</span>
       {!profile.emailVerified && <button type="button" className="secondary" disabled={sendingVerification}

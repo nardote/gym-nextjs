@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from './loading-skeleton.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { PageTitle } from './brand-mark.jsx'
 import { gymUrl } from './center-routes.js'
@@ -106,7 +107,7 @@ export default function StaffClassAgenda({ gym, today, api }) {
       <button type="button" className="secondary" onClick={() => changeWeek(7)}>{t('Semana siguiente')} →</button>
     </div>
     {loadError && <p className="error" role="alert">{t(loadError)}</p>}
-    {!calendar && !loadError && <p role="status">{t('Cargando agenda…')}</p>}
+    {!calendar && !loadError && <LoadingSkeleton label={t('Cargando agenda…')} layout="calendar" />}
     {calendar && <>
       {!calendar.classes.length && <p role="status">{t('No hay clases programadas para este período.')}</p>}
       <div className="staff-agenda-week">

@@ -1,4 +1,4 @@
-import LoadingStatus from './loading-status.jsx'
+import { LoadingSkeleton } from './loading-skeleton.jsx'
 import { PageTitle } from './brand-mark.jsx'
 import { showFieldError, ValidatedForm } from './form-validation.jsx'
 import { useToast } from './toast.jsx'
@@ -401,7 +401,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
     onCancel={Container === 'dialog' ? event => { event.preventDefault(); onClose() } : undefined}>
     {staff ? <h2 id="workout-title">{template?.name ?? t("Editar plan de entrenamiento")}</h2>
       : guided ? <PageTitle id="workout-title" gym={gym}>{t("Rutina del día")}</PageTitle> : <h2 id="workout-title">{t("Mi plan de entrenamiento")}</h2>}
-    {loading && <LoadingStatus>{t("Cargando plan…")}</LoadingStatus>}
+    {loading && <LoadingSkeleton label={t("Cargando plan…")} />}
     {error && <p className="error" role="alert">{t(error)}</p>}
     {guided && scheduledDate && <p className="workout-schedule-alert" role="alert">
       {t("Esta rutina está programada para otro día.")}{' '}
@@ -508,7 +508,7 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
             </li>)}
           </ul>}
           <div className="actions catalog-pagination">
-            {catalogStatus === 'loading' ? <LoadingStatus>{t("Cargando catálogo…")}</LoadingStatus> :
+            {catalogStatus === 'loading' ? <LoadingSkeleton label={t("Cargando catálogo…")} /> :
               <p className="muted" role="status">{catalogStatus || (matches.length
               ? `${firstResult + 1}–${firstResult + visibleMatches.length} ${t("de un total de")} ${matches.length} ${t("ejercicios")}`
               : t("No se encontraron ejercicios."))}</p>}
