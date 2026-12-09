@@ -2,6 +2,7 @@ import { LoadingSkeleton } from './loading-skeleton.jsx'
 import MemberImport from './member-import.jsx'
 import LoadingStatus from './loading-status.jsx'
 import PageHelp from './page-help.jsx'
+import HomeHeader from './home-header.jsx'
 import MemberSearch from './member-search.jsx'
 import { selectMemberList } from './member-list.js'
 import { clearFieldError, showFieldError, ValidatedForm } from './form-validation.jsx'
@@ -1634,6 +1635,7 @@ export default function App({ section: initialSection = '' }) {
     : null
   const helpPage = profilePage ? 'perfil' : restricted ? 'management' : customerDetail ? 'customer-detail'
     : customerHome ? myCentersSection : clientActionPage ? 'clientes' : section === 'panel' ? 'management' : section || 'management'
+  const publicEntryPage = !user && (section === 'login' || Object.hasOwn(signupKinds, section))
   const welcomePage = section === '' || section === 'panel' || (customerPage && customerDetail)
   async function saveWelcomePreference() {
     try {
@@ -1673,7 +1675,7 @@ export default function App({ section: initialSection = '' }) {
       googleNotice={memberGoogleNotice} onDismissGoogleNotice={() => setMemberGoogleNotice('')}
       onComplete={() => refresh()} />}
     <Head><title>{t("Gestión del centro de entrenamiento")}</title></Head>
-    <header><div className="bar">
+    {publicEntryPage ? <HomeHeader page={section} /> : <header><div className="bar">
       <a className="brand" href={user ? '/panel' : '/'}>
         <BrandMark slogan={t('Gestión sin fricción')} />
       </a>
@@ -1712,7 +1714,7 @@ export default function App({ section: initialSection = '' }) {
             welcomeUserId={!loading && welcomePage && !user?.hideWelcome && !user?.memberSetup ? user?._id : undefined}
             onHideWelcome={saveWelcomePreference} />}
       </div>
-    </div></header>
+    </div></header>}
     <main className={user ? 'workspace' : 'entry'}>
       {loading ? <LoadingSkeleton label={t("Cargando…")} layout={section === "login" || Object.hasOwn(signupKinds, section) ? "form" : "cards"} /> : <p role="status">{t(notice)}</p>}
       {!loading && welcomeLinkFailed && <a className="nav-link" href="/login">{t("Ingresar")}</a>}
