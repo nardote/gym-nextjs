@@ -13,7 +13,7 @@ export function getStaticProps({ params }) {
 }
 
 export default function BlogArticle({ article, homeUrl }) {
-  const { slug, title, category, summary, image, evidence, application, followUp, paper } = article
+  const { slug, title, category, summary, image, evidence, application, followUp, paper, paragraphs, firstStep } = article
 
   return <BlogLayout title={title} description={summary} path={blogPath(slug)}
     image={image} homeUrl={homeUrl}>
@@ -25,7 +25,7 @@ export default function BlogArticle({ article, homeUrl }) {
         <p className="blog-deck">{summary}</p>
         <img className="blog-cover" src={image.src} alt={image.alt} width="720" height="480"
           fetchPriority="high" />
-        <div className="blog-prose">
+        {paper ? <div className="blog-prose">
           <h2>Qué encontró el estudio</h2>
           {evidence.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           <h2>Cómo aplicarlo en el centro</h2>
@@ -37,7 +37,11 @@ export default function BlogArticle({ article, homeUrl }) {
             <p>{paper.citation}</p>
             <a href={`https://pubmed.ncbi.nlm.nih.gov/${paper.pmid}/`}>PubMed · PMID {paper.pmid}</a>
           </aside>
-        </div>
+        </div> : <div className="blog-prose">
+          {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          <h2>Para empezar</h2>
+          <p>{firstStep}</p>
+        </div>}
       </article>
     </main>
   </BlogLayout>
