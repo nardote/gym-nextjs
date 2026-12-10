@@ -3,8 +3,8 @@ import { useLanguage } from './language.jsx'
 import { myCentersSection, myCentersUrl } from './center-routes.js'
 
 const workout = [
-  ['.workout-weeks', 'Semanas', 'Elegí la semana o agregá una nueva. También podés copiar la semana seleccionada.', 'Weeks', 'Select, add or duplicate a week.'],
-  ['.workout-sources', 'Ejercicios', 'Buscá en el catálogo o agregá un ejercicio manual. Definí los días, las series, las repeticiones y la carga.', 'Exercises', 'Search the catalog or add an exercise manually, then set its days, sets, reps and load.']
+  ['.template-editor-heading', 'Semanas', 'Agregá una columna por semana. También podés copiar una semana existente.', 'Weeks', 'Add a column for each week. You can also duplicate an existing week.'],
+  ['.template-text-button', 'Ejercicios', 'Agregá ejercicios desde el catálogo y arrastrá los bloques para ordenarlos.', 'Exercises', 'Add exercises from the catalog and drag them to reorder.']
 ]
 const coverage = [
   ['main .coverage-editor', 'Opción de pago', 'Editá el nombre, la descripción, la duración y el precio.', 'Payment option', 'Edit the name, description, duration and price.'],

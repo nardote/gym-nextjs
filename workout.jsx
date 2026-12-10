@@ -12,7 +12,7 @@ function localizedCatalog(records) {
     if (!names.length) return []
     return [{
       _id: record._id, name: record.name.es || names[0],
-      sourceUrl: record.sourceUrl, imageUrl: record.imageUrl,
+      sourceUrl: record.sourceUrl, imageUrl: record.imageUrl, imageStorageUrl: record.imageStorageUrl,
       instructions: record.instructions,
       searchName: searchText(names.join(' '))
     }]
@@ -20,12 +20,28 @@ function localizedCatalog(records) {
 }
 const pageSize = 50
 const weekDate = date => date.split('-').reverse().join('/')
+const shiftDate = (date, days) => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10)
 const workoutDays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 const exerciseDays = exercise => exercise.days ?? (exercise.day ? [exercise.day] : [])
-const blank = { name: '', sets: '', reps: '', weight: '', notes: '', instructions: {}, sourceUrl: '', imageUrl: '' }
+const blank = { name: '', sets: '', reps: '', weight: '0', notes: '', instructions: {}, sourceUrl: '', imageUrl: '' }
 const languageNames = { es: 'Español', en: 'Inglés', pt: 'Portugués', it: 'Italiano', fr: 'Francés', de: 'Alemán' }
 const instructionTexts = exercise => ({ ...(exercise.notes && { es: exercise.notes }), ...exercise.instructions })
 const defaultLanguage = languages => languages.includes('es') ? 'es' : (languages[0] ?? 'es')
+
+function commonExerciseDays(rows) {
+  const first = rows.length ? exerciseDays(rows[0]) : []
+  return rows.every(row => {
+    const days = exerciseDays(row)
+    return days.length === first.length && days.every(day => first.includes(day))
+  }) ? first : []
+}
+
+function serializeExercises(exercises) {
+  return exercises.map(({ rowId, sets, reps, weight, durationSeconds, imageStorageUrl, ...fields }) => ({
+    ...fields, sets: Number(sets), reps: reps === 'max' ? reps : Number(reps), weight: String(weight),
+    ...(durationSeconds != null && durationSeconds !== '' && { durationSeconds: Number(durationSeconds) })
+  }))
+}
 
 function InstructionLanguage({ languages, value, onChange }) {
   const { t } = useLanguage()
@@ -61,12 +77,13 @@ function ExerciseSummary({ exercise }) {
   </li>
 }
 
-function ExercisePreview({ name, imageUrl }) {
+function ExercisePreview({ name, imageUrl, imageStorageUrl }) {
   const { t } = useLanguage()
-  const [unavailable, setUnavailable] = useState(false)
-  if (!imageUrl || unavailable) return <p className="muted">{t("Imagen no disponible.")}</p>
-  return <img className="exercise-preview" src={imageUrl} alt={t("Demostración de ") + name}
-    loading="lazy" referrerPolicy="no-referrer" onError={() => setUnavailable(true)} />
+  const [failedImages, setFailedImages] = useState([])
+  const image = [imageStorageUrl, imageUrl].find(url => /^https:\/\//i.test(url ?? '') && !failedImages.includes(url))
+  if (!image) return <p className="muted">{t("Imagen no disponible.")}</p>
+  return <img key={image} className="exercise-preview" src={image} alt={t("Demostración de ") + name}
+    loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedImages(urls => [...urls, image])} />
 }
 
 function WorkoutDayPicker({ label, days, onChange, disabled, children, name }) {
@@ -88,15 +105,30 @@ function WorkoutDayPicker({ label, days, onChange, disabled, children, name }) {
   </fieldset>
 }
 
-function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, onMove, onRemove, nameSearch }) {
+function PencilIcon() {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m15 5 4 4M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.5 15Z" />
+  </svg>
+}
+
+function TrashIcon() {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
+  </svg>
+}
+
+function ExerciseFields({ exercise, index, onChange, nameSearch }) {
   const { t } = useLanguage()
   const panelId = useId()
   const nameHelpId = `${panelId}-name-help`
   const nameInput = useRef(null)
   const [editingName, setEditingName] = useState(false)
+  const [previousReps, setPreviousReps] = useState('')
   const editNameLabel = t("Editar nombre")
+  const repsId = `${panelId}-reps`
   const maxReps = exercise.reps === 'max'
-  const removeLabel = `${t("Quitar ejercicio")} ${index + 1}`
   const values = instructionTexts(exercise)
   const language = defaultLanguage(Object.keys(values))
   const field = name => ({
@@ -104,25 +136,8 @@ function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, on
     value: exercise[name] ?? '',
     onChange: event => onChange(name, event.target.value)
   })
-  return <div className="workout-fields" data-exercise-row={exercise.rowId}
-    onInvalidCapture={event => {
-      if (expanded) return
-      const firstInvalid = Array.from(event.target.form.elements).find(control => control.willValidate && !control.validity.valid)
-      if (firstInvalid === event.target) flushSync(onOpen)
-    }}>
-    <div className="workout-exercise-header" hidden={expanded}>
-      <button className="secondary workout-exercise-toggle" type="button" aria-expanded={expanded}
-        aria-controls={panelId} onClick={onOpen}>
-        {exercise.name?.trim() || `${t("Ejercicio")} ${index + 1}`}
-      </button>
-      <div className="workout-exercise-actions">
-        <button className="secondary" type="button" disabled={index === 0} onClick={() => onMove(-1)}
-          aria-label={`${t("Subir ejercicio")} ${index + 1}`} title={t("Subir ejercicio")}>↑</button>
-        <button className="secondary" type="button" disabled={index === total - 1} onClick={() => onMove(1)}
-          aria-label={`${t("Bajar ejercicio")} ${index + 1}`} title={t("Bajar ejercicio")}>↓</button>
-      </div>
-    </div>
-    <div id={panelId} className="workout-exercise-panel" hidden={!expanded}>
+  return <div className="workout-fields">
+    <div className="workout-exercise-panel">
       <div className="workout-exercise-name"
         onBlur={event => {
           if (nameSearch.active && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) nameSearch.dismiss()
@@ -158,45 +173,311 @@ function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, on
             })
             nameInput.current.focus()
           }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
-            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m15 5 4 4M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.5 15Z" />
-          </svg>
+          <PencilIcon />
         </button>
         {editingName && <small id={nameHelpId} className="muted workout-name-help">{t("Podés cambiar el nombre del ejercicio.")}</small>}
         {nameSearch.active && <div id={nameSearch.id} className="catalog-dropdown workout-name-results">{nameSearch.results}</div>}
       </div>
       <WorkoutDayPicker name={`exercise-${index}-days`} label={t("Días de entrenamiento")} days={exerciseDays(exercise)} onChange={days => onChange('days', days)} />
       <div className="workout-numbers">
-        <label>{t("Series")}<input {...field('sets')} type="number" min="1" max="100" required /></label>
-        <div className="workout-repetitions">
-          <label>{t("Repeticiones por serie")}<input {...field('reps')} value={maxReps ? '' : exercise.reps ?? ''}
-            type="number" min="1" max="1000" disabled={maxReps} required={!maxReps} /></label>
-          <label className="workout-repetitions-option">
-            <input type="checkbox" checked={maxReps}
-              onChange={event => onChange('reps', event.target.checked ? 'max' : '')} />
-            {t("Máximas repeticiones")}
-          </label>
+        <label><span>{t("Series")}</span><input {...field('sets')} type="number" min="1" max="100" required /></label>
+        <div className="workout-reps-field">
+          <label htmlFor={repsId}>{t("Repeticiones por serie")}</label>
+          <div className="workout-reps-control" data-error-group>
+            <input {...field('reps')} id={repsId} type="number" min="1" max="1000"
+              value={maxReps ? '' : exercise.reps ?? ''} disabled={maxReps} required={!maxReps} />
+            <label className="checkbox-field workout-reps-max">
+              <input type="checkbox" checked={maxReps} onChange={event => {
+                const checked = event.target.checked
+                if (checked) setPreviousReps(exercise.reps ?? '')
+                onChange('reps', checked ? 'max' : previousReps)
+              }} />
+              {t("Máximas")}
+            </label>
+          </div>
         </div>
-        <label>{t("Peso (kg)")}<input {...field('weight')} inputMode="decimal" placeholder="0" maxLength={7}
+        <label><span>{t("Peso (kg)")}</span><input {...field('weight')} inputMode="decimal" placeholder="0" maxLength={7}
           pattern="[0-9]{1,4}([,.][0-9]{1,2})?" required /></label>
-        <label>{t("Tiempo (segundos)")}<input {...field('durationSeconds')} type="number" min="1" max={Number.MAX_SAFE_INTEGER} /></label>
+        <label><span>{t("Tiempo (segundos)")}</span><input {...field('durationSeconds')} type="number" min="1" max={Number.MAX_SAFE_INTEGER} /></label>
       </div>
       <div className="workout-exercise-instructions">
-        <ExercisePreview key={exercise.imageUrl} name={exercise.name} imageUrl={exercise.imageUrl} />
+        <ExercisePreview key={JSON.stringify([exercise.imageStorageUrl, exercise.imageUrl])}
+          name={exercise.name} imageUrl={exercise.imageUrl} imageStorageUrl={exercise.imageStorageUrl} />
         <label>{t("Indicaciones")}<textarea name={`exercise-${index}-instructions`} value={values[language] ?? ''} lang={language}
           onChange={event => onChange('instructions', { ...exercise.instructions, [language]: event.target.value })}
           maxLength={300} rows={3} /></label>
       </div>
-      <button className="secondary workout-remove-exercise" type="button" onClick={onRemove}
-        aria-label={removeLabel} title={removeLabel}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
-          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
-        </svg>
-      </button>
     </div>
   </div>
+}
+
+function WorkoutWeekDateDialog({ start, onApply, onClose }) {
+  const { t } = useLanguage()
+  const dialog = useRef(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const element = dialog.current
+    element.showModal()
+    return () => element.close()
+  }, [])
+
+  return <dialog ref={dialog} aria-labelledby={titleId} onCancel={event => {
+    event.preventDefault()
+    onClose()
+  }}>
+    <h2 id={titleId}>{t("Cambiar fecha")}</h2>
+    <ValidatedForm onSubmit={event => {
+      event.preventDefault()
+      const form = event.currentTarget
+      const message = onApply(new FormData(form).get('start'))
+      if (message) showFieldError(form, { message }, t, 'start')
+      else onClose()
+    }}>
+      <label>{t("Fecha de inicio")}
+        <input type="date" name="start" defaultValue={start} min="1000-01-01" max="9999-12-25" required autoFocus />
+      </label>
+      <small className="muted">{t("Las siguientes semanas se acomodan a la nueva fecha.")}</small>
+      <div className="actions">
+        <button type="button" className="secondary" onClick={onClose}>{t("Cancelar")}</button>
+        <button type="submit">{t("Aplicar fecha")}</button>
+      </div>
+    </ValidatedForm>
+  </dialog>
+}
+
+function DeleteWeekDialog({ number, onConfirm, onClose }) {
+  const { t } = useLanguage()
+  const dialog = useRef(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const element = dialog.current
+    element.showModal()
+    return () => element.close()
+  }, [])
+
+  return <dialog ref={dialog} aria-labelledby={titleId} onCancel={event => {
+    event.preventDefault()
+    onClose()
+  }}>
+    <h2 id={titleId}>{t("Borrar semana")}</h2>
+    <p><strong>{t("Semana")} {number}</strong></p>
+    <p>{t("La semana y sus ejercicios se borrarán al guardar los cambios.")}</p>
+    <div className="actions">
+      <button type="button" className="secondary" autoFocus onClick={onClose}>{t("Cancelar")}</button>
+      <button type="button" onClick={onConfirm}>{t("Borrar semana")}</button>
+    </div>
+  </dialog>
+}
+
+function useTouchExerciseDrag(board, onMove) {
+  const gesture = useRef(null)
+  const frame = useRef(null)
+  const [target, setTarget] = useState(null)
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+
+  function findTarget(pointer) {
+    const hit = document.elementFromPoint(pointer.x, pointer.y)
+    const column = hit?.closest('[data-week-id]')
+    if (!column || !board.current?.contains(column)) return null
+    const weekId = column.dataset.weekId
+    const length = Number(column.dataset.exerciseCount)
+    if (weekId !== pointer.weekId && length >= 30) return null
+    const row = hit.closest('[data-exercise-index]')
+    return { weekId, index: row ? Number(row.dataset.exerciseIndex) : length }
+  }
+
+  function track() {
+    const pointer = gesture.current
+    if (!pointer?.moved) return
+    const edge = Math.min(72, window.innerHeight / 5)
+    const top = Math.max(0, edge - pointer.y)
+    const bottom = Math.max(0, pointer.y - (window.innerHeight - edge))
+    if (top || bottom) window.scrollBy(0, (bottom - top) / 5)
+    const next = findTarget(pointer)
+    setTarget(current => current?.weekId === next?.weekId && current?.index === next?.index ? current : next)
+    frame.current = requestAnimationFrame(track)
+  }
+
+  function start(event, weekId, index) {
+    if (event.pointerType !== 'touch' || !event.isPrimary || gesture.current) return
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    gesture.current = {
+      pointerId: event.pointerId, weekId, index,
+      x: event.clientX, y: event.clientY, moved: false
+    }
+  }
+
+  function move(event) {
+    const pointer = gesture.current
+    if (pointer?.pointerId !== event.pointerId) return
+    if (!pointer.moved && Math.hypot(pointer.x - event.clientX, pointer.y - event.clientY) < 6) return
+    pointer.x = event.clientX
+    pointer.y = event.clientY
+    if (!pointer.moved) {
+      pointer.moved = true
+      frame.current = requestAnimationFrame(track)
+    }
+  }
+
+  function finish(event) {
+    const pointer = gesture.current
+    if (pointer?.pointerId !== event.pointerId) return
+    cancelAnimationFrame(frame.current)
+    gesture.current = null
+    setTarget(null)
+    if (event.type !== 'pointerup' || !pointer.moved) return
+    const next = findTarget({ ...pointer, x: event.clientX, y: event.clientY })
+    if (next) onMove(pointer.weekId, pointer.index, next.weekId, next.index)
+  }
+
+  return { target, start, move, finish, isActive: () => gesture.current !== null }
+}
+
+function WorkoutWeekColumn({ week, number, dated, current, rows, saving, canCopy, onEdit, onAdd, onCopy, onDelete,
+  drag, setDrag, onMove, touchDrag, canMoveBetween, onMoveAdjacent, onReschedule }) {
+  const { t } = useLanguage()
+  const [dropTarget, setDropTarget] = useState(null)
+  const [editingDate, setEditingDate] = useState(false)
+  const headingId = useId()
+
+  const canDrop = drag && !saving && (drag.weekId === week._id || rows.length < 30)
+  const highlighted = touchDrag.target?.weekId === week._id ? touchDrag.target.index : canDrop ? dropTarget : null
+  const dropIndex = event => Number(event.target.closest('[data-exercise-index]')?.dataset.exerciseIndex ?? rows.length)
+
+  return <section className={highlighted === rows.length ? "template-week is-drop-target" : "template-week"}
+    aria-labelledby={headingId}
+    onDragOver={event => {
+      if (!canDrop) return
+      event.preventDefault()
+      event.dataTransfer.dropEffect = 'move'
+      setDropTarget(dropIndex(event))
+    }}
+    onDragLeave={event => {
+      if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget)) setDropTarget(null)
+    }}
+    onDrop={event => {
+      if (!canDrop) return
+      event.preventDefault()
+      onMove(drag.weekId, drag.index, week._id, dropIndex(event))
+      setDropTarget(null)
+      setDrag(null)
+    }}>
+    <header className="template-week-header">
+      <h3 id={headingId}>{t("Semana")} {number}</h3>
+      <span className="muted">{rows.length} {t(rows.length === 1 ? "ejercicio" : "ejercicios")}</span>
+    </header>
+    {dated && <div className="template-week-date">
+      <p className="muted">
+        <time dateTime={week.start}>{weekDate(week.start)}</time>{t(" al ")}
+        <time dateTime={week.end}>{weekDate(week.end)}</time>{current && t(" · Actual")}
+      </p>
+      <button type="button" className="secondary template-week-date-edit" disabled={saving}
+        aria-label={t("Cambiar fecha") + ' · ' + t("Semana") + ' ' + number} title={t("Cambiar fecha")}
+        aria-haspopup="dialog" onClick={() => setEditingDate(true)}>
+        <PencilIcon />
+      </button>
+      {editingDate && <WorkoutWeekDateDialog start={week.start} onApply={onReschedule} onClose={() => setEditingDate(false)} />}
+    </div>}
+    <ol className="template-week-exercises">
+      {rows.map((exercise, index) => <li key={exercise._id ?? exercise.rowId}
+        data-exercise-index={index}
+        className={highlighted === index ? "template-exercise is-drop-target" : "template-exercise"}
+        draggable={!saving && (rows.length > 1 || canMoveBetween)}
+        onDragStart={event => {
+          if (touchDrag.isActive()) {
+            event.preventDefault()
+            return
+          }
+          event.dataTransfer.effectAllowed = 'move'
+          event.dataTransfer.setData('text/plain', exercise.name)
+          setDrag({ weekId: week._id, index })
+        }}
+        onDragEnd={() => {
+          setDropTarget(null)
+          setDrag(null)
+        }}>
+        <button className="secondary template-exercise-open" type="button" disabled={saving}
+          aria-haspopup="dialog" onClick={() => onEdit(index)}>
+          <strong>{exercise.name}</strong>
+          <small className="muted">{exercise.sets} × {exercise.reps === 'max' ? t("Máximas") : exercise.reps}
+            {exercise.durationSeconds ? ' · ' + exercise.durationSeconds + ' s' : ''}</small>
+        </button>
+        {(rows.length > 1 || canMoveBetween) && <button className="secondary template-exercise-handle" type="button" disabled={saving}
+          aria-label={t("Reordenar ejercicio con las flechas del teclado") + ' · ' + exercise.name}
+          title={t("Arrastrar para reordenar")}
+          onPointerDown={event => touchDrag.start(event, week._id, index)}
+          onKeyDown={event => {
+            if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+              event.preventDefault()
+              onMove(week._id, index, week._id, index + (event.key === 'ArrowUp' ? -1 : 1))
+            }
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+              event.preventDefault()
+              onMoveAdjacent(index, event.key === 'ArrowLeft' ? -1 : 1)
+            }
+          }}>
+          <span aria-hidden="true" />
+        </button>}
+      </li>)}
+    </ol>
+    {rows.length === 0 && <p className="muted">{t("Esta semana todavía no tiene ejercicios.")}</p>}
+    <button type="button" className="template-text-button" disabled={saving || rows.length >= 30} aria-haspopup="dialog" onClick={onAdd}>
+      + {t("Agregar ejercicio")}
+    </button>
+    <footer className="template-week-footer">
+      <button type="button" className="secondary" disabled={saving || !canCopy} onClick={() => onCopy(week._id)}>
+        {t("Copiar semana")}
+      </button>
+      <button type="button" className="secondary template-week-delete" disabled={saving}
+        aria-label={t("Borrar semana") + ' · ' + t("Semana") + ' ' + number} title={t("Borrar semana")}
+        aria-haspopup="dialog" onClick={onDelete}>
+        <TrashIcon />
+      </button>
+    </footer>
+  </section>
+}
+
+function WorkoutExerciseDialog({ exercise, index, adding, nameSearch, onChange, onCancel, onApply, onRemove }) {
+  const { t } = useLanguage()
+  const dialog = useRef(null)
+  const titleId = useId()
+  const removeLabel = t("Quitar ejercicio")
+
+  useEffect(() => {
+    const element = dialog.current
+    element.showModal()
+    return () => element.close()
+  }, [])
+
+  return <dialog ref={dialog} className="template-exercise-dialog" aria-labelledby={titleId} onCancel={event => {
+    event.preventDefault()
+    onCancel()
+  }}>
+    <h2 id={titleId} tabIndex={-1} autoFocus>{t(adding ? "Agregar ejercicio" : "Editar ejercicio")}</h2>
+    <ValidatedForm onSubmit={event => {
+      event.preventDefault()
+      if (!exercise.name?.trim()) {
+        showFieldError(event.currentTarget, { message: "Ingresá un nombre para el ejercicio." }, t, `exercise-${index}-name`)
+        return
+      }
+      onApply()
+    }}>
+      <ExerciseFields exercise={exercise} index={index} nameSearch={nameSearch}
+        onChange={onChange} />
+      <div className="actions template-exercise-actions">
+        {!adding && <button className="secondary workout-remove-exercise" type="button" onClick={onRemove}
+          aria-label={removeLabel} title={removeLabel}>
+          <TrashIcon />
+        </button>}
+        <button type="button" className="secondary" onClick={onCancel}>{t("Cancelar")}</button>
+        <button>{t(adding ? "Agregar ejercicio" : "Aplicar cambios")}</button>
+      </div>
+    </ValidatedForm>
+  </dialog>
 }
 
 function GuidedWorkout({ exercises, onFinish }) {
@@ -261,17 +542,31 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   const dialog = useRef(null)
   const nextId = useRef(0)
   const [exercises, setExercises] = useState([])
-  const [openExerciseId, setOpenExerciseId] = useState(null)
-  const [sharedDays, setSharedDays] = useState([])
   const [catalog, setCatalog] = useState([])
-  const [catalogStatus, setCatalogStatus] = useState('')
+  const [catalogError, setCatalogError] = useState(false)
+  const [catalogLoading, setCatalogLoading] = useState(true)
   const [runId, setRunId] = useState(null)
   const [scheduled, setScheduled] = useState(false)
   const [scheduledDate, setScheduledDate] = useState(null)
   const [weeks, setWeeks] = useState([])
+  const [weekDrafts, setWeekDrafts] = useState({})
+  const [drag, setDrag] = useState(null)
+  const [dateDrafts, setDateDrafts] = useState({})
+  const [removedWeeks, setRemovedWeeks] = useState([])
+  const [pendingDelete, setPendingDelete] = useState(null)
+  const visibleWeeks = weeks.filter(week => !removedWeeks.includes(week._id))
+  const [editingExercise, setEditingExercise] = useState(null)
+  const board = useRef(null)
+  const touchDrag = useTouchExerciseDrag(board, moveExercise)
+  const [scrollToWeek, setScrollToWeek] = useState(null)
+  useEffect(() => {
+    if (!scrollToWeek) return
+    const column = board.current?.querySelector('[data-week-id="' + CSS.escape(scrollToWeek) + '"]')
+    column?.scrollIntoView({ block: 'nearest', inline: 'end' })
+    setScrollToWeek(null)
+  }, [scrollToWeek])
   const [weekId, setWeekId] = useState(null)
   const [currentWeekId, setCurrentWeekId] = useState(null)
-  const [dirty, setDirty] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loaded, setLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -280,15 +575,9 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   const [assignment, setAssignment] = useState('')
   const [assigned, setAssigned] = useState(false)
   const assignmentRequest = useRef(null)
-  const [catalogTarget, setCatalogTarget] = useState(null)
+  const [catalogOpen, setCatalogOpen] = useState(false)
   const catalogId = useId()
   const dropdownTrigger = useRef(null)
-  const search = useRef(null)
-  useEffect(() => {
-    if (catalogTarget !== 'add' || !search.current) return
-    search.current.focus({ preventScroll: true })
-    search.current.scrollIntoView({ block: 'center', inline: 'nearest' })
-  }, [catalogTarget])
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
   const terms = searchText(query.trim()).split(/\s+/).filter(Boolean)
@@ -300,34 +589,33 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
     setPage(0)
   }
 
-  function openCatalog(target, trigger) {
-    if (catalogTarget === target) return
+  function openCatalog(trigger) {
+    if (catalogOpen) return
     dropdownTrigger.current = trigger
     filterCatalog('')
-    setCatalogTarget(target)
+    setCatalogOpen(true)
   }
 
   function closeCatalog() {
     dropdownTrigger.current?.focus()
-    setCatalogTarget(null)
+    setCatalogOpen(false)
   }
 
-  const catalogResults = catalogTarget === null ? null
-    : catalogStatus === 'loading' ? <LoadingSkeleton label={t("Cargando catálogo…")} />
+  const catalogResults = !catalogOpen ? null
+    : catalogLoading ? <LoadingSkeleton label={t("Cargando catálogo…")} />
     : <>
     {visibleMatches.length > 0 && <ul className="catalog-results" aria-label={t("Ejercicios encontrados")}>
-      {visibleMatches.map(({ _id, name, sourceUrl, imageUrl, instructions }) => <li key={_id}>
-        <button className="secondary" type="button" disabled={saving || (catalogTarget === 'add' && exercises.length >= 30)}
+      {visibleMatches.map(({ _id, name, sourceUrl, imageUrl, imageStorageUrl, instructions }) => <li key={_id}>
+        <button className="secondary" type="button"
           onClick={() => {
-            const selected = { name, sourceUrl: sourceUrl ?? '', imageUrl: imageUrl ?? '', instructions: instructions ?? {} }
-            if (catalogTarget === 'add') add(selected)
-            else changeExercises(rows => rows.map(row => row.rowId === catalogTarget ? { ...row, ...selected } : row))
+            const selected = { name, sourceUrl: sourceUrl ?? '', imageUrl: imageUrl ?? '', imageStorageUrl: imageStorageUrl ?? '', instructions: instructions ?? {} }
+            setEditingExercise(current => ({ ...current, exercise: { ...current.exercise, ...selected } }))
             closeCatalog()
           }}>{name}</button>
       </li>)}
     </ul>}
     <div className="actions catalog-pagination">
-      <p className="muted" role="status">{catalogStatus || (matches.length
+      <p className="muted" role="status">{catalogError ? t("No se pudo cargar el catálogo.") : (matches.length
         ? `${firstResult + 1}–${firstResult + visibleMatches.length} ${t("de un total de")} ${matches.length} ${t("ejercicios")}`
         : t("No se encontraron ejercicios."))}</p>
       {matches.length > pageSize && <div className="actions">
@@ -340,34 +628,24 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   </>
 
   function loadExercises(rows) {
-    setCatalogTarget(null)
-    setOpenExerciseId(null)
+    setCatalogOpen(false)
     setExercises(rows.map(exercise => ({ ...exercise, rowId: nextId.current++ })))
   }
 
   function selectWeek(id, available = weeks) {
     setWeekId(id ?? null)
-    const rows = available.find(week => week._id === id)?.exercises ?? []
-    const firstDays = rows.length ? exerciseDays(rows[0]) : []
-    const sameDays = rows.every(row => {
-      const days = exerciseDays(row)
-      return days.length === firstDays.length && days.every(day => firstDays.includes(day))
-    })
-    setSharedDays(sameDays ? firstDays : [])
-    loadExercises(rows)
-    setDirty(false)
+    loadExercises(available.find(week => week._id === id)?.exercises ?? [])
   }
 
-  function updatePlan(plan, selected = plan.currentWeekId ?? plan.weeks.at(-1)?._id) {
+  function updatePlan(plan) {
     setWeeks(plan.weeks)
     setCurrentWeekId(plan.currentWeekId)
-    selectWeek(selected, plan.weeks)
+    if (!staff) selectWeek(plan.currentWeekId ?? plan.weeks.at(-1)?._id, plan.weeks)
   }
 
   useEffect(() => {
     if (!staff && !guided) dialog.current.showModal()
     let active = true
-    setLoading(true)
     let requestId
     if (guided) {
       const page = window.history.state
@@ -394,64 +672,119 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   useEffect(() => {
     if (!staff) return
     let active = true
-    setCatalogStatus('loading')
+    setCatalogError(false)
+    setCatalogLoading(true)
     api('exercises/' + gymId).then(({ exercises }) => {
       if (!active) return
       setCatalog(localizedCatalog(exercises))
-      setCatalogStatus('')
-    }).catch(() => { if (active) setCatalogStatus(t("No se pudo cargar el catálogo.")) })
+    }).catch(() => { if (active) setCatalogError(true) })
+      .finally(() => { if (active) setCatalogLoading(false) })
     return () => { active = false }
   }, [api, gymId, staff])
 
-  function changeExercises(update) {
-    setExercises(update)
-    setDirty(true)
-  }
-  function add(exercise) {
-    const row = { ...blank, ...exercise, days: sharedDays, rowId: nextId.current++ }
-    changeExercises(rows => [...rows, row])
-    setOpenExerciseId(row.rowId)
+  function changeWeek(id, rows) {
+    setWeekDrafts(drafts => ({ ...drafts, [id]: rows }))
   }
 
-  function moveExercise(rowId, direction) {
-    changeExercises(rows => {
-      const index = rows.findIndex(row => row.rowId === rowId)
-      const target = index + direction
-      if (index < 0 || target < 0 || target >= rows.length) return rows
-      const ordered = [...rows]
-      ordered[index] = rows[target]
-      ordered[target] = rows[index]
-      return ordered
-    })
+  function moveExercise(fromId, fromIndex, toId, toIndex) {
+    if (saving || toIndex < 0) return
+    const source = weeks.find(week => week._id === fromId)
+    const destination = weeks.find(week => week._id === toId)
+    if (!source || !destination) return
+    const fromRows = [...(weekDrafts[fromId] ?? source.exercises)]
+    if (!fromRows[fromIndex]) return
+    if (fromId === toId) {
+      const target = Math.min(toIndex, fromRows.length - 1)
+      if (target === fromIndex) return
+      const [exercise] = fromRows.splice(fromIndex, 1)
+      fromRows.splice(target, 0, exercise)
+      changeWeek(fromId, fromRows)
+      return
+    }
+    const toRows = [...(weekDrafts[toId] ?? destination.exercises)]
+    if (toRows.length >= 30) return
+    const [exercise] = fromRows.splice(fromIndex, 1)
+    toRows.splice(toIndex, 0, exercise)
+    setWeekDrafts(drafts => ({ ...drafts, [fromId]: fromRows, [toId]: toRows }))
   }
 
-  async function save(event) {
-    event.preventDefault()
-    const form = event.currentTarget
+  function discardChanges() {
+    setWeekDrafts({})
+    setDateDrafts({})
+    setRemovedWeeks([])
+    setError('')
+  }
+
+  async function saveChanges() {
     setSaving(true)
     setError('')
     try {
-      const plan = await api('workout', { gymId, clientId, templateId, weekId, exercises: exercises.map(({ rowId, sets, reps, weight, durationSeconds, ...fields }) => ({
-        ...fields, sets: Number(sets), reps: reps === 'max' ? reps : Number(reps), weight: String(weight),
-        ...(durationSeconds != null && durationSeconds !== '' && { durationSeconds: Number(durationSeconds) })
-      })) })
-      updatePlan(plan, weekId)
-      showToast("Semana guardada.")
+      const changes = weeks.flatMap(({ _id: weekId }) => {
+        if (removedWeeks.includes(weekId)) return [{ weekId, remove: true }]
+        const rows = weekDrafts[weekId]
+        const start = dateDrafts[weekId]
+        if (!rows && !start) return []
+        return [{ weekId, ...(rows && { exercises: serializeExercises(rows) }), ...(start && { start }) }]
+      })
+      updatePlan(await api('workout/weeks/save', { gymId, clientId, templateId, changes }))
+      discardChanges()
+      showToast("Cambios guardados.")
     } catch (error) {
-      const row = error.field && form.elements.namedItem(error.field)?.closest('[data-exercise-row]')
-      if (row) flushSync(() => setOpenExerciseId(Number(row.dataset.exerciseRow)))
-      if (!showFieldError(form, error, t)) setError(error.message)
+      setError(error.message)
     } finally {
       setSaving(false)
     }
   }
 
-  async function addWeek(copy = false) {
+  function rescheduleWeek(index, start) {
+    const previous = visibleWeeks[index - 1]
+    if (previous && start <= shiftDate(dateDrafts[previous._id] ?? previous.start, 6)) {
+      return "La fecha de inicio debe ser posterior al fin de la semana anterior."
+    }
+    const selected = visibleWeeks[index]
+    const days = (Date.parse(start) - Date.parse(dateDrafts[selected._id] ?? selected.start)) / 86_400_000
+    const shifted = visibleWeeks.slice(index).map(week => [week, shiftDate(dateDrafts[week._id] ?? week.start, days)])
+    if (shifted.some(([, date]) => !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(date) || date > '9999-12-25')) {
+      return "Fecha de inicio inválida."
+    }
+    setDateDrafts(drafts => {
+      const next = { ...drafts }
+      for (const [week, date] of shifted) {
+        if (date === week.start) delete next[week._id]
+        else next[week._id] = date
+      }
+      return next
+    })
+    setError('')
+  }
+
+  function openExercise(week, rows, index) {
+    const adding = index === rows.length
+    const exercise = adding ? { ...blank, days: commonExerciseDays(rows), rowId: nextId.current++ } : rows[index]
+    setEditingExercise({ weekId: week._id, index, adding, exercise })
+  }
+
+  function closeExercise() {
+    setCatalogOpen(false)
+    setEditingExercise(null)
+  }
+
+  function applyExercise(remove = false) {
+    const { weekId: id, index, adding, exercise } = editingExercise
+    const rows = [...(weekDrafts[id] ?? weeks.find(week => week._id === id).exercises)]
+    if (remove) rows.splice(index, 1)
+    else rows.splice(index, adding ? 0 : 1, { ...exercise, name: exercise.name.trim() })
+    changeWeek(id, rows)
+    closeExercise()
+  }
+
+  async function addWeek(copyWeekId) {
     setSaving(true)
     setError('')
     try {
-      const plan = await api('workout/weeks', { gymId, clientId, templateId, ...(copy && { copyWeekId: weekId }) })
-      updatePlan(plan, plan.weekId)
+      const plan = await api('workout/weeks', { gymId, clientId, templateId, copyWeekId })
+      updatePlan(plan)
+      setScrollToWeek(plan.weekId)
     } catch (error) {
       setError(error.message)
     } finally {
@@ -469,15 +802,19 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
     }
   }
 
+  const hasDateDrafts = Object.keys(dateDrafts).length > 0
+  const hasChanges = Object.keys(weekDrafts).length > 0 || hasDateDrafts || removedWeeks.length > 0
+
   async function assignTemplate() {
-    if (!assignment || dirty || saving) return
+    if (!assignment || hasChanges || saving) return
     assignmentRequest.current ??= crypto.randomUUID()
     setSaving(true)
     setAssigned(false)
     setError('')
     try {
       const plan = await api('workout-templates/assign', { gymId, clientId, templateId: assignment, requestId: assignmentRequest.current })
-      updatePlan(plan, plan.weekId)
+      updatePlan(plan)
+      setScrollToWeek(plan.weekId)
       assignmentRequest.current = null
       setAssignment('')
       setAssigned(true)
@@ -488,12 +825,82 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
     }
   }
 
-  const Container = staff || guided ? 'section' : 'dialog'
-  const workoutClass = guided ? 'guided-workout-page' : staff ? 'workout-page' : 'workout-dialog'
+  if (staff) return <section className="template-editor" aria-labelledby="workout-title">
+    <div className="template-editor-heading">
+      <h2 id="workout-title">{template?.name ?? t("Editar plan de entrenamiento")}</h2>
+      {loaded && <div className="actions">
+        <button className="secondary" type="button" disabled={saving || hasDateDrafts || removedWeeks.length > 0 || weeks.length >= 52}
+          onClick={() => addWeek()}>+ {t("Agregar semana")}</button>
+        {hasChanges && <button className="secondary" type="button" disabled={saving} onClick={discardChanges}>{t("Descartar cambios")}</button>}
+        <button type="button" disabled={saving || !hasChanges} onClick={saveChanges}>{t("Guardar cambios")}</button>
+      </div>}
+    </div>
+    {loading && <LoadingSkeleton label={t("Cargando plan…")} />}
+    {error && <p className="error" role="alert">{t(error)}</p>}
+    {loaded && !templateId && <details className="workout-template-picker" onToggle={loadTemplates}>
+      <summary>{t("Asignar plantilla")}</summary>
+      <div className="workout-template-form">
+        {templates?.length > 0 ? <>
+          <label>{t("Plantilla")}<select value={assignment} disabled={hasChanges || saving}
+            onChange={event => { setAssignment(event.target.value); assignmentRequest.current = null; setAssigned(false) }}>
+            <option value="">{t("Elegí una plantilla")}</option>
+            {templates.map(item => <option key={item._id} value={item._id}>{item.name} · {item.weeks} {item.weeks === 1 ? t('semana') : t('semanas')}</option>)}
+          </select></label>
+          <p>{t("Se agregará una copia a partir de la primera semana disponible.")}</p>
+          <button type="button" disabled={!assignment || hasChanges || saving} onClick={assignTemplate}>{t("Asignar al socio")}</button>
+        </> : templates ? <p>{t("No hay plantillas con ejercicios para asignar.")}</p> : null}
+        {hasChanges && <p className="muted">{t("Guardá o descartá los cambios antes de asignar una plantilla.")}</p>}
+        {assigned && <p role="status">{t("Plantilla asignada. Podés editar la copia de este socio.")}</p>}
+      </div>
+    </details>}
+    {loaded && <div className="template-board" ref={board}
+      onPointerMove={touchDrag.move} onPointerUp={touchDrag.finish}
+      onPointerCancel={touchDrag.finish} onLostPointerCapture={touchDrag.finish}>
+      {visibleWeeks.map((week, index) => {
+        const rows = weekDrafts[week._id] ?? week.exercises
+        const start = dateDrafts[week._id]
+        const displayedWeek = start ? { ...week, start, end: shiftDate(start, 6) } : week
+        return <div key={week._id} data-week-id={week._id} data-exercise-count={rows.length}>
+          <WorkoutWeekColumn week={displayedWeek} number={index + 1} dated={!templateId} current={week._id === currentWeekId}
+            rows={rows} saving={saving} canCopy={weeks.length < 52 && !hasDateDrafts && removedWeeks.length === 0 && !weekDrafts[week._id]}
+            onEdit={index => openExercise(week, rows, index)}
+            onAdd={() => openExercise(week, rows, rows.length)}
+            onCopy={addWeek}
+            onDelete={() => setPendingDelete({ id: week._id, number: index + 1 })}
+            drag={drag} setDrag={setDrag} onMove={moveExercise} touchDrag={touchDrag} canMoveBetween={visibleWeeks.length > 1}
+            onMoveAdjacent={(rowIndex, direction) => {
+              const neighbor = visibleWeeks[index + direction]
+              if (neighbor) moveExercise(week._id, rowIndex, neighbor._id, rowIndex)
+            }}
+            onReschedule={start => rescheduleWeek(index, start)} />
+        </div>
+      })}
+    </div>}
+    {pendingDelete && <DeleteWeekDialog number={pendingDelete.number} onClose={() => setPendingDelete(null)}
+      onConfirm={() => {
+        setRemovedWeeks(ids => [...ids, pendingDelete.id])
+        setPendingDelete(null)
+      }} />}
+    {editingExercise && <WorkoutExerciseDialog exercise={editingExercise.exercise} index={editingExercise.index}
+      adding={editingExercise.adding} onCancel={closeExercise}
+      onApply={() => applyExercise()} onRemove={() => applyExercise(true)}
+      onChange={(key, value) => setEditingExercise(current => ({ ...current, exercise: { ...current.exercise, [key]: value } }))}
+      nameSearch={{
+        active: catalogOpen,
+        id: catalogId + '-name',
+        query,
+        results: catalogResults,
+        open: openCatalog,
+        filter: filterCatalog,
+        dismiss: () => setCatalogOpen(false)
+      }} />}
+  </section>
+
+  const Container = guided ? 'section' : 'dialog'
+  const workoutClass = guided ? 'guided-workout-page' : 'workout-dialog'
   return <Container ref={dialog} className={workoutClass} aria-labelledby="workout-title"
     onCancel={Container === 'dialog' ? event => { event.preventDefault(); onClose() } : undefined}>
-    {staff ? <h2 id="workout-title">{template?.name ?? t("Editar plan de entrenamiento")}</h2>
-      : guided ? <PageTitle id="workout-title" gym={gym}>{t("Rutina del día")}</PageTitle> : <h2 id="workout-title">{t("Mi plan de entrenamiento")}</h2>}
+    {guided ? <PageTitle id="workout-title" gym={gym}>{t("Rutina del día")}</PageTitle> : <h2 id="workout-title">{t("Mi plan de entrenamiento")}</h2>}
     {loading && <LoadingSkeleton label={t("Cargando plan…")} />}
     {error && <p className="error" role="alert">{t(error)}</p>}
     {guided && scheduledDate && <p className="workout-schedule-alert" role="alert">
@@ -501,39 +908,15 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
       <time dateTime={scheduledDate}>{new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' })
         .format(new Date(scheduledDate + 'T00:00:00Z'))}</time>
     </p>}
-    {loaded && !guided && <div className="workout-weeks">
-      <div className={staff ? "workout-week-controls" : undefined}>
-        {weeks.length > 0 && <label>{t("Semana")}<select value={weekId ?? ''} disabled={saving || dirty}
-          onChange={event => { setError(''); selectWeek(event.target.value) }}>
-          {weeks.map((week, index) => <option key={week._id} value={week._id}>
-            {t("Semana") + ' '} {index + 1}{!templateId && ' · ' + weekDate(week.start) + t(" al ") + weekDate(week.end)}
-            {!templateId && week._id === currentWeekId ? t(" · Actual") : ''}
-          </option>)}
-        </select></label>}
-        {staff && <>
-          <button type="button" className="secondary" disabled={saving || dirty || weeks.length >= 52} onClick={() => addWeek()}>{t("Agregar semana")}</button>
-          {weekId && <button type="button" className="secondary" disabled={saving || dirty || weeks.length >= 52}
-            onClick={() => addWeek(true)}>{t("Copiar semana")}</button>}
-        </>}
-      </div>
-      {staff && !templateId && <details className="workout-template-picker" onToggle={loadTemplates}>
-        <summary>{t("Asignar plantilla")}</summary>
-        <div className="workout-template-form">
-          {templates?.length > 0 ? <>
-            <label>{t("Plantilla")}<select value={assignment} disabled={dirty || saving}
-              onChange={event => { setAssignment(event.target.value); assignmentRequest.current = null; setAssigned(false) }}>
-              <option value="">{t("Elegí una plantilla")}</option>
-              {templates.map(item => <option key={item._id} value={item._id}>{item.name} · {item.weeks} {item.weeks === 1 ? t('semana') : t('semanas')}</option>)}
-            </select></label>
-            <p>{t("Se agregará una copia a partir de la primera semana disponible.")}</p>
-            <button type="button" disabled={!assignment || dirty || saving} onClick={assignTemplate}>{t("Asignar al socio")}</button>
-          </> : templates ? <p>{t("No hay plantillas con ejercicios para asignar.")}</p> : null}
-          {assigned && <p role="status">{t("Plantilla asignada. Podés editar la copia de este socio.")}</p>}
-        </div>
-      </details>}
-      {dirty && <p className="muted">{t("Guardá o descartá los cambios antes de cambiar o copiar la semana.")}</p>}
+    {loaded && !guided && weeks.length > 0 && <div className="workout-weeks">
+      <label>{t("Semana")}<select value={weekId ?? ''} onChange={event => selectWeek(event.target.value)}>
+        {weeks.map((week, index) => <option key={week._id} value={week._id}>
+          {t("Semana")} {index + 1}{' · ' + weekDate(week.start) + t(" al ") + weekDate(week.end)}
+          {week._id === currentWeekId ? t(" · Actual") : ''}
+        </option>)}
+      </select></label>
     </div>}
-    {loaded && !staff && (exercises.length
+    {loaded && (exercises.length
       ? (guided ? <GuidedWorkout exercises={exercises} onFinish={async () => {
           await api('workout/finish', { gymId, runId })
         }} />
@@ -552,56 +935,6 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
           : <ol className="workout-list">{exercises.map(exercise => <ExerciseSummary key={exercise.rowId} exercise={exercise} />)}</ol>)
       : <p>{guided ? (scheduled ? t("Hoy no tenés ejercicios programados.") : t("No hay ejercicios asignados para esta semana."))
         : weekId ? t("Esta semana todavía no tiene ejercicios.") : t("Todavía no tenés un plan en este centro de entrenamiento.")}</p>)}
-    {staff ? loaded && weekId && <ValidatedForm onSubmit={save}>
-      {exercises.length > 1 && <div className="card">
-        <WorkoutDayPicker label={t("Días para todos los ejercicios")} days={sharedDays}
-          onChange={setSharedDays} disabled={saving}>
-          <div className="actions">
-            <button type="button" className="secondary"
-              onClick={() => {
-                changeExercises(rows => rows.map(row => ({ ...row, days: sharedDays })))
-                showToast("Fueron aplicados")
-              }}>
-              {t("Aplicar a todos los ejercicios")}
-            </button>
-          </div>
-          <small className="muted">{t("También podés ajustar los días de cada ejercicio por separado.")}</small>
-        </WorkoutDayPicker>
-      </div>}
-      {exercises.map((exercise, index) => <ExerciseFields key={exercise.rowId} exercise={exercise} index={index} total={exercises.length}
-        expanded={openExerciseId === exercise.rowId} onOpen={() => setOpenExerciseId(exercise.rowId)}
-        nameSearch={{
-          active: catalogTarget === exercise.rowId,
-          id: catalogId + '-name',
-          query,
-          results: catalogResults,
-          open: trigger => openCatalog(exercise.rowId, trigger),
-          filter: filterCatalog,
-          dismiss: () => { if (catalogTarget === exercise.rowId) setCatalogTarget(null) }
-        }}
-        onMove={direction => moveExercise(exercise.rowId, direction)}
-        onChange={(name, value) => changeExercises(rows => rows.map(row => row.rowId === exercise.rowId ? { ...row, [name]: value } : row))}
-        onRemove={() => {
-          if (catalogTarget === exercise.rowId) setCatalogTarget(null)
-          changeExercises(rows => rows.filter(row => row.rowId !== exercise.rowId))
-        }} />)}
-      <div className="actions workout-sources">
-        <button type="button" aria-expanded={catalogTarget === 'add'} aria-controls={catalogId}
-          onClick={event => catalogTarget === 'add' ? setCatalogTarget(null) : openCatalog('add', event.currentTarget)}>{t("Agregar ejercicio")}</button>
-      </div>
-      <div id={catalogId} hidden={catalogTarget !== 'add'} className="card exercise-catalog"
-        onKeyDown={event => { if (event.key === 'Escape') closeCatalog() }}>
-        <div className="catalog-dropdown">
-          <label>{t("Buscar por nombre")}<input ref={search} type="search" value={query} placeholder={t("Por ejemplo, sentadilla")}
-            onChange={event => filterCatalog(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} /></label>
-          {catalogTarget === 'add' && catalogResults}
-        </div>
-      </div>
-      <div className="actions">
-        {dirty && <button className="secondary" type="button" disabled={saving} onClick={() => selectWeek(weekId)}>{t("Descartar cambios")}</button>}
-        <button disabled={saving || !dirty}>{t("Guardar semana")}</button>
-      </div>
-    </ValidatedForm> : !guided && <div className="actions"><button className="secondary" onClick={onClose}>{t("Cerrar")}</button></div>}
+    {!guided && <div className="actions"><button className="secondary" onClick={onClose}>{t("Cerrar")}</button></div>}
   </Container>
 }

@@ -255,7 +255,7 @@ function ClientSheet({ client, gym, today, coverages, settingsUrl, onPayment, ca
         <ClientDetails client={client} />
         {canUnlink && <UnlinkClient client={client} gym={gym} />}
       </>}
-      {view === 'plan' && <Workout gymId={gym._id} client={client} staff api={api} />}
+      {view === 'plan' && <Workout key={client._id} gymId={gym._id} client={client} staff api={api} />}
       {view === 'pago' && <PaymentPage client={client} gym={gym} today={today} coverages={coverages} settingsUrl={settingsUrl} onSave={onPayment} />}
       {view === 'historial' && <section data-help="payment-history">
         <h2>{t("Historial de pagos")}</h2>

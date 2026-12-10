@@ -372,7 +372,7 @@ button.nav-link { background: transparent; border: 0; }
 .workout-exercise-actions { display: flex; justify-content: flex-end; gap: .5rem; }
 .workout-exercise-actions > button, .workout-remove-exercise { display: grid; place-items: center; width: 44px; padding: 0; }
 .workout-exercise-panel:not([hidden]) { display: grid; gap: .75rem; }
-.workout-remove-exercise { justify-self: end; }
+.workout-remove-exercise { width: 44px; flex: 0 0 44px; margin-inline-end: auto; }
 .workout-days { display: grid; gap: .5rem; min-inline-size: 0; border: 0; padding: 0; margin: 0; }
 .workout-days > legend { padding: 0; margin-bottom: .5rem; }
 .workout-day-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
@@ -910,3 +910,119 @@ dialog textarea { width: 100%; resize: vertical; font: inherit; padding: .55rem;
   .staff-agenda-week { grid-template-columns: 1fr; }
   .staff-agenda-nav strong { order: -1; width: 100%; }
 }
+
+.template-editor {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+.template-editor-heading, .template-week-header, .template-week-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .875rem;
+}
+.template-editor-heading h2, .template-week-header h3 { margin: 0; }
+.template-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(100%, 320px);
+  align-items: start;
+  gap: 1rem;
+  overflow-x: auto;
+  padding: .25rem .25rem .875rem;
+}
+@media (width <= 640px) {
+  .template-board {
+    grid-auto-flow: row;
+    grid-auto-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+}
+.template-week {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+}
+.template-week-header h3 { font-size: 1rem; }
+.template-week p { margin: 0; }
+.template-week-date { display: flex; align-items: center; gap: .5rem; }
+button.template-week-date-edit {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  padding: 0;
+}
+.template-week-exercises {
+  display: grid;
+  gap: .5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.template-week-exercises:empty { display: none; }
+.template-exercise {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.template-exercise[draggable="true"] { cursor: grab; }
+.template-week.is-drop-target, .template-exercise.is-drop-target { outline: 2px solid var(--accent); }
+button.template-exercise-open {
+  display: grid;
+  gap: .25rem;
+  min-width: 0;
+  border: 0;
+  padding: .65rem .75rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+  background: transparent;
+}
+button.template-exercise-handle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button.template-exercise-handle:not(:disabled) { cursor: grab; }
+button.template-exercise-handle:active:not(:disabled) { cursor: grabbing; }
+.template-exercise-handle > span {
+  width: 12px;
+  height: 18px;
+  background: radial-gradient(circle, currentColor 1.4px, transparent 1.6px) 0 0 / 6px 6px;
+}
+button.template-text-button {
+  justify-self: start;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-dark);
+}
+button.template-text-button:hover:not(:disabled) { background: transparent; text-decoration: underline; }
+.template-week-footer { border-top: 1px solid var(--line); padding-top: .75rem; }
+.template-week-footer > button { padding-inline: .65rem; }
+.template-exercise-dialog { width: min(94vw, 720px); max-height: 90dvh; overflow: auto; }
+.template-exercise-dialog .workout-fields { border: 0; padding: 0; }
+.template-exercise-dialog form > .actions { margin-top: 1rem; }
+.template-exercise-dialog .template-exercise-actions { align-items: center; flex-wrap: nowrap; }
+.template-exercise-actions > button:not(.workout-remove-exercise) {
+  padding-inline: clamp(.45rem, 2vw, .875rem);
+}
+
+.template-week-footer { justify-content: flex-start; }
+button.template-week-delete { display: grid; place-items: center; width: 44px; padding: 0; }
