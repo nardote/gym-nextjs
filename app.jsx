@@ -323,6 +323,7 @@ function ClientDetails({ client }) {
       <div className="client-identity">
         <h2>{client.name}</h2>
         <p className="muted">{client.email}</p>
+        {client.identityDocument && <p className="muted">{t("Documento de identidad")} · {client.identityDocument}</p>}
       </div>
       <span className="badge" data-state={client.status}>{t(client.status)}</span>
     </div>

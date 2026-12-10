@@ -23,7 +23,7 @@ const tours = {
   ],
   management: [
     ['.training center-picker', 'Centro de entrenamiento', 'Cambiá el centro de entrenamiento que estás gestionando.', 'Training center', 'Switch the training center you are managing.'],
-    ['.filters input[type="search"]', 'Buscar socios', 'Escribí al menos dos caracteres del nombre o correo para encontrar un socio.', 'Search members', 'Enter at least two characters of a name or email to find a member.'],
+    ['.filters input[type="search"]', 'Buscar socios', 'Escribí al menos dos caracteres del nombre, correo o documento para encontrar un socio.', 'Search members', 'Enter at least two characters of a name, email, or ID to find a member.'],
     ['.filters select', 'Estado', 'Filtrá los resultados según la vigencia de los pagos.', 'Status', 'Filter the results by payment status.'],
     ['main .heading .actions > button', 'Vincular socio', 'Agregá un socio a este centro de entrenamiento por correo electrónico.', 'Add member', 'Add a member to this training center by email.'],
     ['main a[href$="/plantillas"]', 'Plantillas de rutinas', 'Creá rutinas reutilizables para asignarlas a tus socios.', 'Workout templates', 'Create reusable routines to assign to members.'],

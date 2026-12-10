@@ -89,7 +89,10 @@ export default function Profile({ api, onPhotoSaved, showActivity }) {
     setNotice('')
     try {
       const photo = draftPhoto?.canvas.toDataURL('image/jpeg', .82).split(',')[1]
-      const updated = await api('profile', { name: data.get('name'), phone: data.get('phone'), language: data.get('language'), photo })
+      const updated = await api('profile', {
+        name: data.get('name'), phone: data.get('phone'), identityDocument: data.get('identityDocument'),
+        language: data.get('language'), photo
+      })
       setProfile(updated)
       changeLanguage(updated.language)
       if (photo) {
@@ -142,6 +145,8 @@ export default function Profile({ api, onPhotoSaved, showActivity }) {
             onChange={event => setProfile({ ...profile, name: event.target.value })} /></label>
           <label>{t("Teléfono")}<input name="phone" type="tel" autoComplete="tel" value={profile.phone} maxLength={40}
             onChange={event => setProfile({ ...profile, phone: event.target.value })} /></label>
+          <label>{t("Documento de identidad")}<input name="identityDocument" value={profile.identityDocument ?? ''} maxLength={40}
+            onChange={event => setProfile({ ...profile, identityDocument: event.target.value })} /></label>
           <label>{t("Idioma de la interfaz")}<select name="language" value={profile.language}
             onChange={event => setProfile({ ...profile, language: event.target.value })}>
             <option value="es" lang="es">Español</option>

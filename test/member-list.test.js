@@ -33,3 +33,15 @@ test('status works while browsing and searching, and the restricted view has no 
   assert.deepEqual(selectMemberList(members, 'socio', { status: 'Por vencer' }).clients, eligible)
   assert.equal(selectMemberList(members, '', { status: 'Vigente', restricted: true }).clients.length, 10)
 })
+
+test('search matches identity documents with or without separators and respects status', () => {
+  const member = { ...members[0], identityDocument: '01.234.567' }
+  const passportHolder = { ...members[1], identityDocument: 'AB-012345' }
+  const candidates = [member, passportHolder, members[2]]
+
+  assert.deepEqual(selectMemberList(candidates, '01234567').clients, [member])
+  assert.deepEqual(selectMemberList(candidates, '01.234.567', { restricted: true }).clients, [member])
+  assert.deepEqual(selectMemberList(candidates, 'ab 012345').clients, [passportHolder])
+  assert.deepEqual(selectMemberList(candidates, '01234567', { status: 'Vigente' }).clients, [])
+  assert.deepEqual(selectMemberList(candidates, '..').clients, [])
+})
