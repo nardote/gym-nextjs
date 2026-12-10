@@ -119,7 +119,6 @@ function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, on
       </div>
     </div>
     <div id={panelId} className="workout-exercise-panel" hidden={!expanded}>
-      <ExercisePreview key={exercise.imageUrl} name={exercise.name} imageUrl={exercise.imageUrl} />
       <label>{t("Nombre")}<input {...field('name')} maxLength={120} required /></label>
       <WorkoutDayPicker name={`exercise-${index}-days`} label={t("Días de entrenamiento")} days={exerciseDays(exercise)} onChange={days => onChange('days', days)} />
       <div className="workout-numbers">
@@ -137,7 +136,8 @@ function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, on
           pattern="[0-9]{1,4}([,.][0-9]{1,2})?" required /></label>
         <label>{t("Tiempo (segundos)")}<input {...field('durationSeconds')} type="number" min="1" max={Number.MAX_SAFE_INTEGER} /></label>
       </div>
-      <div className="exercise-instructions">
+      <div className="workout-exercise-instructions">
+        <ExercisePreview key={exercise.imageUrl} name={exercise.name} imageUrl={exercise.imageUrl} />
         <label>{t("Indicaciones")}<textarea name={`exercise-${index}-instructions`} value={values[language] ?? ''} lang={language}
           onChange={event => onChange('instructions', { ...exercise.instructions, [language]: event.target.value })}
           maxLength={300} rows={3} /></label>
