@@ -88,9 +88,13 @@ function WorkoutDayPicker({ label, days, onChange, disabled, children, name }) {
   </fieldset>
 }
 
-function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, onMove, onRemove }) {
+function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, onMove, onRemove, nameSearch }) {
   const { t } = useLanguage()
   const panelId = useId()
+  const nameHelpId = `${panelId}-name-help`
+  const nameInput = useRef(null)
+  const [editingName, setEditingName] = useState(false)
+  const editNameLabel = t("Editar nombre")
   const maxReps = exercise.reps === 'max'
   const removeLabel = `${t("Quitar ejercicio")} ${index + 1}`
   const values = instructionTexts(exercise)
@@ -119,7 +123,49 @@ function ExerciseFields({ exercise, index, total, expanded, onOpen, onChange, on
       </div>
     </div>
     <div id={panelId} className="workout-exercise-panel" hidden={!expanded}>
-      <label>{t("Nombre")}<input {...field('name')} maxLength={120} required /></label>
+      <div className="workout-exercise-name"
+        onBlur={event => {
+          if (nameSearch.active && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) nameSearch.dismiss()
+        }}
+        onKeyDown={event => {
+          if (event.key !== 'Escape' || !nameSearch.active) return
+          event.preventDefault()
+          nameInput.current.focus()
+          nameSearch.dismiss()
+        }}>
+        <label>{t("Nombre")}<input {...field('name')} ref={nameInput} maxLength={120}
+          required={editingName || !exercise.name?.trim()}
+          value={nameSearch.active ? nameSearch.query : exercise.name ?? ''}
+          placeholder={editingName ? undefined : exercise.name || t("Buscar por nombre")}
+          aria-describedby={editingName ? nameHelpId : undefined}
+          aria-controls={nameSearch.active ? nameSearch.id : undefined}
+          onFocus={event => { if (!editingName) nameSearch.open(event.currentTarget) }}
+          onClick={event => { if (!editingName) nameSearch.open(event.currentTarget) }}
+          onChange={event => {
+            if (editingName) onChange('name', event.target.value)
+            else {
+              nameSearch.open(event.currentTarget)
+              nameSearch.filter(event.target.value)
+            }
+          }}
+          onKeyDown={event => { if (!editingName && event.key === 'Enter') event.preventDefault() }}
+          onBlur={() => setEditingName(false)} /></label>
+        <button className="secondary workout-edit-name" type="button" aria-label={editNameLabel} title={editNameLabel}
+          onClick={() => {
+            flushSync(() => {
+              nameSearch.dismiss()
+              setEditingName(true)
+            })
+            nameInput.current.focus()
+          }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m15 5 4 4M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.5 15Z" />
+          </svg>
+        </button>
+        {editingName && <small id={nameHelpId} className="muted workout-name-help">{t("Podés cambiar el nombre del ejercicio.")}</small>}
+        {nameSearch.active && <div id={nameSearch.id} className="catalog-dropdown workout-name-results">{nameSearch.results}</div>}
+      </div>
       <WorkoutDayPicker name={`exercise-${index}-days`} label={t("Días de entrenamiento")} days={exerciseDays(exercise)} onChange={days => onChange('days', days)} />
       <div className="workout-numbers">
         <label>{t("Series")}<input {...field('sets')} type="number" min="1" max="100" required /></label>
@@ -234,20 +280,67 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
   const [assignment, setAssignment] = useState('')
   const [assigned, setAssigned] = useState(false)
   const assignmentRequest = useRef(null)
-  const [catalogOpen, setCatalogOpen] = useState(false)
+  const [catalogTarget, setCatalogTarget] = useState(null)
   const catalogId = useId()
   const dropdownTrigger = useRef(null)
   const search = useRef(null)
   useEffect(() => {
-    if (catalogOpen) search.current?.focus()
-  }, [catalogOpen])
+    if (catalogTarget !== 'add' || !search.current) return
+    search.current.focus({ preventScroll: true })
+    search.current.scrollIntoView({ block: 'center', inline: 'nearest' })
+  }, [catalogTarget])
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
   const terms = searchText(query.trim()).split(/\s+/).filter(Boolean)
   const matches = catalog.filter(item => terms.every(term => item.searchName.includes(term)))
   const firstResult = page * pageSize
   const visibleMatches = matches.slice(firstResult, firstResult + pageSize)
+  function filterCatalog(value) {
+    setQuery(value)
+    setPage(0)
+  }
+
+  function openCatalog(target, trigger) {
+    if (catalogTarget === target) return
+    dropdownTrigger.current = trigger
+    filterCatalog('')
+    setCatalogTarget(target)
+  }
+
+  function closeCatalog() {
+    dropdownTrigger.current?.focus()
+    setCatalogTarget(null)
+  }
+
+  const catalogResults = catalogTarget === null ? null
+    : catalogStatus === 'loading' ? <LoadingSkeleton label={t("Cargando catálogo…")} />
+    : <>
+    {visibleMatches.length > 0 && <ul className="catalog-results" aria-label={t("Ejercicios encontrados")}>
+      {visibleMatches.map(({ _id, name, sourceUrl, imageUrl, instructions }) => <li key={_id}>
+        <button className="secondary" type="button" disabled={saving || (catalogTarget === 'add' && exercises.length >= 30)}
+          onClick={() => {
+            const selected = { name, sourceUrl: sourceUrl ?? '', imageUrl: imageUrl ?? '', instructions: instructions ?? {} }
+            if (catalogTarget === 'add') add(selected)
+            else changeExercises(rows => rows.map(row => row.rowId === catalogTarget ? { ...row, ...selected } : row))
+            closeCatalog()
+          }}>{name}</button>
+      </li>)}
+    </ul>}
+    <div className="actions catalog-pagination">
+      <p className="muted" role="status">{catalogStatus || (matches.length
+        ? `${firstResult + 1}–${firstResult + visibleMatches.length} ${t("de un total de")} ${matches.length} ${t("ejercicios")}`
+        : t("No se encontraron ejercicios."))}</p>
+      {matches.length > pageSize && <div className="actions">
+        <button className="secondary" type="button" disabled={page === 0}
+          onClick={() => setPage(page - 1)}>{t("Anterior")}</button>
+        <button className="secondary" type="button" disabled={firstResult + pageSize >= matches.length}
+          onClick={() => setPage(page + 1)}>{t("Siguiente")}</button>
+      </div>}
+    </div>
+  </>
+
   function loadExercises(rows) {
+    setCatalogTarget(null)
     setOpenExerciseId(null)
     setExercises(rows.map(exercise => ({ ...exercise, rowId: nextId.current++ })))
   }
@@ -477,48 +570,32 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
       </div>}
       {exercises.map((exercise, index) => <ExerciseFields key={exercise.rowId} exercise={exercise} index={index} total={exercises.length}
         expanded={openExerciseId === exercise.rowId} onOpen={() => setOpenExerciseId(exercise.rowId)}
+        nameSearch={{
+          active: catalogTarget === exercise.rowId,
+          id: catalogId + '-name',
+          query,
+          results: catalogResults,
+          open: trigger => openCatalog(exercise.rowId, trigger),
+          filter: filterCatalog,
+          dismiss: () => { if (catalogTarget === exercise.rowId) setCatalogTarget(null) }
+        }}
         onMove={direction => moveExercise(exercise.rowId, direction)}
         onChange={(name, value) => changeExercises(rows => rows.map(row => row.rowId === exercise.rowId ? { ...row, [name]: value } : row))}
-        onRemove={() => changeExercises(rows => rows.filter(row => row.rowId !== exercise.rowId))} />)}
+        onRemove={() => {
+          if (catalogTarget === exercise.rowId) setCatalogTarget(null)
+          changeExercises(rows => rows.filter(row => row.rowId !== exercise.rowId))
+        }} />)}
       <div className="actions workout-sources">
-        <button type="button" ref={dropdownTrigger} aria-expanded={catalogOpen}
-          aria-controls={catalogId} onClick={() => setCatalogOpen(open => !open)}>{t("Agregar ejercicio")}</button>
+        <button type="button" aria-expanded={catalogTarget === 'add'} aria-controls={catalogId}
+          onClick={event => catalogTarget === 'add' ? setCatalogTarget(null) : openCatalog('add', event.currentTarget)}>{t("Agregar ejercicio")}</button>
       </div>
-      <div id={catalogId} hidden={!catalogOpen} className="card exercise-catalog"
-        onKeyDown={event => {
-          if (event.key === 'Escape') {
-            setCatalogOpen(false)
-            dropdownTrigger.current.focus()
-          }
-        }}>
+      <div id={catalogId} hidden={catalogTarget !== 'add'} className="card exercise-catalog"
+        onKeyDown={event => { if (event.key === 'Escape') closeCatalog() }}>
         <div className="catalog-dropdown">
           <label>{t("Buscar por nombre")}<input ref={search} type="search" value={query} placeholder={t("Por ejemplo, sentadilla")}
-            onChange={event => { setQuery(event.target.value); setPage(0) }}
+            onChange={event => filterCatalog(event.target.value)}
             onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} /></label>
-          {visibleMatches.length > 0 && <ul className="catalog-results" aria-label={t("Ejercicios encontrados")}>
-            {visibleMatches.map(({ _id, name, sourceUrl, imageUrl, instructions }) => <li key={_id}>
-              <button className="secondary" type="button" disabled={saving || exercises.length >= 30}
-                onClick={() => {
-                  add({ name, sourceUrl: sourceUrl ?? '', imageUrl: imageUrl ?? '', instructions: instructions ?? {} })
-                  setCatalogOpen(false)
-                  dropdownTrigger.current.focus()
-                  setQuery('')
-                  setPage(0)
-                }}>{name}</button>
-            </li>)}
-          </ul>}
-          <div className="actions catalog-pagination">
-            {catalogStatus === 'loading' ? <LoadingSkeleton label={t("Cargando catálogo…")} /> :
-              <p className="muted" role="status">{catalogStatus || (matches.length
-              ? `${firstResult + 1}–${firstResult + visibleMatches.length} ${t("de un total de")} ${matches.length} ${t("ejercicios")}`
-              : t("No se encontraron ejercicios."))}</p>}
-            {matches.length > pageSize && <div className="actions">
-              <button className="secondary" type="button" disabled={page === 0}
-                onClick={() => setPage(page - 1)}>{t("Anterior")}</button>
-              <button className="secondary" type="button" disabled={firstResult + pageSize >= matches.length}
-                onClick={() => setPage(page + 1)}>{t("Siguiente")}</button>
-            </div>}
-          </div>
+          {catalogTarget === 'add' && catalogResults}
         </div>
       </div>
       <div className="actions">

@@ -286,6 +286,8 @@ export default {
   "Pedile a un administrador del centro de entrenamiento que mejore el plan.": "Ask a training center administrator to upgrade the plan.",
   "Cerrar": "Close",
   "Mejorar plan": "Upgrade plan",
+  "Editar nombre": "Edit name",
+  "Podés cambiar el nombre del ejercicio.": "You can change the exercise name.",
   "Nombre": "Name",
   "Descripción": "Description",
   "Cantidad de meses": "Number of months",

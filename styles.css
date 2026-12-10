@@ -546,6 +546,10 @@ button.nav-link { background: transparent; border: 0; }
 .workout-template-picker > summary { cursor: pointer; }
 .workout-template-picker .workout-template-form { margin-top: .75rem; }
 .exercise-preview { width: min(100%, 260px); max-height: 180px; object-fit: contain; object-position: left center; }
+.workout-exercise-name { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .5rem; }
+.workout-name-help { grid-column: 1 / -1; }
+.workout-edit-name { display: grid; place-items: center; width: 44px; padding: 0; }
+.workout-name-results { grid-column: 1 / -1; margin-top: 0; }
 .workout-exercise-instructions { display: grid; gap: .75rem; align-items: start; }
 @media (width > 640px) {
   .workout-exercise-instructions { grid-template-columns: min(36%, 260px) minmax(0, 1fr); }
