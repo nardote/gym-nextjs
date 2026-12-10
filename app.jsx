@@ -466,17 +466,24 @@ function ClassAgenda({ gym, activityId }) {
     popup.current.showModal()
   }
 
+  function availabilityLabel(count) {
+    if (count === 0) return t("Sin lugares disponibles")
+    return count + ' ' + t(count === 1 ? "lugar disponible" : "lugares disponibles")
+  }
+
   async function confirmReservation() {
     if (!selected || reserving) return
     setReserving(true)
     setReservationError('')
     const { date, start, end } = selected
     try {
-      await api(endpoint + '/reservations', { date, start, end })
+      const { availableSpots } = await api(endpoint + '/reservations', { date, start, end })
       setData(current => ({
         ...current,
         classes: current.classes.map(item => item.date !== date ? item : {
-          ...item, reservation: item.start === start && item.end === end ? 'reserved' : 'other'
+          ...item,
+          ...(item.start === start && item.end === end
+            ? { reservation: 'reserved', availableSpots: availableSpots ?? item.availableSpots } : { reservation: 'other' })
         })
       }))
       popup.current.close()
@@ -508,14 +515,15 @@ function ClassAgenda({ gym, activityId }) {
       {groups.length ? <div className="class-agenda-periods">
         {groups.map(([period, classes]) => <ul className="customer-gyms class-agenda-list" key={period}>
           {classes.map((item, index) => <li key={item.date + ':' + index}>
-            <button type="button" className="card class-agenda-slot" disabled={Boolean(item.reservation)}
+            <button type="button" className="card class-agenda-slot" disabled={Boolean(item.reservation) || item.availableSpots === 0}
               onClick={() => openReservation(item)}>
               <strong><time dateTime={item.date}>{labelDate(item.date)}</time></strong>
               <span>{item.start}–{item.end}{item.endsNextDay && ' (' + t("día siguiente") + ')'}</span>
-              <span className="muted">{t("Cupo máximo")} · {item.capacity}</span>
+              <span className="muted">{item.availableSpots == null
+                ? t("Cupo máximo") + " · " + item.capacity : availabilityLabel(item.availableSpots)}</span>
               {item.reservation
                 ? <span className="class-agenda-status">{t(item.reservation === 'reserved' ? "Ya tenés tu lugar en esta clase" : "Ya reservaste para esta fecha")}</span>
-                : <span className="class-agenda-reserve">{t("Reservar un lugar")}</span>}
+                : item.availableSpots !== 0 && <span className="class-agenda-reserve">{t("Reservar un lugar")}</span>}
             </button>
           </li>)}
         </ul>)}
@@ -534,6 +542,7 @@ function ClassAgenda({ gym, activityId }) {
       <h2 id="class-reservation-title">{t("¿Querés reservar un lugar?")}</h2>
       {selected && <p>{data?.activity.name} · {labelDate(selected.date)} · {selected.start}–{selected.end}
         {selected.endsNextDay && ' (' + t("día siguiente") + ')'}</p>}
+      {selected?.availableSpots != null && <p className="muted">{availabilityLabel(selected.availableSpots)}</p>}
       {reservationError && <p role="alert" className="error">{t(reservationError)}</p>}
       <div className="actions">
         <button type="button" className="secondary" disabled={reserving} onClick={() => popup.current.close()}>{t("Cancelar")}</button>
@@ -693,7 +702,7 @@ function PaymentPage({ client, gym, today, coverages, settingsUrl, onSave }) {
       <p>{t("Para registrar un pago, el centro de entrenamiento necesita al menos una opción de pago activa.")}</p>
       {settingsUrl ? <a className="nav-link" href={settingsUrl}>{t("Ir a opciones de pago")}</a>
         : <p>{t("Pedile a un administrador que active una opción de pago.")}</p>}
-    </> : <ValidatedForm onSubmit={submit}>
+    </> : <ValidatedForm className="payment-registration-form" onSubmit={submit}>
       <label>{t("Opción de pago")}<select name="coverageId" value={coverageId} onChange={event => {
         const value = event.target.value
         const selected = active.find(item => item._id === value)
@@ -715,7 +724,7 @@ function PaymentPage({ client, gym, today, coverages, settingsUrl, onSave }) {
         setStart(event.target.value)
         setEnd(null)
       }} required /></label>
-      <label>{t("Fecha de fin")}<input name="end" type="date" value={end} onChange={event => setEnd(event.target.value)} required /></label>
+      <label>{t("Fecha de fin")}<input name="end" type="date" min={start || undefined} value={end} onChange={event => setEnd(event.target.value)} required /></label>
       <label>{t("Importe pagado (")}{gym.currency})<input name="amount" {...moneyFields(gym.currency, t)} value={amount}
         onChange={event => setAmount(event.target.value)} required /></label>
       <div className="actions">

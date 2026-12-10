@@ -602,6 +602,9 @@ button.nav-link { background: transparent; border: 0; }
 @media (max-width: 600px) {
   .client-sheet { grid-template-columns: 1fr; }
   .client-menu { flex-direction: row; flex-wrap: wrap; padding: 0 0 .5rem; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  .payment-registration-form,
+  .payment-registration-form > label { grid-template-columns: minmax(0, 1fr); }
+  .payment-registration-form input[type="date"] { appearance: none; }
 }
 .client-sheet-content { min-width: 0; }
 .client-menu a[aria-current] { background: var(--soft); color: var(--accent-dark); }
@@ -657,7 +660,7 @@ button.workout-activity-cell:hover { box-shadow: inset 0 0 0 1px #163e2c; }
 .workout-activity-footer, .workout-activity-legend { display: flex; align-items: center; gap: .375rem; }
 .workout-activity-footer { justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: .8rem; }
 .workout-activity-footer p { margin: 0; }
-.gym-statistics { display: grid; gap: 1rem; }
+.gym-statistics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .stats-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: .85rem 0; }
 .stats-weekday { max-width: 12rem; margin: .75rem 0; }
 .stats-chart-container { container-type: inline-size; min-width: 0; }
@@ -1089,6 +1092,7 @@ button.template-text-button:hover:not(:disabled) { background: transparent; text
 .template-week-footer { border-top: 1px solid var(--line); padding-top: .75rem; }
 .template-week-footer > button { padding-inline: .65rem; }
 .template-exercise-dialog { width: min(94vw, 720px); max-height: 90dvh; overflow: auto; }
+.template-exercise-dialog > h2[tabindex="-1"]:focus-visible { outline: none; }
 .template-exercise-dialog .workout-fields { border: 0; padding: 0; }
 .template-exercise-dialog form > .actions { margin-top: 1rem; }
 .template-exercise-dialog .template-exercise-actions { align-items: center; flex-wrap: nowrap; }
