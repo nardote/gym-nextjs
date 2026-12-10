@@ -1160,7 +1160,7 @@ function GymSettings({ gym, dashboard, coverages, operators, currencies, busy, o
           <h2>{t("Importar socios")}</h2>
           <p className="muted">{t("Vinculá varios socios y cargá sus vencimientos desde un archivo.")}</p>
         </div>
-        <a className="nav-link import-page-link" href={memberImportPath(gym._id)}>{t("Ir a importar socios")}</a>
+        <button type="button" onClick={() => window.location.assign(memberImportPath(gym._id))}>{t("Ir a importar socios")}</button>
       </div>
     </section>
   </section>
