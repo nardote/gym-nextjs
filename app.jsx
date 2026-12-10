@@ -1676,7 +1676,7 @@ export default function App({ section: initialSection = '' }) {
       googleNotice={memberGoogleNotice} onDismissGoogleNotice={() => setMemberGoogleNotice('')}
       onComplete={() => refresh()} />}
     <Head><title>{t("Gestión del centro de entrenamiento")}</title></Head>
-    {publicEntryPage ? <HomeHeader page={section} /> : <header><div className="bar">
+    {publicEntryPage ? <HomeHeader page={section} /> : !guidedWorkoutPage && <header><div className="bar">
       <a className="brand" href={user ? '/panel' : '/'}>
         <BrandMark slogan={t('Gestión sin fricción')} />
       </a>
@@ -1716,7 +1716,7 @@ export default function App({ section: initialSection = '' }) {
             onHideWelcome={saveWelcomePreference} />}
       </div>
     </div></header>}
-    <main className={user ? 'workspace' : 'entry'}>
+    <main className={guidedWorkoutPage ? 'workspace guided-session' : user ? 'workspace' : 'entry'}>
       {loading ? <LoadingSkeleton label={t("Cargando…")} layout={section === "login" || Object.hasOwn(signupKinds, section) ? "form" : "cards"} /> : <p role="status">{t(notice)}</p>}
       {!loading && welcomeLinkFailed && <a className="nav-link" href="/login">{t("Ingresar")}</a>}
       {!loading && !user && section === 'login' && <div className="login-layout">
@@ -1787,7 +1787,7 @@ export default function App({ section: initialSection = '' }) {
         ? <ClassAgenda key={gym._id + ':' + (activityId ?? '')} gym={gym} activityId={activityId} />
         : <p role="alert">{t("No tenés acceso a las clases de este centro de entrenamiento.")}</p>)}
       {guidedWorkoutPage && user && <>
-        <a className="nav-link customer-back" href={gym && user.role === 'cliente' ? customerGymUrl(gym._id) : myCentersUrl}>
+        <a className="nav-link customer-back guided-session-back" href={gym && user.role === 'cliente' ? customerGymUrl(gym._id) : myCentersUrl}>
           {t("← Mis centros de entrenamiento")}
         </a>
         {gym && user.role === 'cliente'
