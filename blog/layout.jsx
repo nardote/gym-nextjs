@@ -1,4 +1,5 @@
 import HomeHeader from '../home-header.jsx'
+import PublicFooter from '../public-footer.jsx'
 import Head from 'next/head'
 
 export default function BlogLayout({ title, description, path, homeUrl, image, children }) {
@@ -22,9 +23,9 @@ export default function BlogLayout({ title, description, path, homeUrl, image, c
     </Head>
     <HomeHeader page="blog" />
     {children}
-    <footer className="home-shell home-footer">
+    <PublicFooter>
       <a href="/">Gimancio</a>
       <a href="/blog">Todos los artículos</a>
-    </footer>
+    </PublicFooter>
   </div>
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import BrandMark, { PageTitle } from '../brand-mark.jsx'
 import LoadingStatus from '../loading-status.jsx'
 import { useLanguage } from '../language.jsx'
+import PublicFooter from '../public-footer.jsx'
 import { newPasswordHint, newPasswordRules } from '../form-validation.jsx'
 
 const title = 'Recuperar contraseña'
@@ -93,5 +94,6 @@ export default function RecoverPassword() {
         <p><a className="nav-link" href="/login">{t('Volver al inicio de sesión')}</a></p>
       </section>
     </main>
+    <PublicFooter />
   </>
 }

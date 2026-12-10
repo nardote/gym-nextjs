@@ -3,6 +3,7 @@ import MemberImport from './member-import.jsx'
 import LoadingStatus from './loading-status.jsx'
 import PageHelp from './page-help.jsx'
 import HomeHeader from './home-header.jsx'
+import PublicFooter from './public-footer.jsx'
 import MemberSearch from './member-search.jsx'
 import { selectMemberList } from './member-list.js'
 import { clearFieldError, showFieldError, ValidatedForm } from './form-validation.jsx'
@@ -1897,6 +1898,7 @@ export default function App({ section: initialSection = '' }) {
       </section>}
       </>}
     </main>
+    {publicEntryPage && <PublicFooter />}
     {workout && gym && <Workout gymId={gym._id} client={workout.client} api={api} onClose={() => setWorkout(null)} />}
     {edit && <Editor key={edit.role} edit={edit} currency={gym?.currency} onClose={() => setEdit(null)} onSave={save} />}
   </>

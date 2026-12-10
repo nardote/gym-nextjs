@@ -1,4 +1,5 @@
 import HomeHeader from '../home-header.jsx'
+import PublicFooter from '../public-footer.jsx'
 import Head from 'next/head'
 import { useLanguage } from '../language.jsx'
 import { getHomeUrl } from '../site-url.js'
@@ -129,10 +130,10 @@ export default function Home({ homeUrl }) {
           width="720" height="480" loading="lazy" />
       </section>
     </main>
-    <footer className="home-shell home-footer">
+    <PublicFooter>
       <span>Gimancio</span>
       <a href="/blog">Blog</a>
       <a href="/login">{t('Acceso a tu cuenta')}</a>
-    </footer>
+    </PublicFooter>
   </div>
 }

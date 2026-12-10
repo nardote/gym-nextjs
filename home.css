@@ -153,6 +153,17 @@
 .home-offer-image { display: block; width: 100%; height: auto; }
 .home-footer { border-top: 1px solid var(--home-line); min-height: 76px; color: var(--home-muted); }
 .home-footer span { color: var(--home-dark); font-weight: 750; }
+.home-footer { flex-wrap: wrap; padding-block: 1rem; }
+.public-language-select {
+  --select-inset: .55rem;
+  width: auto;
+  flex-shrink: 0;
+}
+.public-language-select:only-child { margin-inline-start: auto; }
+.public-language-select:focus-visible {
+  outline: 2px solid var(--home-green, var(--accent-dark));
+  outline-offset: 2px;
+}
 
 @media (max-width: 1000px) {
   .home-features ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }

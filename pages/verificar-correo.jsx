@@ -2,6 +2,7 @@ import { LoadingSkeleton } from '../loading-skeleton.jsx'
 import { useEffect, useState } from 'react'
 import BrandMark, { PageTitle } from '../brand-mark.jsx'
 import { useLanguage } from '../language.jsx'
+import PublicFooter from '../public-footer.jsx'
 import PageHelp from '../page-help.jsx'
 
 export default function VerifyEmail() {
@@ -45,5 +46,6 @@ export default function VerifyEmail() {
         <p><a className="nav-link" href="/panel">{t("Ir al panel")}</a></p>
       </section>
     </main>
+    <PublicFooter />
   </>
 }
