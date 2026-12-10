@@ -659,10 +659,11 @@ function GuidedWorkout({ exercises, onFinish }) {
   }, [exercise])
 
   if (!exercise) return <div className="workout-celebration">
-    <div className="victory-art" aria-hidden="true">
-      <span className="victory-cup">🏆</span>
+    <div className="victory-visual" aria-hidden="true">
+      <img className="victory-art" src="/workouts/celebracion-rutina.webp" width="960" height="640" alt="" />
       <div className="victory-stars">
-        {Array.from({ length: 8 }, (_, index) => <span key={index}>★</span>)}
+        {Array.from({ length: 6 }, (_, index) => <img className="victory-star" key={index}
+          src="/workouts/estrella-celebracion.webp" width="96" height="96" alt="" />)}
       </div>
     </div>
     <h3 ref={completion} tabIndex={-1}>{t("¡Bien! Completaste el plan del día")}</h3>

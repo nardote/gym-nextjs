@@ -506,36 +506,56 @@ button.nav-link { background: transparent; border: 0; }
 .guided-workout-footer > div { display: flex; justify-content: flex-end; }
 .workout-celebration { padding: 1rem 0 1.5rem; text-align: center; }
 .workout-celebration h3 { margin: .75rem 0 0; font-size: clamp(1.25rem, 5vw, 1.75rem); }
-.victory-art { display: grid; place-items: center; position: relative; min-height: 200px; }
-.victory-cup { z-index: 1; font-size: 5rem; line-height: 1; animation: victory-pop .52s ease-out both; }
-.victory-stars { position: absolute; inset: 0; display: grid; place-items: center; }
-.victory-stars span {
-  position: absolute;
-  color: #9a6500;
-  font-size: 1.5rem;
-  animation: victory-star .85s cubic-bezier(.16,.8,.3,1) both;
+@media (width <= 640px) {
+  .workout-celebration {
+    margin-block: auto;
+    padding-block: 1rem;
+  }
 }
-.victory-stars span:nth-child(1) { --x: -105px; --y: -38px; --turn: -32deg; }
-.victory-stars span:nth-child(2) { --x: -73px; --y: -80px; --turn: 24deg; color: #c71340; }
-.victory-stars span:nth-child(3) { --x: 0px; --y: -91px; --turn: -17deg; }
-.victory-stars span:nth-child(4) { --x: 78px; --y: -69px; --turn: 38deg; color: #c71340; }
-.victory-stars span:nth-child(5) { --x: 109px; --y: -18px; --turn: 24deg; }
-.victory-stars span:nth-child(6) { --x: 86px; --y: 59px; --turn: 42deg; }
-.victory-stars span:nth-child(7) { --x: -11px; --y: 78px; --turn: -18deg; color: #c71340; }
-.victory-stars span:nth-child(8) { --x: -94px; --y: 48px; --turn: -35deg; }
+.victory-visual {
+  position: relative;
+  width: min(100%, 480px);
+  margin-inline: auto;
+}
+.victory-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 52dvh;
+  object-fit: contain;
+  margin-inline: auto;
+  animation: victory-pop .52s ease-out both;
+}
 @keyframes victory-pop {
-  from { opacity: 0; transform: translateY(15px) scale(.65); }
-  70% { opacity: 1; transform: translateY(-7px) scale(1.12); }
-  to { transform: none; }
+  from { opacity: 0; transform: translateY(15px) scale(.94); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes victory-star {
-  from { opacity: 0; transform: scale(.2); }
-  35% { opacity: 1; }
-  to { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--turn)); }
+.victory-stars { position: absolute; inset: 0; pointer-events: none; }
+.victory-star {
+  position: absolute;
+  inset-block-start: var(--top);
+  inset-inline-start: var(--left);
+  width: clamp(1.25rem, 5vw, 2.1rem);
+  height: auto;
+  transform: translate(-50%, -50%) rotate(var(--turn));
+  animation: victory-star-burst .85s cubic-bezier(.16, .8, .3, 1) var(--delay, 0s) both;
+}
+.victory-star:nth-child(1) { --left: 10%; --top: 14%; --turn: -22deg; --drift-x: 68px; --drift-y: 54px; }
+.victory-star:nth-child(2) { --left: 39%; --top: 6%; --turn: 14deg; --drift-x: 20px; --drift-y: 58px; --delay: .08s; filter: hue-rotate(290deg); }
+.victory-star:nth-child(3) { --left: 87%; --top: 16%; --turn: 25deg; --drift-x: -62px; --drift-y: 50px; --delay: .03s; }
+.victory-star:nth-child(4) { --left: 96%; --top: 65%; --turn: 20deg; --drift-x: -72px; --drift-y: -20px; --delay: .09s; filter: hue-rotate(185deg); }
+.victory-star:nth-child(5) { --left: 72%; --top: 90%; --turn: -16deg; --drift-x: -35px; --drift-y: -44px; --delay: .12s; }
+.victory-star:nth-child(6) { --left: 8%; --top: 83%; --turn: -14deg; --drift-x: 60px; --drift-y: -37px; --delay: .06s; filter: hue-rotate(68deg); }
+@keyframes victory-star-burst {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--drift-x), var(--drift-y)) rotate(0) scale(.25);
+  }
+  60% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--turn)) scale(1.14); }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .victory-cup, .victory-stars span { animation: none; }
-  .victory-stars span { transform: translate(var(--x), var(--y)) rotate(var(--turn)); }
+  .victory-art, .victory-star { animation: none; }
 }
 .guided-workout-page {
   display: flex;
