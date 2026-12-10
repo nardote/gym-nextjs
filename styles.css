@@ -378,25 +378,33 @@ button.nav-link { background: transparent; border: 0; }
 .workout-day-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 .workout-fields textarea { width: 100%; resize: vertical; font: inherit; padding: .55rem; border: 1px solid #a6a6a6; border-radius: 8px; }
 .workout-numbers { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-items: start; }
-.workout-repetitions { display: grid; gap: .35rem; }
-.workout-repetitions .workout-repetitions-option { display: flex; align-items: center; gap: .4rem; }
-.workout-repetitions-option input { width: auto; min-height: 0; margin: 0; padding: 0; }
-.workout-repetitions input[type="number"]:disabled { background: var(--line-soft); }
+.workout-reps-field { display: grid; min-width: 0; gap: .35rem; }
+.workout-reps-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+  border: 1px solid #a6a6a6;
+  border-radius: 8px;
+  background: #fff;
+}
+.workout-reps-control > input { min-height: 42px; padding-inline: .5rem; border: 0; background: transparent; }
+.workout-reps-control > input:focus-visible { outline-offset: -2px; }
+.workout-reps-control:has(> input[aria-invalid="true"]) { border-color: var(--accent-dark); }
+.workout-reps-control > input:disabled { color: var(--muted); background: var(--line-soft); border-radius: 7px 0 0 7px; }
+.workout-reps-max { padding-inline: .5rem; border-inline-start: 1px solid var(--line-soft); border-radius: 0 7px 7px 0; cursor: pointer; }
+.workout-reps-max:has(input:checked) { background: var(--soft); }
 @media (width > 640px) {
+  .workout-exercise-instructions { grid-template-columns: min(36%, 260px) minmax(0, 1fr); }
   .workout-numbers {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr);
     row-gap: .35rem;
-    align-items: end;
   }
-  .workout-numbers > label { grid-row: 1; }
-  .workout-repetitions {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .workout-numbers > label, .workout-reps-field {
+    grid-row: 1 / span 3;
     grid-template-rows: subgrid;
-    align-items: end;
     align-self: stretch;
   }
-  .workout-repetitions-option { grid-row: 2; }
+  .workout-numbers > label > span:first-child, .workout-reps-field > label { align-self: end; }
 }
 .workout-dialog .workout-sources { justify-content: flex-start; }
 .workout-list { margin: 0; padding-inline-start: 1.4rem; }
