@@ -198,7 +198,11 @@ function ExerciseFields({ exercise, index, onChange, nameSearch }) {
         </div>
         <label><span>{t("Peso (kg)")}</span><input {...field('weight')} inputMode="decimal" placeholder="0" maxLength={7}
           pattern="[0-9]{1,4}([,.][0-9]{1,2})?" required /></label>
-        <label><span>{t("Tiempo (segundos)")}</span><input {...field('durationSeconds')} type="number" min="1" max={Number.MAX_SAFE_INTEGER} /></label>
+        <label>
+          <span>{t("Tiempo (segundos)")}</span>
+          <input {...field('durationSeconds')} type="number" min="1" max={Number.MAX_SAFE_INTEGER} />
+          <small className="muted">{t("por cada serie")}</small>
+        </label>
       </div>
       <div className="workout-exercise-instructions">
         <ExercisePreview key={JSON.stringify([exercise.imageStorageUrl, exercise.imageUrl])}
@@ -480,6 +484,152 @@ function WorkoutExerciseDialog({ exercise, index, adding, nameSearch, onChange, 
   </dialog>
 }
 
+function scheduleSeriesTone(audio, start, level, frequency, length) {
+  const volume = audio.createGain()
+  volume.gain.setValueAtTime(0, start)
+  volume.gain.linearRampToValueAtTime(level, start + 0.012)
+  volume.gain.setValueAtTime(level, start + length - 0.07)
+  volume.gain.linearRampToValueAtTime(0, start + length)
+  volume.connect(audio.destination)
+
+  const tone = audio.createOscillator()
+  tone.type = 'triangle'
+  tone.frequency.setValueAtTime(frequency, start)
+  tone.connect(volume)
+  tone.start(start)
+  tone.stop(start + length)
+  tone.onended = () => {
+    tone.disconnect()
+    volume.disconnect()
+  }
+}
+
+const seriesCountdownSeconds = 3
+const seriesStartCueSeconds = 0.4
+
+function scheduleTimedSeries(audio, duration) {
+  const start = audio.currentTime + 0.02
+  for (let second = 0; second < seriesCountdownSeconds; second++) {
+    scheduleSeriesTone(audio, start + second, 0.28, 740, 0.2)
+  }
+  const cue = start + seriesCountdownSeconds
+  scheduleSeriesTone(audio, cue, 0.46, 880, seriesStartCueSeconds)
+  scheduleSeriesTone(audio, cue + seriesStartCueSeconds + duration, 0.72, 1000, 0.6)
+}
+
+function GuidedSeriesTimer({ duration, sets }) {
+  const { t } = useLanguage()
+  const [remaining, setRemaining] = useState(duration)
+  const [completed, setCompleted] = useState(0)
+  const [phase, setPhase] = useState('ready')
+  const running = phase !== 'ready'
+  const preparing = phase === 'countdown'
+  const audio = useRef(null)
+  const previousAudioType = useRef(null)
+  const interval = useRef(null)
+  const titleId = useId()
+
+  useEffect(() => () => {
+    window.clearInterval(interval.current)
+    const context = audio.current
+    audio.current = null
+    if (context && context.state !== 'closed') context.close().catch(() => {})
+    if (previousAudioType.current !== null && navigator.audioSession?.type === 'playback') {
+      navigator.audioSession.type = previousAudioType.current
+      previousAudioType.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!running || !navigator.wakeLock) return
+    let active = true
+    let requesting = false
+    let lock = null
+
+    async function keepScreenOn() {
+      if (!active || requesting || (lock && !lock.released) || document.visibilityState !== 'visible') return
+      requesting = true
+      try {
+        const requested = await navigator.wakeLock.request('screen')
+        if (active) lock = requested
+        else await requested.release()
+      } catch {
+        // The timer keeps running if the device declines the screen lock.
+      } finally {
+        requesting = false
+      }
+    }
+
+    document.addEventListener('visibilitychange', keepScreenOn)
+    keepScreenOn()
+    return () => {
+      active = false
+      document.removeEventListener('visibilitychange', keepScreenOn)
+      if (lock && !lock.released) lock.release().catch(() => {})
+    }
+  }, [running])
+
+  function start() {
+    if (interval.current !== null || completed >= sets) return
+    try {
+      const Audio = window.AudioContext ?? window.webkitAudioContext
+      if (Audio) {
+        // Safari can treat Web Audio as silent-mode audio unless it is routed as media.
+        if (navigator.audioSession && previousAudioType.current === null) {
+          previousAudioType.current = navigator.audioSession.type
+          navigator.audioSession.type = 'playback'
+        }
+        audio.current ??= new Audio()
+        if (audio.current.state !== 'running') audio.current.resume().catch(() => {})
+        scheduleTimedSeries(audio.current, duration)
+      }
+    } catch {
+      // Countdown and completion status are still available when audio is unavailable.
+    }
+
+    const countdownEnd = performance.now() + seriesCountdownSeconds * 1000
+    const exerciseStart = countdownEnd + seriesStartCueSeconds * 1000
+    const deadline = exerciseStart + duration * 1000
+    setRemaining(seriesCountdownSeconds)
+    setPhase('countdown')
+    interval.current = window.setInterval(() => {
+      const now = performance.now()
+      if (now < exerciseStart) {
+        setRemaining(Math.max(0, Math.ceil((countdownEnd - now) / 1000)))
+        return
+      }
+      const seconds = Math.max(0, Math.ceil((deadline - now) / 1000))
+      setRemaining(seconds)
+      if (seconds > 0) {
+        setPhase('exercise')
+        return
+      }
+      window.clearInterval(interval.current)
+      interval.current = null
+      setCompleted(completed + 1)
+      setPhase('ready')
+    }, 100)
+  }
+
+  const done = completed >= sets
+  const clock = preparing ? String(remaining) : Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0')
+
+  return <section className="card guided-series-timer" aria-labelledby={titleId}>
+    <div>
+      <h3 id={titleId}>{t("Temporizador")}</h3>
+      <p className="muted">{t("Serie")} {Math.min(completed + 1, sets)} {t("de")} {sets}</p>
+    </div>
+    <div className="guided-series-clock" role="timer" aria-label={t(preparing ? "Cuenta regresiva para iniciar" : "Tiempo restante")}>{clock}</div>
+    {!done && <button type="button" disabled={running} onClick={start}>
+      {!running && <span aria-hidden="true">▶ </span>}
+      {t(preparing ? "Preparación" : running ? "Serie en curso" : "Iniciar serie")}
+    </button>}
+    <p className="muted guided-series-status" role="status">
+      {running ? '' : done ? t("Series completadas.") : completed > 0 ? t("Serie terminada. Iniciá la siguiente cuando estés listo.") : ''}
+    </p>
+  </section>
+}
+
 function GuidedWorkout({ exercises, onFinish }) {
   const { t } = useLanguage()
   const [step, setStep] = useState(0)
@@ -523,6 +673,8 @@ function GuidedWorkout({ exercises, onFinish }) {
     <ul className="workout-list current-exercise">
       <ExerciseSummary key={exercise.rowId} exercise={exercise} />
     </ul>
+    {exercise.durationSeconds > 0 && <GuidedSeriesTimer key={exercise.rowId}
+      duration={exercise.durationSeconds} sets={exercise.sets} />}
     {finishError && <p className="error" role="alert">{t(finishError)}</p>}
     <footer className="guided-workout-footer">
       <div>
