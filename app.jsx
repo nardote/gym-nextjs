@@ -1007,15 +1007,15 @@ function Editor({ edit, currency, gym: titleGym, onClose, onSave, standalone = f
     {error && <p className="error" role="alert">{t(error)}</p>}
     <ValidatedForm onSubmit={submit}>
       {coverage ? <>
+        {!edit.coverage && <label>{t("Tipo de pago")}<select name="kind" value={coverageKind} onChange={event => setCoverageKind(event.target.value)}>
+          {Object.entries(kinds).map(([kind, label]) => <option key={kind} value={kind}>{t(label)}</option>)}
+        </select></label>}
         <label>{t("Nombre")}<input name="name" defaultValue={edit.coverage?.name} maxLength={120} required /></label>
         <label>{t("Descripción")}<textarea name="description" defaultValue={edit.coverage?.description} maxLength={500} rows={3} /></label>
         <label>{t("Cantidad de meses")}<input name="months" type="number" min="1" max="120" step="1"
           defaultValue={edit.coverage?.months ?? 1} required /></label>
         <label>{t("Precio (")}{currency})<input name="price" {...moneyFields(currency, t)} defaultValue={priceInput(edit.coverage, currency)} required /></label>
         {edit.coverage && <p className="muted">{paymentKind(edit.coverage, t)}</p>}
-        {!edit.coverage && <label>{t("Tipo de pago")}<select name="kind" value={coverageKind} onChange={event => setCoverageKind(event.target.value)}>
-          {Object.entries(kinds).map(([kind, label]) => <option key={kind} value={kind}>{t(label)}</option>)}
-        </select></label>}
         {!edit.coverage && coverageKind === 'actividad' && <label className="checkbox-field">
           <input type="checkbox" name="requiresMembership" /> {' ' + t("Requiere membresía")}
         </label>}
