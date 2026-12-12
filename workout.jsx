@@ -64,10 +64,9 @@ function ExerciseInstructions({ exercise }) {
 
 function ExerciseSummary({ exercise }) {
   const { t, locale } = useLanguage()
-  const { name, sets, reps, weight, durationSeconds, imageUrl } = exercise
+  const { name, sets, reps, weight, durationSeconds, imageUrl, imageStorageUrl } = exercise
   return <li className="workout-summary">
-    {imageUrl && <img src={imageUrl} alt={t("Demostración de ") + name} loading="lazy" referrerPolicy="no-referrer"
-      onError={event => { event.currentTarget.hidden = true }} />}
+    <ExercisePreview name={name} imageUrl={imageUrl} imageStorageUrl={imageStorageUrl} summary />
     <div>
       <h3>{name}</h3>
       <p>{sets} {' ' + t("series ·") + ' '} {reps === 'max' ? t("Máximas repeticiones por serie") : reps + t(" repeticiones por serie")} · {weight === 0 ? t("Sin carga adicional") : weight.toLocaleString(locale) + ' kg'}
@@ -77,12 +76,12 @@ function ExerciseSummary({ exercise }) {
   </li>
 }
 
-function ExercisePreview({ name, imageUrl, imageStorageUrl }) {
+function ExercisePreview({ name, imageUrl, imageStorageUrl, summary = false }) {
   const { t } = useLanguage()
   const [failedImages, setFailedImages] = useState([])
   const image = [imageStorageUrl, imageUrl].find(url => /^https:\/\//i.test(url ?? '') && !failedImages.includes(url))
-  if (!image) return <p className="muted">{t("Imagen no disponible.")}</p>
-  return <img key={image} className="exercise-preview" src={image} alt={t("Demostración de ") + name}
+  if (!image) return summary ? null : <p className="muted">{t("Imagen no disponible.")}</p>
+  return <img key={image} className={summary ? undefined : 'exercise-preview'} src={image} alt={t("Demostración de ") + name}
     loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedImages(urls => [...urls, image])} />
 }
 

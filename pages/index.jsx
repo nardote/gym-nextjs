@@ -4,6 +4,7 @@ import Head from 'next/head'
 import { useLanguage } from '../language.jsx'
 import { getHomeUrl } from '../site-url.js'
 import { centerSignupUrl } from '../center-routes.js'
+import { membershipFeesPath } from '../public-routes.js'
 
 const title = 'Gimancio | Software para centros de entrenamiento y entrenadores personales'
 const description = 'Gestioná socios, clientes, pagos y rutinas con Gimancio, el software para centros de entrenamiento y entrenadores personales. Empezá gratis con hasta 20 socios o clientes.'
@@ -31,7 +32,7 @@ export function getStaticProps() {
 
 const features = [
   ['Clientes y vencimientos', 'Consultá qué membresías o servicios están vigentes o por vencer para cada persona.', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m8-8a4 4 0 0 1 0 8'],
-  ['Pagos y membresías', 'Registrá pagos y consultá el historial de cada socio o cliente.', 'M3 5h18v14H3zM3 10h18M7 15h4'],
+  ['Pagos y membresías', 'Registrá pagos y consultá el historial de cada socio o cliente.', 'M3 5h18v14H3zM3 10h18M7 15h4', membershipFeesPath],
   ['Rutinas de entrenamiento', 'Armá planes semanales para que cada persona pueda seguir su rutina desde el celular.', 'M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12'],
   ['Reservas de clases', 'Programá clases con horarios y cupos. Tus socios pueden reservar su lugar desde el celular.', 'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5']
 ]
@@ -91,10 +92,11 @@ export default function Home({ homeUrl }) {
       <section id="funciones" className="home-features" aria-labelledby="home-features-title">
         <p className="home-kicker">{t('Gestión diaria')}</p>
         <h2 id="home-features-title">{t('Todo para tu gestión diaria.')}</h2>
-        <ul>{features.map(([title, description, path]) => <li key={title}>
+        <ul>{features.map(([title, description, path, href]) => <li key={title}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>
           <h3>{t(title)}</h3>
           <p>{t(description)}</p>
+          {href && <a className="home-feature-link" href={href}>{t('Control de cuotas')}</a>}
         </li>)}</ul>
       </section>
 
@@ -130,10 +132,6 @@ export default function Home({ homeUrl }) {
           width="720" height="480" loading="lazy" />
       </section>
     </main>
-    <PublicFooter>
-      <span>Gimancio</span>
-      <a href="/blog">Blog</a>
-      <a href="/login">{t('Acceso a tu cuenta')}</a>
-    </PublicFooter>
+    <PublicFooter />
   </div>
 }

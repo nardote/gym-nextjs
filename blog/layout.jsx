@@ -23,9 +23,6 @@ export default function BlogLayout({ title, description, path, homeUrl, image, c
     </Head>
     <HomeHeader page="blog" />
     {children}
-    <PublicFooter>
-      <a href="/">Gimancio</a>
-      <a href="/blog">Todos los artículos</a>
-    </PublicFooter>
+    <PublicFooter />
   </div>
 }
