@@ -1,3 +1,5 @@
+import ArticleGrid from '../../blog/article-grid.jsx'
+import { relatedArticles } from '../../blog/related.js'
 import BlogLayout from '../../blog/layout.jsx'
 import { articles, blogPath } from '../../blog/articles.js'
 import { getHomeUrl } from '../../site-url.js'
@@ -9,10 +11,10 @@ export function getStaticPaths() {
 export function getStaticProps({ params }) {
   const article = articles.find(({ slug }) => slug === params.slug)
   if (!article) return { notFound: true }
-  return { props: { article, homeUrl: getHomeUrl() } }
+  return { props: { article, related: relatedArticles(article, articles), homeUrl: getHomeUrl() } }
 }
 
-export default function BlogArticle({ article, homeUrl }) {
+export default function BlogArticle({ article, related, homeUrl }) {
   const { slug, title, category, summary, image, evidence, application, followUp, paper, paragraphs, firstStep } = article
 
   return <BlogLayout title={title} description={summary} path={blogPath(slug)}
@@ -43,6 +45,10 @@ export default function BlogArticle({ article, homeUrl }) {
           <p>{firstStep}</p>
         </div>}
       </article>
+      <section className="blog-section" aria-labelledby="blog-related">
+        <h2 id="blog-related">Para seguir leyendo</h2>
+        <ArticleGrid entries={related} eagerCount={0} />
+      </section>
     </main>
   </BlogLayout>
 }

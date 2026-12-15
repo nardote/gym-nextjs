@@ -1,7 +1,8 @@
+import ArticleGrid from '../../blog/article-grid.jsx'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import BlogLayout from '../../blog/layout.jsx'
-import { articles, blogPath } from '../../blog/articles.js'
+import { articles } from '../../blog/articles.js'
 import { growthCategory } from '../../blog/growth-articles.js'
 import { getHomeUrl } from '../../site-url.js'
 
@@ -14,21 +15,6 @@ export function getStaticProps() {
       homeUrl: getHomeUrl()
     }
   }
-}
-
-function ArticleGrid({ entries }) {
-  return <ul className="blog-grid">
-    {entries.map(({ slug, title, category, summary, image }, index) => <li key={slug}>
-      <a className="blog-card" href={blogPath(slug)}>
-        <img src={image.src} alt="" width="720" height="480" loading={index < 3 ? 'eager' : 'lazy'} />
-        <div className="blog-card-copy">
-          <p className="home-kicker">{category}</p>
-          <h3>{title}</h3>
-          <p>{summary}</p>
-        </div>
-      </a>
-    </li>)}
-  </ul>
 }
 
 export default function BlogIndex({ entries, homeUrl }) {

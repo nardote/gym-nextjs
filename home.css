@@ -301,6 +301,7 @@
   outline: 2px solid var(--home-green);
   outline-offset: 2px;
 }
+.blog-article + .blog-section,
 .blog-section + .blog-section { margin-top: 3rem; }
 .blog-section > h2 {
   font-size: clamp(1.65rem, 3.5vw, 2.4rem);
