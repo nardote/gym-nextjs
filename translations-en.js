@@ -697,7 +697,7 @@ export default {
   "¿Cómo se registran los pagos?": "How are payments recorded?",
   "El centro de entrenamiento o el entrenador registra los pagos y puede consultar el historial y los vencimientos de cada socio.": "The training center or trainer records payments and can check each member's payment history and renewal dates.",
   "Navegación principal": "Main navigation",
-  "Funciones": "Features",
+  "Características": "Features",
   "Plan gratuito": "Free plan",
   "Iniciar sesión": "Sign in",
   "Para centros de entrenamiento y entrenadores personales": "For training centers and personal trainers",

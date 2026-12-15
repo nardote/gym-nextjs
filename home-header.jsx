@@ -13,7 +13,7 @@ export default function HomeHeader({ page = 'home' }) {
         <BrandMark slogan={t('Gestión sin fricción')} />
       </a>
       <nav aria-label={t('Navegación principal')}>
-        <a href={homeAnchor + '#funciones'}>{t('Funciones')}</a>
+        <a href={homeAnchor + '#funciones'}>{t('Características')}</a>
         <a href={homeAnchor + '#plan'}>{t('Plan gratuito')}</a>
         <a href="/blog">Blog</a>
       </nav>

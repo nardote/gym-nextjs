@@ -45,7 +45,7 @@ export default function GymSoftware({ canonical }) {
       <div className="home-shell home-nav">
         <a className="home-brand" href="/"><BrandMark slogan={t('Gestión sin fricción')} /></a>
         <nav aria-label={t('Navegación principal')}>
-          <a href="/#funciones">{t('Funciones')}</a>
+          <a href="/#funciones">{t('Características')}</a>
           <a href="/#plan">{t('Plan gratuito')}</a>
           <a href="/blog">Blog</a>
         </nav>
