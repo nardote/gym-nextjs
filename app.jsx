@@ -1,3 +1,6 @@
+import { MemberAvatar, MemberHeading } from './member-heading.jsx'
+import Retention, { RetentionAlert } from './retention.jsx'
+import { clearRetention } from './retention.js'
 import { LoadingSkeleton } from './loading-skeleton.jsx'
 import MemberImport from './member-import.jsx'
 import LoadingStatus from './loading-status.jsx'
@@ -115,6 +118,7 @@ async function api(path, data) {
   const response = await fetch('/api/' + path, options)
   const result = await response.json().catch(() => null)
   if (result?.sessionEnded) {
+    await clearRetention()
     const { pathname, search, hash } = window.location
     if (pathname !== '/login' && !signupKinds[readRoute().section]) {
       const next = response.status === 401 ? loginReturnPath(pathname + search + hash) : null
@@ -154,18 +158,6 @@ function HeaderAvatar({ version }) {
   </span>
 }
 
-function MemberAvatar({ client, gymId }) {
-  const [unavailable, setUnavailable] = useState(false)
-  return <span className="member-avatar" aria-hidden="true">
-    {client.hasPhoto && !unavailable
-      ? <img src={'/api/gyms/' + gymId + '/members/' + client._id + '/photo'} alt="" loading="lazy"
-          onError={() => setUnavailable(true)} />
-      : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="12" cy="8" r="4" /><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2z" />
-        </svg>}
-  </span>
-}
-
 function ClientRow({ client, gymId }) {
   const { t, locale } = useLanguage()
   const [recentCheckIn, setRecentCheckIn] = useState(null)
@@ -193,14 +185,9 @@ function ClientRow({ client, gymId }) {
     }
   }
   return <li className="card client-row">
-    <div className="member-heading">
-      <MemberAvatar client={client} gymId={gymId} />
-      <div className="client-identity">
-        <a className="client-name" href={clientUrl(gymId, client._id)}>{client.name}</a>
-        <p className="muted">{client.email}</p>
-        {lastCheckIn && <p className="muted">{t("Último ingreso:") + ' '} <time dateTime={lastCheckIn}>{activityDate(locale).format(new Date(lastCheckIn))}</time></p>}
-      </div>
-    </div>
+    <MemberHeading client={client} gymId={gymId} href={clientUrl(gymId, client._id)}>
+      {lastCheckIn && <p className="muted">{t("Último ingreso:") + ' '} <time dateTime={lastCheckIn}>{activityDate(locale).format(new Date(lastCheckIn))}</time></p>}
+    </MemberHeading>
     <div className="client-check-in">
       <button type="button" className="secondary" disabled={checkingIn} onClick={checkIn}
         aria-label={t("Registrar ingreso de ") + client.name}>
@@ -218,7 +205,7 @@ function ClientRow({ client, gymId }) {
 
 const clientViews = [
   ['datos', 'Datos del cliente'],
-  ['plan', 'Editar plan'],
+  ['plan', 'Editar rutina'],
   ['pago', 'Registrar pago'],
   ['historial', 'Historial de pagos']
 ]
@@ -228,7 +215,7 @@ function currentClientView() {
   return clientViews.some(([key]) => key === view) ? view : 'datos'
 }
 
-function ClientSheet({ client, gym, today, coverages, settingsUrl, onPayment, canUnlink }) {
+function ClientSheet({ client, gym, today, retentionUserId, coverages, settingsUrl, onPayment, canUnlink }) {
   const { t } = useLanguage()
   const [view, setView] = useState(currentClientView)
   useEffect(() => {
@@ -254,6 +241,8 @@ function ClientSheet({ client, gym, today, coverages, settingsUrl, onPayment, ca
     </nav>
     <div className="client-sheet-content">
       {view === 'datos' && <>
+        {retentionUserId && <RetentionAlert key={[retentionUserId, gym._id, client._id, today].join(':')}
+          userId={retentionUserId} gymId={gym._id} client={client} date={today} api={api} />}
         <ClientDetails client={client} />
         {canUnlink && <UnlinkClient client={client} gym={gym} />}
       </>}
@@ -1358,6 +1347,7 @@ export default function App({ section: initialSection = '', homeUrl }) {
   const memberImportPage = section === 'configuracion/importar-socios'
   const settingsPage = section === 'configuracion' || coverageEditorPage || gymActivityPage || memberImportPage
   const profilePage = section === 'perfil'
+  const retentionPage = section === 'analizar-socios'
   const statisticsPage = section === 'estadisticas'
   const newTemplatePage = section === 'plantillas/nueva'
   const templatesPage = section === 'plantillas' || newTemplatePage
@@ -1519,6 +1509,7 @@ export default function App({ section: initialSection = '', homeUrl }) {
     } finally {
       setBusy(false)
     }
+    await clearRetention()
     window.location.replace('/login')
   }
 
@@ -1627,8 +1618,8 @@ export default function App({ section: initialSection = '', homeUrl }) {
     }
   }
   const staffGyms = dashboard?.gyms.filter(item => item.role !== 'cliente') ?? []
-  const customerDetail = !staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && user?.role === 'cliente' && String(gym?._id) === initialGymId
-  const customerHome = !staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && user && !customerDetail && (customerPage || !staff)
+  const customerDetail = !staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !retentionPage && !templatesPage && user?.role === 'cliente' && String(gym?._id) === initialGymId
+  const customerHome = !staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !retentionPage && !templatesPage && user && !customerDetail && (customerPage || !staff)
   async function changeGym(event) {
     try {
       const gymId = event.target.value
@@ -1869,6 +1860,17 @@ export default function App({ section: initialSection = '', homeUrl }) {
             : <p>{t("Esta página está disponible para administradores del centro de entrenamiento.")}</p>}
         </div>
       </section>}
+      {retentionPage && user && <section>
+        <a className="nav-link customer-back" href={gym ? gymUrl(gym._id) : '/panel'}>{t("← Volver al panel")}</a>
+        <div className="heading">
+          <PageTitle gym={gym} eyebrow={gym?.name}>{t("Analizar socios")}</PageTitle>
+        </div>
+        {gym && user.role === 'administrador' && !dashboard.managementRestricted
+          ? <Retention
+          key={user._id + ':' + gym._id} userId={user._id} gymId={gym._id} clients={dashboard.clients}
+          date={dashboard.today} api={api} clientUrl={clientUrl} formatAmount={formatAmount} />
+          : <p>{t("Esta página está disponible para administradores del centro de entrenamiento.")}</p>}
+      </section>}
       {statisticsPage && user && <section>
         <a className="nav-link customer-back" href={gym ? gymUrl(gym._id) : '/panel'}>{t("← Volver al panel")}</a>
         <div className="heading">
@@ -1889,11 +1891,12 @@ export default function App({ section: initialSection = '', homeUrl }) {
           <PageTitle gym={gym} eyebrow={gym?.name}>{t("Ficha del cliente")}</PageTitle>
         </div>
         {selectedClient
-          ? <ClientSheet client={selectedClient} gym={gym} today={dashboard.today} coverages={coverages}
+          ? <ClientSheet retentionUserId={user.role === 'administrador' && !dashboard.managementRestricted ? user._id : null}
+              client={selectedClient} gym={gym} today={dashboard.today} coverages={coverages}
               settingsUrl={paymentSettingsUrl} canUnlink={user.role === 'administrador'} onPayment={fields => save({ client: selectedClient }, fields)} />
           : <p>{t("El cliente solicitado no está disponible para tu cuenta.")}</p>}
       </section>}
-      {!staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !templatesPage && !customerPage && staff && gym && !requestedClientId && <section>
+      {!staffAgendaPage && !classAgendaPage && !guidedWorkoutPage && !activityPage && !clientActionPage && !settingsPage && !plansPage && !statisticsPage && !retentionPage && !templatesPage && !customerPage && staff && gym && !requestedClientId && <section>
         {user.role === 'operador' && <a className="nav-link customer-back" href={myCentersUrl}>{t("← Mis centros de entrenamiento")}</a>}
         {staffGyms.length > 1 && <label className="gym-picker">{t("Centro de entrenamiento")}
           <select value={gym._id} onChange={changeGym}>
@@ -1905,6 +1908,8 @@ export default function App({ section: initialSection = '', homeUrl }) {
           <div className="actions">
             {user.role !== 'operador' && dashboard.customerGyms.length > 0 && <a className="nav-link" href={myCentersUrl}>{t("Mis centros de entrenamiento")}</a>}
             {dashboard.hasClassAgenda && <a className="plan-contact-link" href={gymUrl(gym._id) + '/agenda'}>{t("Ver agenda")}</a>}
+            {user.role === 'administrador' && !dashboard.managementRestricted &&
+              <a className="plan-contact-link" href={gymUrl(gym._id) + '/analizar-socios'}>{t("Analizar socios")}</a>}
             <a className="plan-contact-link" href={gymUrl(gym._id) + '/plantillas'}>{t("Plantillas de rutinas")}</a>
             <button onClick={openClientEditor}>{t("Vincular socio")}</button>
           </div>

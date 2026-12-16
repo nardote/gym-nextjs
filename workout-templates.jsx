@@ -80,9 +80,9 @@ export default function WorkoutTemplates({ gym, api }) {
     <div className="heading"><PageTitle gym={gym} eyebrow={gym.name}>{t("Plantillas de rutinas")}</PageTitle></div>
     {selected ? <Workout key={selected._id} gymId={gymId} template={selected} staff api={api} /> :
       <div className="workout-template-library">
-        <div className="actions">
+        {templates?.length > 0 && <div className="actions">
           <a className="plan-contact-link" href={gymUrl(gymId) + '/plantillas/nueva'}>{t("Crear plantilla")}</a>
-        </div>
+        </div>}
         {error && <p role="alert">{t(error)}</p>}
         {loading && <LoadingSkeleton label={t("Cargando plantillas…")} />}
         {templates?.length ? <ul className="clients">
@@ -96,7 +96,11 @@ export default function WorkoutTemplates({ gym, api }) {
                 aria-label={t("Borrar plantilla") + ': ' + item.name}>{t("Borrar")}</button>
             </div>
           </li>)}
-        </ul> : templates && !loading && <p className="muted">{t("Todavía no hay plantillas.")}</p>}
+        </ul> : templates && !loading && <div className="card empty-templates">
+          <h2>{t("Creá tu primera plantilla")}</h2>
+          <p className="muted">{t("Elegí un nombre y agregá los ejercicios de la rutina. Después vas a poder asignarla a tus socios.")}</p>
+          <a className="plan-contact-link" href={gymUrl(gymId) + '/plantillas/nueva'}>{t("Crear plantilla")}</a>
+        </div>}
       </div>}
     {pendingDelete && <DeleteTemplateDialog template={pendingDelete} onCancel={() => setPendingDelete(null)} onDelete={deleteTemplate} />}
   </section>
