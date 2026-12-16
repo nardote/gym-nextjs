@@ -8,7 +8,7 @@ export default function BlogLayout({ title, description, path, homeUrl, image, c
 
   return <div className="public-home public-blog" lang="es-AR">
     <Head>
-      <title>{title} | Gimancio</title>
+      <title>{path === '/blog' ? title : title + ' | Gimancio'}</title>
       <meta name="description" content={description} />
       <meta name="robots" content="index, follow, max-image-preview:large" />
       <meta property="og:type" content={image ? 'article' : 'website'} />

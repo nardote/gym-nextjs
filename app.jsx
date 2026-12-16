@@ -3,6 +3,7 @@ import MemberImport from './member-import.jsx'
 import LoadingStatus from './loading-status.jsx'
 import PageHelp from './page-help.jsx'
 import HomeHeader from './home-header.jsx'
+import { publicAccountPages } from './public-routes.js'
 import PublicFooter from './public-footer.jsx'
 import MemberSearch from './member-search.jsx'
 import { selectMemberList } from './member-list.js'
@@ -1346,7 +1347,7 @@ function SubscriptionContact({ gymId }) {
   </section>
 }
 
-export default function App({ section: initialSection = '' }) {
+export default function App({ section: initialSection = '', homeUrl }) {
   const { t, changeLanguage } = useLanguage()
   const showToast = useToast()
   const [selection, setSelection] = useState({ section: initialSection, gymId: null, clientId: null })
@@ -1647,6 +1648,7 @@ export default function App({ section: initialSection = '' }) {
   const helpPage = profilePage ? 'perfil' : restricted ? 'management' : customerDetail ? 'customer-detail'
     : customerHome ? myCentersSection : clientActionPage ? 'clientes' : section === 'panel' ? 'management' : section || 'management'
   const publicEntryPage = !user && (section === 'login' || Object.hasOwn(signupKinds, section))
+  const accountPage = publicEntryPage && publicAccountPages[section]
   const welcomePage = section === '' || section === 'panel' || (customerPage && customerDetail)
   async function saveWelcomePreference() {
     try {
@@ -1663,7 +1665,10 @@ export default function App({ section: initialSection = '' }) {
   })
 
   if (pendingTermsVersion) return <main>
-    <Head><title>{t("Términos y condiciones")} | Gimancio</title></Head>
+    <Head>
+      <title>{t("Términos y condiciones") + " | Gimancio"}</title>
+      <meta name="robots" content="noindex, follow" />
+    </Head>
     <section className="card login">
       <PageTitle>{t("Términos y condiciones")}</PageTitle>
       <p><a href="/terminos-condiciones" target="_blank" rel="noopener noreferrer nofollow">
@@ -1685,7 +1690,13 @@ export default function App({ section: initialSection = '' }) {
     {user?.memberSetup && <MemberAccessSetup googleEnabled={googleEnabled}
       googleNotice={memberGoogleNotice} onDismissGoogleNotice={() => setMemberGoogleNotice('')}
       onComplete={() => refresh()} />}
-    <Head><title>{t("Gestión del centro de entrenamiento")}</title></Head>
+    <Head>
+      <title>{accountPage ? t(accountPage.title) + ' | Gimancio' : t("Gestión del centro de entrenamiento")}</title>
+      {accountPage
+        ? <meta name="description" content={t(accountPage.description)} />
+        : <meta name="robots" content="noindex, follow" />}
+      {accountPage && homeUrl && <link rel="canonical" href={new URL('/' + section, homeUrl).href} />}
+    </Head>
     {publicEntryPage ? <HomeHeader page={section} /> : !guidedWorkoutPage && <header><div className="bar">
       <a className="brand" href={user ? '/panel' : '/'}>
         <BrandMark slogan={t('Gestión sin fricción')} />

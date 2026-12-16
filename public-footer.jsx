@@ -9,6 +9,7 @@ export default function PublicFooter() {
     <nav aria-label="Gimancio">
       <a href="/">{t('Inicio')}</a>
       <a href={gymSoftwarePath}>{t('Software para gimnasios')}</a>
+      <a href="/#funciones">{t('Ver funciones')}</a>
       <a href={membershipFeesPath}>{t('Control de cuotas')}</a>
       <a href="/blog">Blog</a>
     </nav>
