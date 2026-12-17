@@ -100,9 +100,9 @@ const readingLists = {
     'adherencia-volver-al-gimnasio'
   ],
   'carbohidratos-antes-de-entrenar': [
-    'carbohidratos-durante-entrenamiento',
-    'energia-disponible-deporte',
-    'hidratacion-tasa-sudoracion'
+    'carbohidratos-antes-de-pesas',
+    'indice-glucemico-antes-de-correr',
+    'desayuno-antes-de-un-fondo'
   ],
   'carbohidratos-durante-entrenamiento': [
     'carbohidratos-antes-de-entrenar',
@@ -120,9 +120,9 @@ const readingLists = {
     'jugo-remolacha-resistencia'
   ],
   'creatina-fuerza': [
-    'proteina-entrenamiento-fuerza',
-    'cargas-livianas-pesadas-hipertrofia',
-    'beta-alanina-esfuerzos-intensos'
+    'creatina-ganancia-fuerza-tren-superior-inferior',
+    'creatina-antes-o-despues-de-entrenar',
+    'creatina-fase-de-carga-reservas'
   ],
   'beta-alanina-esfuerzos-intensos': [
     'cafeina-rendimiento-deportivo',
@@ -250,9 +250,9 @@ const readingLists = {
     'entrenar-al-fallo-muscular'
   ],
   'entrada-en-calor-especifica': [
-    'estiramiento-antes-de-entrenar',
-    'calentamiento-neuromuscular-futbol',
-    'entrenamiento-pliometrico-salto'
+    'calentamiento-prensa-fuerza-maxima',
+    'entrada-en-calor-press-de-banca',
+    'reactivacion-entretiempo-futbol'
   ],
   'estiramiento-antes-de-entrenar': [
     'entrada-en-calor-especifica',
@@ -298,6 +298,56 @@ const readingLists = {
     'musica-esfuerzo-entrenamiento',
     'repeticiones-en-reserva-rir',
     'periodizacion-fuerza'
+  ],
+  'calentamiento-prensa-fuerza-maxima': [
+    'entrada-en-calor-especifica',
+    'entrada-en-calor-press-de-banca',
+    'pesas-antes-o-despues-del-cardio'
+  ],
+  'entrada-en-calor-press-de-banca': [
+    'entrada-en-calor-especifica',
+    'calentamiento-prensa-fuerza-maxima',
+    'orden-ejercicios-rutina'
+  ],
+  'reactivacion-entretiempo-futbol': [
+    'calentamiento-neuromuscular-futbol',
+    'entrada-en-calor-especifica',
+    'entrenamiento-pliometrico-salto'
+  ],
+  'carbohidratos-antes-de-pesas': [
+    'carbohidratos-antes-de-entrenar',
+    'desayuno-antes-de-un-fondo',
+    'series-semanales-hipertrofia'
+  ],
+  'indice-glucemico-antes-de-correr': [
+    'desayuno-antes-de-un-fondo',
+    'carbohidratos-antes-de-entrenar',
+    'carbohidratos-durante-entrenamiento'
+  ],
+  'desayuno-antes-de-un-fondo': [
+    'indice-glucemico-antes-de-correr',
+    'carbohidratos-durante-entrenamiento',
+    'entrenamiento-fuerza-corredores'
+  ],
+  'creatina-ganancia-fuerza-tren-superior-inferior': [
+    'creatina-fuerza',
+    'creatina-fuerza-adultos-mayores',
+    'creatina-fase-de-carga-reservas'
+  ],
+  'creatina-fuerza-adultos-mayores': [
+    'entrenamiento-fuerza-adultos-mayores',
+    'creatina-ganancia-fuerza-tren-superior-inferior',
+    'creatina-fuerza'
+  ],
+  'creatina-antes-o-despues-de-entrenar': [
+    'creatina-fase-de-carga-reservas',
+    'creatina-fuerza',
+    'creatina-ganancia-fuerza-tren-superior-inferior'
+  ],
+  'creatina-fase-de-carga-reservas': [
+    'creatina-antes-o-despues-de-entrenar',
+    'creatina-ganancia-fuerza-tren-superior-inferior',
+    'creatina-fuerza'
   ]
 }
 

@@ -1,3 +1,4 @@
+import { focusedArticles } from './focused-articles.js'
 import { researchArticles } from './research-articles.js'
 import { additionalArticles } from './additional-articles.js'
 import { growthArticles } from './growth-articles.js'
@@ -6,6 +7,7 @@ export const blogPath = slug => `/blog/${slug}`
 
 export const articles = [
   ...growthArticles,
+  ...focusedArticles,
   ...researchArticles,
   ...additionalArticles,
   {
