@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import BrandMark, { PageTitle } from '../brand-mark.jsx'
 import { useLanguage } from '../language.jsx'
 import PublicFooter from '../public-footer.jsx'
-import PageHelp from '../page-help.jsx'
 
 export default function VerifyEmail() {
   const { t } = useLanguage()
@@ -32,7 +31,6 @@ export default function VerifyEmail() {
   return <>
     <header><div className="bar">
       <a className="brand" href="/"><BrandMark slogan={t('Gestión sin fricción')} /></a>
-      <div className="header-actions"><PageHelp page="verificar-correo" /></div>
     </div></header>
     <main className="entry">
       <section className="card login">
@@ -41,7 +39,7 @@ export default function VerifyEmail() {
         {(token === '' || status === 'invalid') && <p role="alert">{t("El enlace de verificación venció o ya fue usado.")}</p>}
         {status === 'failed' && <p role="alert">{t("No se pudo verificar el correo. Volvé a intentarlo.")}</p>}
         {status === 'verified' && <p role="status">{t("Tu correo quedó verificado.")}</p>}
-        {token && status !== 'verified' && status !== 'invalid' && <button className="verify-email-button" type="button"
+        {token && status !== 'verified' && status !== 'invalid' && <button type="button"
           disabled={status === 'busy'} onClick={verify}>{t("Verificar correo")}</button>}
         <p><a className="nav-link" href="/panel">{t("Ir al panel")}</a></p>
       </section>

@@ -13,14 +13,6 @@ const coverage = [
 ]
 
 const tours = {
-  home: [
-    ['.home-actions', 'Empezá gratis', 'Creá la cuenta de tu centro de entrenamiento o consultá las funciones de Gimancio.', 'Get started', 'Create your training center account or explore Gimancio features.'],
-    ['.home-login', 'Iniciar sesión', 'Entrá a tu cuenta para acceder a tu centro de entrenamiento.', 'Sign in', 'Sign in to access your training center.'],
-    ['#plan', 'Plan gratuito', 'Revisá qué incluye el plan para empezar.', 'Free plan', 'See what is included in the plan to get started.']
-  ],
-  'verificar-correo': [
-    ['.verify-email-button', 'Verificar correo', 'Confirmá el correo de tu cuenta con este botón.', 'Verify email', 'Use this button to confirm your account email.']
-  ],
   management: [
     ['.training center-picker', 'Centro de entrenamiento', 'Cambiá el centro de entrenamiento que estás gestionando.', 'Training center', 'Switch the training center you are managing.'],
     ['.filters input[type="search"]', 'Buscar socios', 'Escribí al menos dos caracteres del nombre, correo o documento para encontrar un socio.', 'Search members', 'Enter at least two characters of a name, email, or ID to find a member.'],

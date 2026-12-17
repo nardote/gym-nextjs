@@ -1723,7 +1723,7 @@ export default function App({ section: initialSection = '', homeUrl }) {
           </svg>
         </button>
         </>}
-        {!['login', 'crear-cuenta-centro de entrenamiento', 'crear-cuenta-socio'].includes(section) && <PageHelp page={helpPage} includeHeader={helpPage === 'management' && (section === '' || section === 'panel')}
+        {user && section !== 'login' && !Object.hasOwn(signupKinds, section) && <PageHelp page={helpPage} includeHeader={helpPage === 'management' && (section === '' || section === 'panel')}
             welcomeUserId={!loading && welcomePage && !user?.hideWelcome && !user?.memberSetup ? user?._id : undefined}
             onHideWelcome={saveWelcomePreference} />}
       </div>

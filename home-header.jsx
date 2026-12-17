@@ -1,7 +1,6 @@
 import { centerSignupUrl } from './center-routes.js'
 import BrandMark from './brand-mark.jsx'
 import { useLanguage } from './language.jsx'
-import PageHelp from './page-help.jsx'
 import PublicHeader from './public-header.jsx'
 
 export default function HomeHeader({ page = 'home' }) {
@@ -21,7 +20,6 @@ export default function HomeHeader({ page = 'home' }) {
       <div className="header-actions">
         <a className="signup-link" href={centerSignupUrl}>{t('Crear cuenta')}</a>
         <a className="home-login" href="/login">{t('Iniciar sesión')}</a>
-        <PageHelp page={page} />
       </div>
     </div>
   </PublicHeader>
