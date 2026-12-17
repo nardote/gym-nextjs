@@ -19,7 +19,7 @@ export default function HomeHeader({ page = 'home' }) {
       </nav>
       <div className="header-actions">
         <a className="signup-link" href={centerSignupUrl}>{t('Crear cuenta')}</a>
-        <a className="home-login" href="/login">{t('Iniciar sesión')}</a>
+        <a className="home-login" href="/login">{t('Ingresar')}</a>
       </div>
     </div>
   </PublicHeader>
