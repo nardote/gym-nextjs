@@ -77,11 +77,10 @@ export default function Home({ homeUrl }) {
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-intro">
           <p className="home-kicker">{t('Para centros de entrenamiento y entrenadores personales')}</p>
-          <h1 id="home-title">{t('Organizá')} <span>{t('tus entrenamientos.')}</span></h1>
-          <p className="home-lead">{t('Gestioná tus socios o clientes, registrá pagos y asigná rutinas desde un solo lugar.')}</p>
+          <h1 id="home-title">{t('Administrá tu gimnasio')} <span>{t('sin depender de planillas.')}</span></h1>
+          <p className="home-lead">{t('Controlá las cuotas, organizá las clases y compartí rutinas con tus socios desde un solo lugar.')}</p>
           <div className="home-actions">
-            <a className="home-button" href={centerSignupUrl}>{t('Empezá gratis')}</a>
-            <a className="home-secondary" href="#funciones">{t('Ver funciones')}</a>
+            <a className="home-button" href={centerSignupUrl}>{t('Probar gratis')}</a>
           </div>
           <p className="home-note">{t('Gratis para hasta 20 socios o clientes.')}</p>
         </div>
@@ -125,8 +124,10 @@ export default function Home({ homeUrl }) {
       <section id="plan" className="home-offer" aria-labelledby="home-offer-title">
         <div>
           <h2 id="home-offer-title">{t('Empezá con tus primeros clientes.')}</h2>
-          <p>{t('Usá Gimancio gratis con hasta 20 socios o clientes y ampliá el cupo cuando lo necesites.')}</p>
-          <a className="home-button" href={centerSignupUrl}>{t('Empezá gratis')}</a>
+          <p>{t('Gratis para hasta 20 socios o clientes.')}</p>
+          {/^[1-9]\d{7,14}$/.test(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '') &&
+            <p><a className="home-feature-link" href={'https://wa.me/' + process.env.NEXT_PUBLIC_WHATSAPP_NUMBER}>{t('Consultar por WhatsApp')}</a></p>}
+          <a className="home-button" href={centerSignupUrl}>{t('Probar gratis')}</a>
         </div>
         <img className="home-offer-image" src={offerImagePath} alt=""
           srcSet={imageSrcSet(offerImagePath, 720, [288, 384, 576])}

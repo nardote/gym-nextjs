@@ -1,4 +1,9 @@
 export default {
+  "Administrá tu gimnasio": "Manage your gym",
+  "sin depender de planillas.": "without spreadsheets.",
+  "Controlá las cuotas, organizá las clases y compartí rutinas con tus socios desde un solo lugar.": "Track dues, schedule classes and share workouts with members in one place.",
+  "Probar gratis": "Try for free",
+  "Consultar por WhatsApp": "Contact us on WhatsApp",
   "Filtro orientativo según el nombre del ejercicio.": "Muscle groups are estimated from exercise names.",
   "Tocá un músculo para filtrar": "Tap a muscle to filter",
   "Todos los músculos": "All muscles",
