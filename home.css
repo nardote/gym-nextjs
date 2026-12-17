@@ -55,8 +55,19 @@
   letter-spacing: -.05em;
 }
 .home-nav nav { display: flex; gap: clamp(1rem, 3vw, 2.5rem); color: var(--home-muted); }
-.home-nav a.home-login { color: var(--home-muted); }
-.home-nav nav a:hover, .home-nav a.home-login:hover, .home-footer a:hover, .home-secondary:hover { color: var(--home-green); text-decoration: underline; }
+.home-nav nav a:hover, .home-footer a:hover, .home-secondary:hover { color: var(--home-green); text-decoration: underline; }
+.home-nav a.home-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .625rem 1rem;
+  border-radius: 8px;
+  background: var(--accent-dark);
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.home-nav a.home-login:hover, .home-nav a.home-login:active { background: var(--accent-active); }
 .home-nav .header-actions a { text-align: center; }
 .public-language-select {
   --select-inset: .55rem;
