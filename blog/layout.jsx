@@ -1,8 +1,9 @@
+import { blogSchema, jsonLd } from '../structured-data.js'
 import HomeHeader from '../home-header.jsx'
 import PublicFooter from '../public-footer.jsx'
 import Head from 'next/head'
 
-export default function BlogLayout({ title, description, path, homeUrl, image, children }) {
+export default function BlogLayout({ title, description, path, homeUrl, image, article, featurePath, children }) {
   const url = homeUrl && new URL(path, homeUrl).href
   const preview = image && homeUrl && new URL(image.src, homeUrl).href
 
@@ -20,6 +21,10 @@ export default function BlogLayout({ title, description, path, homeUrl, image, c
       {url && <meta property="og:url" content={url} />}
       {preview && <meta property="og:image" content={preview} />}
       {preview && <meta property="og:image:alt" content={image.alt} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(blogSchema({
+        homeUrl, url, title, description, image: preview, article,
+        featureUrl: featurePath && homeUrl && new URL(featurePath, homeUrl).href
+      }))} />
     </Head>
     <HomeHeader page="blog" />
     {children}

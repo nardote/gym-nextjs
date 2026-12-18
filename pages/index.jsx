@@ -1,3 +1,4 @@
+import { softwareSchema, jsonLd } from '../structured-data.js'
 import HomeHeader from '../home-header.jsx'
 import PublicFooter from '../public-footer.jsx'
 import Head from 'next/head'
@@ -7,7 +8,7 @@ import { centerSignupUrl } from '../center-routes.js'
 import { features, featurePath } from '../public-routes.js'
 
 const title = 'Gimancio | Software para centros de entrenamiento y entrenadores personales'
-const description = 'Gestioná socios, clientes, pagos y rutinas con Gimancio, el software para centros de entrenamiento y entrenadores personales. Empezá gratis con hasta 20 socios o clientes.'
+const description = 'Gestioná socios, clientes, pagos y rutinas con Gimancio, el software para centros de entrenamiento y entrenadores personales.'
 const imagePath = '/home/gestion-gimnasio.webp'
 const imageAlt = 'Ilustración de una administradora consultando la agenda y la lista de socios'
 const trainingImagePath = '/home/planificacion-rutinas.webp'
@@ -22,7 +23,8 @@ function imageSrcSet(path, originalWidth, widths) {
 const questions = [
   ['¿Qué es Gimancio?', 'Gimancio es una aplicación web de gestión para centros de entrenamiento y entrenadores personales. Permite organizar socios o clientes, consultar vencimientos, registrar pagos y asignar rutinas de entrenamiento.'],
   ['¿Puedo usar Gimancio si soy entrenador personal independiente?', 'Sí. Podés gestionar tus clientes y sus pagos, y asignar un plan semanal a cada persona. Tus clientes pueden abrir su rutina desde el celular.'],
-  ['¿Cuánto cuesta empezar con Gimancio?', 'El plan gratuito admite hasta 20 socios o clientes. Podés ampliar el cupo a medida que crezca tu negocio.'],
+  ['¿Cómo se organizan las clases?', 'El centro define los horarios y los cupos de cada clase. Los socios pueden consultar la disponibilidad y reservar su lugar.'],
+  ['¿Cómo recibe su rutina cada socio?', 'El entrenador asigna la rutina y el socio puede consultar desde el celular los ejercicios que le corresponden cada día.'],
   ['¿Cómo se registran los pagos?', 'El centro de entrenamiento o el entrenador registra los pagos y puede consultar el historial y los vencimientos de cada cliente.']
 ]
 
@@ -33,16 +35,7 @@ export function getStaticProps() {
 export default function Home({ homeUrl }) {
   const { t, language } = useLanguage()
   const previewImage = homeUrl ? new URL(imagePath, homeUrl).href : undefined
-  const application = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Gimancio',
-    description: t(description),
-    applicationCategory: 'BusinessApplication',
-    inLanguage: language === 'en' ? 'en' : 'es-AR',
-    audience: { '@type': 'Audience', audienceType: t('Centros de entrenamiento y entrenadores personales') },
-    ...(homeUrl && { url: homeUrl, image: previewImage })
-  }
+  const schema = softwareSchema({ url: homeUrl, title, description, language, t, image: previewImage, questions })
 
   return <div className="public-home">
     <Head>
@@ -59,9 +52,7 @@ export default function Home({ homeUrl }) {
       {previewImage && <meta property="og:image" content={previewImage} />}
       {previewImage && <meta property="og:image:alt" content={t(imageAlt)} />}
       <meta name="twitter:card" content={previewImage ? 'summary_large_image' : 'summary'} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{
-        __html: JSON.stringify(application).replace(/</g, '\\u003c')
-      }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
     </Head>
     <HomeHeader />
     <main className="home-shell">

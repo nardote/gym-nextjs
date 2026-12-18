@@ -1,3 +1,4 @@
+import { softwareSchema, jsonLd } from '../structured-data.js'
 import PublicHeader from '../public-header.jsx'
 import PublicFooter from '../public-footer.jsx'
 import Head from 'next/head'
@@ -40,6 +41,10 @@ export default function GymSoftware({ canonical }) {
       <meta property="og:title" content={t(title)} />
       <meta property="og:description" content={t(description)} />
       {canonical && <meta property="og:url" content={canonical} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(softwareSchema({
+        url: canonical, title, description, language, t, landing: true,
+        image: canonical && canonical + '/cuotas.webp'
+      }))} />
     </Head>
     <PublicHeader>
       <div className="home-shell home-nav">

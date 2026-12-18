@@ -1,3 +1,4 @@
+import { features, featurePath } from '../../public-routes.js'
 import ArticleGrid from '../../blog/article-grid.jsx'
 import { relatedArticles } from '../../blog/related.js'
 import BlogLayout from '../../blog/layout.jsx'
@@ -11,19 +12,33 @@ export function getStaticPaths() {
 export function getStaticProps({ params }) {
   const article = articles.find(({ slug }) => slug === params.slug)
   if (!article) return { notFound: true }
-  return { props: { article, related: relatedArticles(article, articles), homeUrl: getHomeUrl() } }
+  const specific = {
+    'clase-de-prueba': 'reservas-de-clases',
+    'recuperar-socios': 'gimancio-rescate',
+    'abonos-del-gimnasio': 'control-de-cuotas',
+    'series-semanales-hipertrofia': 'mapa-muscular-interactivo'
+  }
+  const slug = specific[article.slug] || (['Crecimiento del gimnasio', 'Gestión del centro'].includes(article.category)
+    ? 'clientes-y-vencimientos' : 'rutinas-de-entrenamiento')
+  const feature = features.find(item => item.slug === slug)
+  const resource = { title: feature.title, path: featurePath(slug) }
+  return { props: { article, resource, related: relatedArticles(article, articles), homeUrl: getHomeUrl() } }
 }
 
-export default function BlogArticle({ article, related, homeUrl }) {
+export default function BlogArticle({ article, resource, related, homeUrl }) {
   const { slug, title, category, summary, image, evidence, application, followUp, paper, paragraphs, firstStep } = article
 
   return <BlogLayout title={title} description={summary} path={blogPath(slug)}
-    image={image} homeUrl={homeUrl}>
+    article={article} featurePath={resource.path} image={image} homeUrl={homeUrl}>
     <main className="home-shell">
       <article className="blog-article">
         <a className="blog-back" href="/blog">← Todos los artículos</a>
         <p className="home-kicker">{category}</p>
         <h1>{title}</h1>
+        <p>Por <a href="/" rel="author">Gimancio</a>
+          {article.datePublished && <> · <time dateTime={article.datePublished}>{article.datePublished}</time></>}
+          {article.dateModified && <> · Actualizado el <time dateTime={article.dateModified}>{article.dateModified}</time></>}
+        </p>
         <p className="blog-deck">{summary}</p>
         <img className="blog-cover" src={image.src} alt={image.alt} width="720" height="480"
           fetchPriority="high" />
@@ -44,6 +59,7 @@ export default function BlogArticle({ article, related, homeUrl }) {
           <h2>Para empezar</h2>
           <p>{firstStep}</p>
         </div>}
+        <p>Función de Gimancio relacionada con esta guía · <a href={resource.path}>{resource.title}</a></p>
       </article>
       <section className="blog-section" aria-labelledby="blog-related">
         <h2 id="blog-related">Para seguir leyendo</h2>

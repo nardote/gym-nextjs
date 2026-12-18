@@ -245,7 +245,7 @@ export default function FeaturePage({ canonical, nextFeature, heading, descripti
       name: 'Gimancio',
       applicationCategory: 'BusinessApplication',
       featureList: t(heading),
-      ...(canonical && { url: new URL('/', canonical).href })
+      ...(canonical && { '@id': new URL('/#application', canonical).href, url: new URL('/', canonical).href })
     },
     hasPart: {
       '@type': 'FAQPage',
