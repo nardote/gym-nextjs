@@ -1640,6 +1640,8 @@ export default function App({ section: initialSection = '', homeUrl }) {
     : customerHome ? myCentersSection : clientActionPage ? 'clientes' : section === 'panel' ? 'management' : section || 'management'
   const publicEntryPage = !user && (section === 'login' || Object.hasOwn(signupKinds, section))
   const accountPage = publicEntryPage && publicAccountPages[section]
+  const accountUrl = accountPage && homeUrl && new URL('/' + section, homeUrl).href
+  const card = section === 'login' ? 'login' : section === centerSignupSection ? 'centro' : 'socio'
   const welcomePage = section === '' || section === 'panel' || (customerPage && customerDetail)
   async function saveWelcomePreference() {
     try {
@@ -1686,7 +1688,16 @@ export default function App({ section: initialSection = '', homeUrl }) {
       {accountPage
         ? <meta name="description" content={t(accountPage.description)} />
         : <meta name="robots" content="noindex, follow" />}
-      {accountPage && homeUrl && <link rel="canonical" href={new URL('/' + section, homeUrl).href} />}
+      {accountUrl && <link rel="canonical" href={accountUrl} />}
+      {accountUrl && <meta property="og:type" content="website" />}
+      {accountUrl && <meta property="og:url" content={accountUrl} />}
+      {accountUrl && <meta property="og:title" content={t(accountPage.title) + ' | Gimancio'} />}
+      {accountUrl && <meta property="og:description" content={t(accountPage.description)} />}
+      {accountUrl && <meta property="og:image" content={new URL('/compartir/' + card + '.jpg', homeUrl).href} />}
+      {accountUrl && <meta property="og:image:alt" content={t(accountPage.title) + ' | Gimancio'} />}
+      {accountUrl && <meta property="og:image:width" content="1200" />}
+      {accountUrl && <meta property="og:image:height" content="630" />}
+      {accountUrl && <meta name="twitter:card" content="summary_large_image" />}
     </Head>
     {publicEntryPage ? <HomeHeader page={section} /> : !guidedWorkoutPage && <header><div className="bar">
       <a className="brand" href={user ? '/panel' : '/'}>
@@ -1729,7 +1740,7 @@ export default function App({ section: initialSection = '', homeUrl }) {
       </div>
     </div></header>}
     <main className={guidedWorkoutPage ? 'workspace guided-session' : user ? 'workspace' : 'entry'}>
-      {loading ? <LoadingSkeleton label={t("Cargando…")} layout={section === "login" || Object.hasOwn(signupKinds, section) ? "form" : "cards"} /> : <p role="status">{t(notice)}</p>}
+      {loading ? <LoadingSkeleton heading={accountPage && t(accountPage.title)} label={t("Cargando…")} layout={section === "login" || Object.hasOwn(signupKinds, section) ? "form" : "cards"} /> : <p role="status">{t(notice)}</p>}
       {!loading && welcomeLinkFailed && <a className="nav-link" href="/login">{t("Ingresar")}</a>}
       {!loading && !user && section === 'login' && <div className="login-layout">
         <section className="card login">

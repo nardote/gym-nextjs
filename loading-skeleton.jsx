@@ -1,12 +1,12 @@
 import styles from './loading-skeleton.module.css'
 
-export function LoadingSkeleton({ label, layout = 'list' }) {
-  return <div role="status">
-    <span className={styles.status}>{label}</span>
-    <div className={styles[layout]} aria-hidden="true">
+export function LoadingSkeleton({ label, heading, layout = 'list' }) {
+  return <div>
+    <span role="status" className={styles.status}>{label}</span>
+    <div className={styles[layout]} aria-hidden={heading ? undefined : true}>
       {(layout === 'form' || layout === 'profile') ? <div className="card">
         {layout === 'profile' && <div className={styles.avatar} />}
-        <div className={styles.title} />
+        {heading ? <h1>{heading}</h1> : <div className={styles.title} />}
         {[1, 2, 3].map(field => <div key={field} className={styles.field}>
           <div className={styles.line} />
           <div className={styles.input} />

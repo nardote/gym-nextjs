@@ -5,7 +5,7 @@ import Head from 'next/head'
 
 export default function BlogLayout({ title, description, path, homeUrl, image, article, featurePath, children }) {
   const url = homeUrl && new URL(path, homeUrl).href
-  const preview = image && homeUrl && new URL(image.src, homeUrl).href
+  const preview = homeUrl && new URL(image?.src || '/compartir/blog.jpg', homeUrl).href
 
   return <div className="public-home public-blog" lang="es-AR">
     <Head>
@@ -20,7 +20,10 @@ export default function BlogLayout({ title, description, path, homeUrl, image, a
       {url && <link rel="canonical" href={url} />}
       {url && <meta property="og:url" content={url} />}
       {preview && <meta property="og:image" content={preview} />}
-      {preview && <meta property="og:image:alt" content={image.alt} />}
+      {preview && <meta property="og:image:alt" content={image?.alt || title} />}
+      {!article && <meta property="og:image:width" content="1200" />}
+      {!article && <meta property="og:image:height" content="630" />}
+      <meta name="twitter:card" content="summary_large_image" />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(blogSchema({
         homeUrl, url, title, description, image: preview, article,
         featureUrl: featurePath && homeUrl && new URL(featurePath, homeUrl).href

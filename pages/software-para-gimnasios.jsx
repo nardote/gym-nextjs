@@ -41,6 +41,11 @@ export default function GymSoftware({ canonical }) {
       <meta property="og:title" content={t(title)} />
       <meta property="og:description" content={t(description)} />
       {canonical && <meta property="og:url" content={canonical} />}
+      {canonical && <meta property="og:image" content={new URL('/compartir/software.jpg', canonical).href} />}
+      <meta property="og:image:alt" content={t(title)} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta name="twitter:card" content="summary_large_image" />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(softwareSchema({
         url: canonical, title, description, language, t, landing: true,
         image: canonical && canonical + '/cuotas.webp'
