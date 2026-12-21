@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import { demoSignupClick, recordDemoStep } from '../demo-usage.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import HomeHeader from '../home-header.jsx'
 import PublicFooter from '../public-footer.jsx'
@@ -100,6 +101,10 @@ export default function Demo() {
   const workoutStep = buildStep || (!pickerOpen ? 'open' : assignment ? 'assign' : 'template')
   const step = done ? 'complete' : [paymentStep, workoutStep, 'slot', 'signup'][index]
   const sequence = Object.keys(scene.steps)
+  const reached = useRef(new Set())
+  useEffect(() => {
+    recordDemoStep(reached.current, index, step)
+  }, [index, step])
 
   const exit = <a className={styles.exit} href="/"><span aria-hidden="true">×</span>{en ? 'Exit demo' : 'Salir de la demo'}</a>
 
@@ -297,13 +302,14 @@ export default function Demo() {
                 <p>{en ? 'Check the time and tap “Confirm reservation”. Tap “Cancel” to return to the schedule.' : 'Revisá el horario y tocá «Confirmar reserva». Para volver a la agenda, tocá «Cancelar».'}</p>
               </div>
             </div></>}
+            onReservationOpen={() => recordDemoStep(reached.current, index, 'confirm')}
             onReserved={item => setSummary(item.start + ' – ' + item.end)} />}
           {done && <div className={styles.outcome}>
             <button className="home-button" onClick={() => goTo(index + 1)}>{en ? 'Continue' : 'Continuar'} →</button>
           </div>}
           {finished && <div className={styles.outcome}>
             <h2>{en ? 'Start for free' : 'Empezá gratis'}</h2>
-            <a className="home-button" href={centerSignupUrl}>{t('Crear cuenta')}</a>
+            <a className="home-button" href={centerSignupUrl} onClick={demoSignupClick} onAuxClick={demoSignupClick}>{t('Crear cuenta')}</a>
           </div>}
         </section>
       </div>

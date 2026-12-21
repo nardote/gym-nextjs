@@ -1,3 +1,4 @@
+import { trackUsage } from './usage.js'
 import { MemberAvatar, MemberHeading } from './member-heading.jsx'
 import Retention, { RetentionAlert } from './retention.jsx'
 import { clearRetention } from './retention.js'
@@ -73,43 +74,6 @@ const paymentKind = (item, t) => t(item.withSchedule || item.schedule?.length ? 
 const statuses = ['Por vencer', 'Vencido', 'Vigente', 'Sin pagos', 'Programado']
 const formatDate = date => date.split('-').reverse().join('/')
 const formValues = event => Object.fromEntries(new FormData(event.currentTarget))
-
-const usageMeasurementId = 'G-0QN10V3MD9'
-const usageContext = {
-  page_location: 'https://www.gimancio.com/panel',
-  page_referrer: '',
-  page_title: 'Gimancio'
-}
-let usageTagInitialized = false
-
-function trackUsage(eventName, eventCallback) {
-  if (window.location.origin !== 'https://www.gimancio.com') return
-
-  const layer = window.gimancioUsageLayer ??= []
-  function gtag() { layer.push(arguments) }
-
-  if (!usageTagInitialized) {
-    usageTagInitialized = true
-    gtag('js', new Date())
-    gtag('config', usageMeasurementId, {
-      ...usageContext,
-      send_page_view: false,
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false
-    })
-    const script = document.createElement('script')
-    script.async = true
-    script.referrerPolicy = 'no-referrer'
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${usageMeasurementId}&l=gimancioUsageLayer`
-    document.head.appendChild(script)
-  }
-
-  gtag('event', eventName, {
-    ...usageContext,
-    send_to: usageMeasurementId,
-    ...(eventCallback && { event_callback: eventCallback, event_timeout: 750 })
-  })
-}
 
 async function api(path, data) {
   const options = data === undefined ? {} : {
@@ -428,7 +392,7 @@ function classAgendaPeriodKey(date, period) {
   return monday.toISOString().slice(0, 10)
 }
 
-export function ClassAgenda({ gym, activityId, request = api, embedded = false, onReserved, reservationGuide }) {
+export function ClassAgenda({ gym, activityId, request = api, embedded = false, onReservationOpen, onReserved, reservationGuide }) {
   const { t, locale } = useLanguage()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -455,6 +419,7 @@ export function ClassAgenda({ gym, activityId, request = api, embedded = false, 
     setSelected(item)
     setReservationError('')
     popup.current.showModal()
+    onReservationOpen?.()
   }
 
   function availabilityLabel(count) {
