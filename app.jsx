@@ -766,6 +766,28 @@ function MemberAccessSetup({ googleEnabled, googleNotice, onDismissGoogleNotice,
   </dialog>
 }
 
+function EmailForm({ onSubmit, googleButton, signup = false, activation = false, children }) {
+  const { t } = useLanguage()
+  const [continued, setContinued] = useState(false)
+
+  function advance(event) {
+    event.preventDefault()
+    setContinued(true)
+  }
+
+  const showFields = activation || continued
+  const showGoogle = googleButton && !showFields
+  return <>
+    <ValidatedForm onSubmit={showFields ? onSubmit : advance}>
+      <label>{t("Correo electrónico")}<input name="email" type="email" autoComplete={signup ? "email" : "username"}
+        maxLength={signup ? 254 : undefined} required /></label>
+      {showFields ? children : <button type="submit">{t("Continuar")}</button>}
+    </ValidatedForm>
+    {showGoogle && <p className="signup-divider">{t("o también")}</p>}
+    {showGoogle && googleButton}
+  </>
+}
+
 function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
   const { t } = useLanguage()
   const [busy, setBusy] = useState(false)
@@ -806,20 +828,15 @@ function SignupPage({ kind, googleEnabled, completeGoogleSignup }) {
     {completeGoogleSignup ? <ValidatedForm onSubmit={submit}>
       <label>{t("Nombre del centro de entrenamiento")}<input name="name" maxLength={120} required /></label>
       <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Crear centro de entrenamiento")}</button>
-    </ValidatedForm> : <>
-      {googleEnabled && !activationToken && <>
-        <GoogleButton gymSignup={kind === 'gimnasio'} onClick={() => sessionStorage.removeItem('googleLoginReturn')} />
-        <p className="signup-divider">{t("o también")}</p>
-      </>}
-      <ValidatedForm onSubmit={submit}>
-        <label>{t(kind === 'gimnasio' ? "Tu nombre completo" : "Nombre completo")}<input name="name" autoComplete="name" maxLength={120} required /></label>
+    </ValidatedForm> :
+      <EmailForm key={kind} signup activation={Boolean(activationToken)} onSubmit={submit}
+        googleButton={googleEnabled && <GoogleButton gymSignup={kind === 'gimnasio'}
+          onClick={() => sessionStorage.removeItem('googleLoginReturn')} />}>
+        <label>{t(kind === 'gimnasio' ? "Tu nombre completo" : "Nombre completo")}<input name="name" autoFocus={!activationToken} autoComplete="name" maxLength={120} required /></label>
         {kind === 'gimnasio' && <label>{t("Nombre del centro de entrenamiento")}<input name="gymName" maxLength={120} required /></label>}
-        <label>{t("Correo electrónico")}<input name="email" type="email" autoComplete="email" maxLength={254} required
-          /></label>
         <label>{t("Contraseña")}<input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} {...newPasswordRules} aria-describedby="new-password-rules" required /><small id="new-password-rules">{t(newPasswordHint)}</small></label>
         <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t(activationToken ? "Activar cuenta" : "Crear cuenta")}</button>
-      </ValidatedForm>
-    </>}
+      </EmailForm>}
   </section>
 
   const layout = kind === 'gimnasio' ? 'gym-signup-layout' : 'client-signup-layout'
@@ -1714,20 +1731,15 @@ export default function App({ section: initialSection = '', homeUrl }) {
       {!loading && !user && section === 'login' && <div className="login-layout">
         <section className="card login">
           <PageTitle>{t("Ingresá a tu cuenta")}</PageTitle>
-          <ValidatedForm onSubmit={signIn}>
-            <label>{t("Correo electrónico")}<input name="email" type="email" autoComplete="username" required /></label>
-            <label>{t("Contraseña")}<input name="password" type="password" autoComplete="current-password" required /></label>
-            <button disabled={busy}>{t("Ingresar")}</button>
-          </ValidatedForm>
-          <p><a className="nav-link" href="/recuperar-contrasena">{t("¿Olvidaste tu contraseña?")}</a></p>
-          {googleEnabled && <>
-            <p className="signup-divider">{t("o también")}</p>
-            <GoogleButton onClick={() => {
+          <EmailForm onSubmit={signIn} googleButton={googleEnabled && <GoogleButton onClick={() => {
               const next = loginReturnPath(new URLSearchParams(window.location.search).get('next'))
               if (next) sessionStorage.setItem('googleLoginReturn', next)
               else sessionStorage.removeItem('googleLoginReturn')
-            }} />
-          </>}
+            }} />}>
+            <label>{t("Contraseña")}<input name="password" type="password" autoFocus autoComplete="current-password" required /></label>
+            <button disabled={busy}>{t("Ingresar")}</button>
+          </EmailForm>
+          <p><a className="nav-link" href="/recuperar-contrasena">{t("¿Olvidaste tu contraseña?")}</a></p>
           <p className="signup-divider">{t("Si aún no tenés cuenta")}</p>
           <div className="signup-actions">
             <a className="signup-link" href={centerSignupUrl}>{t("Crear cuenta de centro de entrenamiento")}</a>
