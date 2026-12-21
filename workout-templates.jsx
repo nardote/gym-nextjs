@@ -133,10 +133,16 @@ export function NewWorkoutTemplate({ gym, api }) {
     <div className="heading"><PageTitle gym={gym} eyebrow={gym.name}>{t("Crear plantilla")}</PageTitle></div>
     {template
       ? <Workout gymId={gymId} template={template} staff api={api} />
-      : <ValidatedForm className="card workout-template-form" onSubmit={create}>
+      : <TemplateNameForm create={create} busy={busy} error={error} />}
+  </section>
+}
+
+
+export function TemplateNameForm({ create, busy, error }) {
+  const { t } = useLanguage()
+  return <ValidatedForm className="card workout-template-form" onSubmit={create}>
         <label>{t("Nombre de la plantilla")}<input name="name" required maxLength={120} /></label>
         {error && <p role="alert">{t(error)}</p>}
         <button disabled={busy}>{busy ? <LoadingStatus inline>{t("Creando…")}</LoadingStatus> : t("Continuar")}</button>
-      </ValidatedForm>}
-  </section>
+      </ValidatedForm>
 }

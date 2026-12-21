@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import ExercisePicker from './exercise-picker.jsx'
 import { muscleGroups, normalizeExercise } from './exercise-muscles.js'
 
-function localizedCatalog(records) {
+export function localizedCatalog(records) {
   return records.flatMap(record => {
     const names = Object.values(record.name ?? {}).filter(value => typeof value === 'string' && value.trim())
     if (!names.length) return []
@@ -63,6 +63,23 @@ function ExerciseInstructions({ exercise }) {
     {languages.length > 1 && <InstructionLanguage languages={languages} value={selected} onChange={setLanguage} />}
     <p className="muted" lang={selected}>{values[selected]}</p>
   </div>
+}
+
+export function WorkoutSummary({ exercises }) {
+  const { t } = useLanguage()
+  return exercises.some(exercise => exerciseDays(exercise).length)
+    ? [0, ...workoutDays.map((_, index) => index + 1)].map(day => {
+      const rows = exercises.filter(exercise => {
+        const days = exerciseDays(exercise)
+        return day ? days.includes(day) : !days.length
+      })
+      return rows.length > 0 &&
+      <section key={day} className="workout-day">
+        <h3>{day ? t(workoutDays[day - 1]) : t("Todos los días")}</h3>
+        <ol className="workout-list">{rows.map(exercise => <ExerciseSummary key={exercise.rowId} exercise={exercise} />)}</ol>
+      </section>
+    })
+    : <ol className="workout-list">{exercises.map(exercise => <ExerciseSummary key={exercise.rowId} exercise={exercise} />)}</ol>
 }
 
 function ExerciseSummary({ exercise }) {
@@ -121,7 +138,7 @@ function TrashIcon() {
   </svg>
 }
 
-function ExerciseFields({ exercise, index, onChange, openPicker }) {
+export function ExerciseFields({ exercise, index, onChange, openPicker, pendingDetails = false }) {
   const { t } = useLanguage()
   const panelId = useId()
   const nameHelpId = `${panelId}-name-help`
@@ -164,12 +181,12 @@ function ExerciseFields({ exercise, index, onChange, openPicker }) {
       </div>
       <WorkoutDayPicker name={`exercise-${index}-days`} label={t("Días de entrenamiento")} days={exerciseDays(exercise)} onChange={days => onChange('days', days)} />
       <div className="workout-numbers">
-        <label><span>{t("Series")}</span><input {...field('sets')} type="number" min="1" max="100" required /></label>
+        <label><span>{t("Series")}</span><input {...field('sets')} type="number" min="1" max="100" required={!pendingDetails} /></label>
         <div className="workout-reps-field">
           <label htmlFor={repsId}>{t("Repeticiones por serie")}</label>
           <div className="workout-reps-control" data-error-group>
             <input {...field('reps')} id={repsId} type="number" min="1" max="1000"
-              value={maxReps ? '' : exercise.reps ?? ''} disabled={maxReps} required={!maxReps} />
+              value={maxReps ? '' : exercise.reps ?? ''} disabled={maxReps} required={!pendingDetails && !maxReps} />
             <label className="checkbox-field workout-reps-max">
               <input type="checkbox" checked={maxReps} onChange={event => {
                 const checked = event.target.checked
@@ -325,7 +342,7 @@ function useTouchExerciseDrag(board, onMove) {
   return { target, start, move, finish, isActive: () => gesture.current !== null }
 }
 
-function WorkoutWeekColumn({ week, number, dated, current, rows, saving, canCopy, onEdit, onAdd, onCopy, onDelete,
+export function WorkoutWeekColumn({ preview = false, week, number, dated, current, rows, saving, canCopy, onEdit, onAdd, onCopy, onDelete,
   drag, setDrag, onMove, touchDrag, canMoveBetween, onMoveAdjacent, onReschedule }) {
   const { t } = useLanguage()
   const [dropTarget, setDropTarget] = useState(null)
@@ -333,7 +350,7 @@ function WorkoutWeekColumn({ week, number, dated, current, rows, saving, canCopy
   const headingId = useId()
 
   const canDrop = drag && !saving && (drag.weekId === week._id || rows.length < 30)
-  const highlighted = touchDrag.target?.weekId === week._id ? touchDrag.target.index : canDrop ? dropTarget : null
+  const highlighted = touchDrag?.target?.weekId === week._id ? touchDrag.target.index : canDrop ? dropTarget : null
   const dropIndex = event => Number(event.target.closest('[data-exercise-index]')?.dataset.exerciseIndex ?? rows.length)
 
   return <section className={highlighted === rows.length ? "template-week is-drop-target" : "template-week"}
@@ -374,7 +391,7 @@ function WorkoutWeekColumn({ week, number, dated, current, rows, saving, canCopy
       {rows.map((exercise, index) => <li key={exercise._id ?? exercise.rowId}
         data-exercise-index={index}
         className={highlighted === index ? "template-exercise is-drop-target" : "template-exercise"}
-        draggable={!saving && (rows.length > 1 || canMoveBetween)}
+        draggable={!preview && !saving && (rows.length > 1 || canMoveBetween)}
         onDragStart={event => {
           if (touchDrag.isActive()) {
             event.preventDefault()
@@ -394,7 +411,7 @@ function WorkoutWeekColumn({ week, number, dated, current, rows, saving, canCopy
           <small className="muted">{exercise.sets} × {exercise.reps === 'max' ? t("Máximas") : exercise.reps}
             {exercise.durationSeconds ? ' · ' + exercise.durationSeconds + ' s' : ''}</small>
         </button>
-        {(rows.length > 1 || canMoveBetween) && <button className="secondary template-exercise-handle" type="button" disabled={saving}
+        {!preview && (rows.length > 1 || canMoveBetween) && <button className="secondary template-exercise-handle" type="button" disabled={saving}
           aria-label={t("Reordenar ejercicio con las flechas del teclado") + ' · ' + exercise.name}
           title={t("Arrastrar para reordenar")}
           onPointerDown={event => touchDrag.start(event, week._id, index)}
@@ -416,7 +433,7 @@ function WorkoutWeekColumn({ week, number, dated, current, rows, saving, canCopy
     <button type="button" className="template-text-button" disabled={saving || rows.length >= 30} aria-haspopup="dialog" onClick={onAdd}>
       + {t("Agregar ejercicio")}
     </button>
-    <footer className="template-week-footer">
+    {!preview && <footer className="template-week-footer">
       <button type="button" className="secondary" disabled={saving || !canCopy} onClick={() => onCopy(week._id)}>
         {t("Copiar semana")}
       </button>
@@ -425,7 +442,7 @@ function WorkoutWeekColumn({ week, number, dated, current, rows, saving, canCopy
         aria-haspopup="dialog" onClick={onDelete}>
         <TrashIcon />
       </button>
-    </footer>
+    </footer>}
   </section>
 }
 
@@ -907,29 +924,10 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
     {loading && <LoadingSkeleton label={t("Cargando plan…")} />}
     {saving && !editingExercise && <p className="muted" role="status">{t("Guardando…")}</p>}
     {error && !editingExercise && <p className="error" role="alert">{t(error)}</p>}
-    {loaded && !templateId && <details className="workout-template-picker" onToggle={loadTemplates}>
-      <summary>{t("Asignar plantilla")}</summary>
-      <div className="workout-template-form">
-        {templates?.length > 0 ? <>
-          <label>{t("Plantilla")}<select value={assignment} disabled={saving}
-            onChange={event => { setAssignment(event.target.value); assignmentRequest.current = null; setAssigned(false) }}>
-            <option value="">{t("Elegí una plantilla")}</option>
-            {templates.map(item => <option key={item._id} value={item._id}>{item.name} · {item.weeks} {item.weeks === 1 ? t('semana') : t('semanas')}</option>)}
-          </select></label>
-          <p>{t("Se agregará una copia a partir de la primera semana disponible.")}</p>
-          <button type="button" disabled={!assignment || saving} onClick={assignTemplate}>{t("Asignar al socio")}</button>
-        </> : templates ? <p>
-          {t("No hay plantillas con ejercicios para asignar.")} {t("Podés crear una en")}{' '}
-          <a className="client-name" href={gymUrl(gymId) + '/plantillas'}>{t("Plantillas de rutinas")}</a>.
-        </p> : null}
-        {assigned && <p role="status">{t("Plantilla asignada. Podés editar la copia de este socio.")}</p>}
-      </div>
-    </details>}
-    {emptyTemplate && <div className="card empty-templates">
-      <h3>{t("Agregá tu primera semana")}</h3>
-      <p className="muted">{t("Empezá con una semana para organizar los ejercicios de tu plantilla por día.")}</p>
-      <button type="button" disabled={saving} onClick={() => addWeek()}>{t("Agregar semana")}</button>
-    </div>}
+    {loaded && !templateId && <TemplatePicker gymId={gymId} templates={templates} assignment={assignment}
+      saving={saving} assigned={assigned} loadTemplates={loadTemplates} assignTemplate={assignTemplate}
+      onSelect={value => { setAssignment(value); assignmentRequest.current = null; setAssigned(false) }} />}
+    {emptyTemplate && <FirstWeek saving={saving} addWeek={addWeek} />}
     {loaded && !emptyTemplate && <div className="template-board" ref={board}
       onPointerMove={touchDrag.move} onPointerUp={touchDrag.finish}
       onPointerCancel={touchDrag.finish} onLostPointerCapture={touchDrag.finish}>
@@ -989,21 +987,42 @@ export default function Workout({ gymId, gym, client, template, staff, guided = 
       ? (guided ? <GuidedWorkout exercises={exercises} onFinish={async () => {
           await api('workout/finish', { gymId, runId })
         }} />
-        : exercises.some(exercise => exerciseDays(exercise).length)
-          ? [0, ...workoutDays.map((_, index) => index + 1)].map(day => {
-            const rows = exercises.filter(exercise => {
-              const days = exerciseDays(exercise)
-              return day ? days.includes(day) : !days.length
-            })
-            return rows.length > 0 &&
-            <section key={day} className="workout-day">
-              <h3>{day ? t(workoutDays[day - 1]) : t("Todos los días")}</h3>
-              <ol className="workout-list">{rows.map(exercise => <ExerciseSummary key={exercise.rowId} exercise={exercise} />)}</ol>
-            </section>
-          })
-          : <ol className="workout-list">{exercises.map(exercise => <ExerciseSummary key={exercise.rowId} exercise={exercise} />)}</ol>)
+        : <WorkoutSummary exercises={exercises} />)
       : <p>{guided ? (scheduled ? t("Hoy no tenés ejercicios programados.") : t("No hay ejercicios asignados para esta semana."))
         : weekId ? t("Esta semana todavía no tiene ejercicios.") : t("Todavía no tenés un plan en este centro de entrenamiento.")}</p>)}
     {!guided && <div className="actions"><button className="secondary" onClick={onClose}>{t("Cerrar")}</button></div>}
   </Container>
+}
+
+
+export function TemplatePicker({ gymId, templates, assignment, saving, assigned, loadTemplates, assignTemplate, onSelect, onOpenChange }) {
+  const { t } = useLanguage()
+  return <details className="workout-template-picker" onToggle={event => { loadTemplates?.(event); onOpenChange?.(event.currentTarget.open) }}>
+      <summary>{t("Asignar plantilla")}</summary>
+      <div className="workout-template-form">
+        {templates?.length > 0 ? <>
+          <label>{t("Plantilla")}<select value={assignment} disabled={saving}
+            onChange={event => { onSelect(event.target.value) }}>
+            <option value="">{t("Elegí una plantilla")}</option>
+            {templates.map(item => <option key={item._id} value={item._id}>{item.name} · {item.weeks} {item.weeks === 1 ? t('semana') : t('semanas')}</option>)}
+          </select></label>
+          <p>{t("Se agregará una copia a partir de la primera semana disponible.")}</p>
+          <button type="button" disabled={!assignment || saving} onClick={assignTemplate}>{t("Asignar al socio")}</button>
+        </> : templates ? <p>
+          {t("No hay plantillas con ejercicios para asignar.")} {t("Podés crear una en")}{' '}
+          <a className="client-name" href={gymUrl(gymId) + '/plantillas'}>{t("Plantillas de rutinas")}</a>.
+        </p> : null}
+        {assigned && <p role="status">{t("Plantilla asignada. Podés editar la copia de este socio.")}</p>}
+      </div>
+    </details>
+}
+
+
+export function FirstWeek({ saving, addWeek }) {
+  const { t } = useLanguage()
+  return <div className="card empty-templates">
+      <h3>{t("Agregá tu primera semana")}</h3>
+      <p className="muted">{t("Empezá con una semana para organizar los ejercicios de tu plantilla por día.")}</p>
+      <button type="button" disabled={saving} onClick={() => addWeek()}>{t("Agregar semana")}</button>
+    </div>
 }

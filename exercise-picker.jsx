@@ -65,7 +65,7 @@ function MuscleMap({ back, group, choose, preview }) {
   </div>
 }
 
-export default function ExercisePicker({ catalog, loading, error, onSelect, onDismiss }) {
+export default function ExercisePicker({ catalog, loading, error, onSelect, onDismiss, guide }) {
   const { t } = useLanguage()
   const dialog = useRef(null)
   const [query, setQuery] = useState('')
@@ -78,8 +78,7 @@ export default function ExercisePicker({ catalog, loading, error, onSelect, onDi
     return () => element.close()
   }, [])
   const map = { group, choose: key => setGroup(group === key ? '' : key), preview: setHover }
-  return <dialog ref={dialog} className={styles.picker} aria-label={t('Seleccionar ejercicio')}
-    onCancel={event => { event.preventDefault(); onDismiss() }}>
+  const contents = <>
     <div className={styles.header}>
       <h2 tabIndex={-1} autoFocus>{t('Seleccionar ejercicio')}</h2>
       <button type="button" className="secondary" onClick={onDismiss}>{t('Cancelar')}</button>
@@ -109,6 +108,11 @@ export default function ExercisePicker({ catalog, loading, error, onSelect, onDi
           matches={matches} onSelect={onSelect} label={t('Ejercicios encontrados')} />}
       </div>
     </div>
+  </>
+  return <dialog ref={dialog} data-guided-picker={guide ? true : undefined} className={guide ? undefined : styles.picker} aria-label={t('Seleccionar ejercicio')}
+    onCancel={event => { event.preventDefault(); onDismiss() }}>
+    {guide}
+    {guide ? <div className={'card ' + styles.picker + ' ' + styles.guided}>{contents}</div> : contents}
   </dialog>
 }
 

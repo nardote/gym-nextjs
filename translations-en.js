@@ -1,4 +1,5 @@
 export default {
+  "Ver demo": "View demo",
   "Gestioná socios, clientes, pagos y rutinas con Gimancio, el software para centros de entrenamiento y entrenadores personales.": "Manage members, clients, payments, and workouts with Gimancio, software for training centers and personal trainers.",
   "¿Cómo se organizan las clases?": "How are classes organized?",
   "El centro define los horarios y los cupos de cada clase. Los socios pueden consultar la disponibilidad y reservar su lugar.": "The center sets the schedule and capacity for each class. Members can check availability and reserve a spot.",

@@ -428,7 +428,7 @@ function classAgendaPeriodKey(date, period) {
   return monday.toISOString().slice(0, 10)
 }
 
-function ClassAgenda({ gym, activityId }) {
+export function ClassAgenda({ gym, activityId, request = api, embedded = false, onReserved, reservationGuide }) {
   const { t, locale } = useLanguage()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -441,10 +441,10 @@ function ClassAgenda({ gym, activityId }) {
   const endpoint = 'gyms/' + gym._id + '/class-agenda' + (activityId ? '/' + encodeURIComponent(activityId) : '')
   useEffect(() => {
     let active = true
-    api(endpoint).then(result => { if (active) setData(result) })
+    request(endpoint).then(result => { if (active) setData(result) })
       .catch(failure => { if (active) setError(failure.message) })
     return () => { active = false }
-  }, [endpoint])
+  }, [endpoint, request])
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' })
 
   const labelDate = date => dateFormat.format(new Date(date + 'T00:00:00Z'))
@@ -468,7 +468,7 @@ function ClassAgenda({ gym, activityId }) {
     setReservationError('')
     const { date, start, end } = selected
     try {
-      const { availableSpots } = await api(endpoint + '/reservations', { date, start, end })
+      const { availableSpots } = await request(endpoint + '/reservations', { date, start, end })
       setData(current => ({
         ...current,
         classes: current.classes.map(item => item.date !== date ? item : {
@@ -478,7 +478,8 @@ function ClassAgenda({ gym, activityId }) {
         })
       }))
       popup.current.close()
-      showToast("Reserva confirmada.")
+      if (!embedded) showToast("Reserva confirmada.")
+      onReserved?.(selected)
     } catch (failure) {
       setReservationError(failure.message)
     } finally {
@@ -487,9 +488,9 @@ function ClassAgenda({ gym, activityId }) {
   }
 
   return <section>
-    <a className="nav-link customer-back" href={activityId ? base : customerGymUrl(gym._id)}>
+    {!embedded && <a className="nav-link customer-back" href={activityId ? base : customerGymUrl(gym._id)}>
       ← {t(activityId ? "Actividades con agenda" : "Volver al centro de entrenamiento")}
-    </a>
+    </a>}
     <div className="heading">
       <PageTitle gym={gym} eyebrow={gym.name}>
         {activityId ? (data?.activity?.name ?? t("Clases")) : t("Reservar lugar")}
@@ -530,14 +531,17 @@ function ClassAgenda({ gym, activityId }) {
     </ul> : <p role="status">{t("Este centro de entrenamiento todavía no tiene actividades con agenda.")}</p>)}
     {activityId && <dialog ref={popup} aria-labelledby="class-reservation-title"
       onCancel={event => { if (reserving) event.preventDefault() }}>
-      <h2 id="class-reservation-title">{t("¿Querés reservar un lugar?")}</h2>
-      {selected && <p>{data?.activity.name} · {labelDate(selected.date)} · {selected.start}–{selected.end}
-        {selected.endsNextDay && ' (' + t("día siguiente") + ')'}</p>}
-      {selected?.availableSpots != null && <p className="muted">{availabilityLabel(selected.availableSpots)}</p>}
-      {reservationError && <p role="alert" className="error">{t(reservationError)}</p>}
-      <div className="actions">
-        <button type="button" className="secondary" disabled={reserving} onClick={() => popup.current.close()}>{t("Cancelar")}</button>
-        <button type="button" disabled={reserving} onClick={confirmReservation}>{reserving ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Confirmar reserva")}</button>
+      {reservationGuide}
+      <div className={reservationGuide ? 'card' : undefined}>
+        <h2 id="class-reservation-title">{t("¿Querés reservar un lugar?")}</h2>
+        {selected && <p>{data?.activity.name} · {labelDate(selected.date)} · {selected.start}–{selected.end}
+          {selected.endsNextDay && ' (' + t("día siguiente") + ')'}</p>}
+        {selected?.availableSpots != null && <p className="muted">{availabilityLabel(selected.availableSpots)}</p>}
+        {reservationError && <p role="alert" className="error">{t(reservationError)}</p>}
+        <div className="actions">
+          <button type="button" className="secondary" disabled={reserving} onClick={() => popup.current.close()}>{t("Cancelar")}</button>
+          <button type="button" disabled={reserving} onClick={confirmReservation}>{reserving ? <LoadingStatus inline>{t("Cargando…")}</LoadingStatus> : t("Confirmar reserva")}</button>
+        </div>
       </div>
     </dialog>}
   </section>
@@ -647,7 +651,7 @@ function moneyFields(currency, t) {
   }
 }
 
-function PaymentPage({ client, gym, today, coverages, settingsUrl, onSave }) {
+export function PaymentPage({ client, gym, today, coverages, settingsUrl, onSave }) {
   const { t } = useLanguage()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')

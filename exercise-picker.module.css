@@ -4,7 +4,7 @@
   overflow: hidden;
   overscroll-behavior: contain;
 }
-.picker[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+.picker[open], div.picker { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
 .picker::backdrop { background: rgb(15 20 32 / 46%); }
 .header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .header h2 { margin: 0; outline: none; font-size: 1.3rem; }
@@ -71,4 +71,12 @@
 }
 @media (max-width: 660px) and (max-height: 630px) {
   .body { grid-template-rows: 240px 320px; }
+}
+
+.guided .anatomy { outline: 3px solid #86ac39; }
+@media (max-width: 660px) {
+  .guided .body { grid-template-rows: minmax(275px, 1.5fr) minmax(150px, 1fr); overflow-y: auto; }
+  .guided .results { min-height: 150px; }
+  .guided .anatomy small { display: none; }
+  .guided .anatomy { grid-template-rows: auto minmax(0, 1fr); }
 }

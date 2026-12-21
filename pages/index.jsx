@@ -63,6 +63,7 @@ export default function Home({ homeUrl }) {
           <p className="home-lead">{t('Controlá las cuotas, organizá las clases y compartí rutinas con tus socios desde un solo lugar.')}</p>
           <div className="home-actions">
             <a className="home-button" href={centerSignupUrl}>{t('Probar gratis')}</a>
+            <a className="home-secondary" href="/demo">{t('Ver demo')} →</a>
           </div>
           <p className="home-note">{t('Gratis para hasta 20 socios o clientes.')}</p>
         </div>

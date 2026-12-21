@@ -8,7 +8,7 @@ export default function sitemap() {
   const homeUrl = getHomeUrl()
   if (!homeUrl) return []
   const accountPaths = Object.keys(publicAccountPages).map(section => '/' + section)
-  return ['/', ...accountPaths, gymSoftwarePath, ...features.map(({ slug }) => featurePath(slug)), '/blog', ...articles.map(({ slug }) => blogPath(slug))].map(path => ({
+  return ['/', '/demo', ...accountPaths, gymSoftwarePath, ...features.map(({ slug }) => featurePath(slug)), '/blog', ...articles.map(({ slug }) => blogPath(slug))].map(path => ({
     url: new URL(path, homeUrl).href
   }))
 }
